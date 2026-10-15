@@ -1,4 +1,7 @@
-package combat.domain;
+package combat.test;
+
+import combat.domain.EquipeCombat;
+import combat.domain.Participant;
 
 public class ParticipantTest implements Participant {
 
