@@ -67,8 +67,7 @@ public class TestSystemeAttaque {
         Participant heros = new ParticipantTest("H1", "Heros", 2, EquipeCombat.HEROS);
         Participant creature = new ParticipantTest("C1", "Gobelin", 1, EquipeCombat.CREATURES);
 
-        // D20 naturel : 20
-        // Dégâts : 2d8 avec les résultats 4 et 5, puis +3
+
         SystemeAttaque systeme = new SystemeAttaque(new LanceurDeDesTest(20, 4, 5));
 
         ResultatAttaque resultat = systeme.attaquer(heros, creature, 3, 1, 8, 3);

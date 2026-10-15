@@ -1,26 +1,18 @@
 package combat.domain;
 
-public class ResultatAttaque {
+public class ResultatAttaque extends ResultatAction {
 
-    private final boolean reussie;
     private final boolean critique;
     private final int resultatDe;
     private final int totalAttaque;
-    private final int degats;
-    private final String message;
 
     public ResultatAttaque(boolean reussie, boolean critique, int resultatDe, int totalAttaque, int degats, String message) {
 
-        this.reussie = reussie;
+        super(reussie, message, degats);
+
         this.critique = critique;
         this.resultatDe = resultatDe;
         this.totalAttaque = totalAttaque;
-        this.degats = degats;
-        this.message = message;
-    }
-
-    public boolean estReussie() {
-        return reussie;
     }
 
     public boolean estCritique() {
@@ -36,10 +28,6 @@ public class ResultatAttaque {
     }
 
     public int getDegats() {
-        return degats;
-    }
-
-    public String getMessage() {
-        return message;
+        return getValeur();
     }
 }

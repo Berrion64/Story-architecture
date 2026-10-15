@@ -59,4 +59,12 @@ public class ParticipantTest implements Participant {
             pointsDeVie = Math.max(0, pointsDeVie - degats);
         }
     }
+
+    public void definirPointsDeVie(int pointsDeVie) {
+        if (pointsDeVie < 0) {
+            throw new IllegalArgumentException("Les points de vie ne peuvent pas être négatifs.");
+        }
+
+        this.pointsDeVie = pointsDeVie;
+    }
 }
