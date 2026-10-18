@@ -2,9 +2,13 @@ package combat.domain;
 
 public class SystemeAttaque {
 
-    private final LanceurDeDes lanceurDeDes;
+    private final combat.domain.des.LanceurDeDes lanceurDeDes;
 
-    public SystemeAttaque(LanceurDeDes lanceurDeDes) {
+    public combat.domain.des.LanceurDeDes getLanceurDeDes() {
+        return lanceurDeDes;
+    }
+
+    public SystemeAttaque(combat.domain.des.LanceurDeDes lanceurDeDes) {
         if (lanceurDeDes == null) {
             throw new IllegalArgumentException("Le lanceur de dés est obligatoire.");
         }

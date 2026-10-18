@@ -8,9 +8,9 @@ import java.util.Map;
 
 public class CalculateurInitiative {
 
-    private final LanceurDeDes lanceurDeDes;
+    private final combat.domain.des.LanceurDeDes lanceurDeDes;
 
-    public CalculateurInitiative(LanceurDeDes lanceurDeDes) {
+    public CalculateurInitiative(combat.domain.des.LanceurDeDes lanceurDeDes) {
 
         if (lanceurDeDes == null) {
             throw new IllegalArgumentException("Le lanceur de dés est obligatoire.");

@@ -1,4 +1,4 @@
-package combat.test;
+package test.combat;
 
 import combat.domain.EquipeCombat;
 import combat.domain.Participant;

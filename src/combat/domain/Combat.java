@@ -4,6 +4,13 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
+import rpg.sort.Sort;
+import rpg.sort.LanceurSort;
+import rpg.sort.CibleSort;
+import rpg.sort.ProjectileMagique;
+import rpg.sort.BouleDeFeu;
+import rpg.sort.Soin;
+import rpg.sort.Benediction;
 
 
 public class Combat {
@@ -11,6 +18,9 @@ public class Combat {
     private final List<Participant> participants;
     private List<Participant> ordreInitiative;
     private final List<String> evenements = new ArrayList<>();
+    private final String partieId;
+    private final JournalEvenements journalExterne;
+    private combat.domain.des.LanceurDeDes lanceurDeDes;
 
     private int roundActuel;
     private int indexTourActif;
@@ -30,6 +40,21 @@ public class Combat {
     private int degatsFixes;
 
     public Combat(List<Participant> participants) {
+        this(participants, "combat-sans-partie", null, new DesAleatoires());
+    }
+
+    public Combat(List<Participant> participants, String partieId, JournalEvenements journalExterne) {
+        this(participants, partieId, journalExterne, new DesAleatoires());
+    }
+
+    public Combat(List<Participant> participants, String partieId, JournalEvenements journalExterne, combat.domain.des.LanceurDeDes lanceurDeDes) {
+        if (partieId == null || partieId.isBlank()) {
+            throw new IllegalArgumentException("L'identifiant de partie est obligatoire.");
+        }
+        this.partieId = partieId;
+        this.journalExterne = journalExterne;
+        if (lanceurDeDes == null) throw new IllegalArgumentException("Le lanceur de dés est obligatoire.");
+        this.lanceurDeDes = lanceurDeDes;
 
         if (participants == null || participants.isEmpty()) {
             throw new IllegalArgumentException("Le combat doit avoir des participants.");
@@ -122,11 +147,8 @@ public class Combat {
         verifierFinCombat();
 
         if (etat == EtatCombat.EN_COURS) {
-            while (!ordreInitiative.get(indexTourActif).estCapableDeCombattre()) {
-                indexTourActif++;
-            }
+            preparerTourActif();
         }
-
     }
 
 
@@ -191,41 +213,64 @@ public class Combat {
         if (etat != EtatCombat.EN_COURS) {
             throw new IllegalStateException("Le combat est terminé.");
         }
-
         if (ordreInitiative.isEmpty()) {
             throw new IllegalStateException("L'ordre d'initiative n'a pas été initialisé.");
         }
 
-
+        Participant actif = getParticipantActif();
+        terminerEffetsTour(actif);
         verifierFinCombat();
+        if (etat != EtatCombat.EN_COURS) return;
 
-        if (etat != EtatCombat.EN_COURS) {
-            return;
+        avancerIndexTour();
+        preparerTourActif();
+    }
+
+    private void avancerIndexTour() {
+        indexTourActif++;
+        if (indexTourActif >= ordreInitiative.size()) {
+            indexTourActif = 0;
+            roundActuel++;
         }
+    }
 
-        int nombreParticipants = ordreInitiative.size();
-
-
-        for (int i = 0; i < nombreParticipants; i++) {
-            indexTourActif++;
-
-            if (indexTourActif >= nombreParticipants) {
-                indexTourActif = 0;
-                roundActuel++;
-            }
-
+    private void preparerTourActif() {
+        int visites = 0;
+        while (visites < ordreInitiative.size() && etat == EtatCombat.EN_COURS) {
             Participant candidat = ordreInitiative.get(indexTourActif);
-
             if (candidat.estCapableDeCombattre()) {
                 defensesActives.remove(candidat.getId());
                 actionPrincipaleUtilisee = false;
-                return;
+                commencerEffetsTour(candidat);
+                verifierFinCombat();
+                if (etat != EtatCombat.EN_COURS) return;
+                if (candidat.estCapableDeCombattre()) return;
+            }
+            avancerIndexTour();
+            visites++;
+        }
+        verifierFinCombat();
+    }
+
+    private void commencerEffetsTour(Participant participant) {
+        if (participant instanceof ParticipantAvecEffets avecEffets) {
+            int pvAvant = participant.getPointsDeVieActuels();
+            int caAvant = participant.getClasseArmure();
+            avecEffets.traiterDebutTourEffets();
+            int degatsEffets = Math.max(0, pvAvant - participant.getPointsDeVieActuels());
+            if (degatsEffets > 0) {
+                logEvenement("Les effets de début de tour infligent " + degatsEffets + " dégâts à " + participant.getNom() + ".");
+            }
+            if (participant.getClasseArmure() != caAvant) {
+                logEvenement("La classe d'armure de " + participant.getNom() + " passe à " + participant.getClasseArmure() + ".");
             }
         }
+    }
 
-        verifierFinCombat();
-
-
+    private void terminerEffetsTour(Participant participant) {
+        if (participant instanceof ParticipantAvecEffets avecEffets) {
+            avecEffets.traiterFinTourEffets();
+        }
     }
 
 
@@ -314,6 +359,7 @@ public class Combat {
         }
 
         this.systemeAttaque = systemeAttaque;
+        this.lanceurDeDes = systemeAttaque.getLanceurDeDes();
         this.bonusAttaque = bonusAttaque;
         this.nbDesDegats = nbDesDegats;
         this.facesDegats = facesDegats;
@@ -338,17 +384,55 @@ public class Combat {
         if (!actif.getId().equals(participantId)) {
             throw new IllegalArgumentException("Ce n'est pas le tour de ce participant.");
         }
+        if (!actif.estCapableDeCombattre()) {
+            throw new IllegalStateException("L'attaquant ne peut plus combattre.");
+        }
+        if (actif instanceof ParticipantAvecEffets avecEffets && avecEffets.estEmpecheDAgir()) {
+            actionPrincipaleUtilisee = true;
+            String message = actif.getNom() + " est étourdi et perd son action principale.";
+            logEvenement(message);
+            return new ResultatAction(false, message, 0);
+        }
 
         switch (action.getType()) {
 
 
             case ATTAQUER:
+                Participant cible = null;
+
+                if (actif instanceof CreatureParticipant creatureActif) {
+                    if (systemeAttaque == null) {
+                        throw new IllegalStateException("Le système d'attaque n'est pas configuré.");
+                    }
+                    if (action.getCibleId() != null) {
+                        for (Participant participant : participants) {
+                            if (participant.getId().equals(action.getCibleId())) {
+                                cible = participant;
+                                break;
+                            }
+                        }
+                    } else {
+                        java.util.List<rpg.creature.CibleCombat> cibles = participants.stream()
+                                .filter(p -> p.getEquipe() != actif.getEquipe())
+                                .map(p -> (rpg.creature.CibleCombat) p)
+                                .toList();
+                        rpg.creature.CibleCombat cibleChoisie = creatureActif.getCreature().choisirCible(cibles);
+                        if (cibleChoisie instanceof Participant participantChoisi) {
+                            cible = participantChoisi;
+                        }
+                    }
+                    if (cible == null) {
+                        throw new IllegalArgumentException("La créature n'a trouvé aucune cible valide.");
+                    }
+                    rpg.creature.Attaque attaqueCreature = creatureActif.getCreature().getAttaque();
+                    return executerAttaque(cible, systemeAttaque, attaqueCreature.getBonusAttaque(),
+                            attaqueCreature.getNombreDes(), attaqueCreature.getFacesDe(),
+                            attaqueCreature.getBonusDegats());
+                }
+
                 if (!attaqueConfiguree && !degatsFixesConfigures) {
                     throw new IllegalStateException("L'attaque n'est pas configurée.");
                 }
-
-
-                Participant cible = null;
 
                 for (Participant participant : participants) {
                     if (participant.getId().equals(action.getCibleId())) {
@@ -360,9 +444,23 @@ public class Combat {
                 if (cible == null) {
                     throw new IllegalArgumentException("La cible n'existe pas dans ce combat.");
                 }
+                if (cible.getEquipe() == actif.getEquipe()) {
+                    throw new IllegalArgumentException("La cible doit appartenir à l'équipe adverse.");
+                }
+                if (!cible.estCapableDeCombattre()) {
+                    throw new IllegalArgumentException("La cible ne peut plus combattre.");
+                }
 
                 if (degatsFixesConfigures) {
                     return executerAttaqueDegatsFixes(cible, systemeAttaque, bonusAttaque, degatsFixes);
+                }
+
+                if (actif instanceof HerosParticipant heros && heros.getArmeEquipeeId() != null) {
+                    ObjetInventaire arme = GestionInventaire.trouver(heros, heros.getArmeEquipeeId());
+                    int modificateurArme = heros.getModificateurArmeEquipee();
+                    int bonusAttaqueHeros = modificateurArme + heros.getBonusMaitrise();
+                    return executerAttaque(cible, systemeAttaque, bonusAttaqueHeros,
+                            arme.getNbDes(), arme.getFacesDes(), modificateurArme);
                 }
 
                 return executerAttaque(cible, systemeAttaque, bonusAttaque, nbDesDegats, facesDegats, bonusDegats);
@@ -373,15 +471,197 @@ public class Combat {
                 return new ResultatAction(true, "Le participant se défend.", 2);
 
             case SORT:
+                return executerSort(actif, action);
+
             case POTION:
+                return executerPotion(actif, action);
+
             case CHANGER_ARME:
-                throw new UnsupportedOperationException("Cette action n'est pas encore intégrée au moteur.");
+                return changerArme(actif, action);
 
             default:
                 throw new IllegalArgumentException("Type d'action inconnu.");
         }
     }
 
+
+    private ResultatAction executerPotion(Participant participant, ActionCombat action) {
+        verifierActionPossible(participant);
+        if (!(participant instanceof ParticipantAvecInventaire)) {
+            throw new IllegalArgumentException("Ce participant ne prend pas en charge l'inventaire.");
+        }
+        ParticipantAvecInventaire heros = (ParticipantAvecInventaire) participant;
+        ObjetInventaire potion = GestionInventaire.trouver(heros, action.getCibleId());
+        if (potion.getType() != TypeObjet.POTION) {
+            return new ResultatAction(false, "« " + potion.getNom() + " » n'est pas une potion.", 0);
+        }
+
+        int totalSoin = Math.max(0, lanceurDeDes.roll(
+                potion.getNbDes(), potion.getFacesDes(), potion.getBonusSoin()));
+        int pvAvant = heros.getPointsDeVieActuels();
+        heros.recevoirSoins(totalSoin);
+        int pvSoignes = Math.max(0, heros.getPointsDeVieActuels() - pvAvant);
+        GestionInventaire.retirer(heros, potion);
+
+        actionPrincipaleUtilisee = true;
+        String message = participant.getNom() + " utilise " + potion.getNom() + " et récupère " + pvSoignes + " PV.";
+        logEvenement(message);
+        return new ResultatAction(true, message, pvSoignes);
+    }
+
+    private ResultatAction changerArme(Participant participant, ActionCombat action) {
+        verifierActionPossible(participant);
+        if (!(participant instanceof ParticipantAvecInventaire)) {
+            throw new IllegalArgumentException("Ce participant ne prend pas en charge l'inventaire.");
+        }
+        ParticipantAvecInventaire heros = (ParticipantAvecInventaire) participant;
+        ObjetInventaire arme = GestionInventaire.trouver(heros, action.getCibleId());
+        if (arme.getType() != TypeObjet.ARME) {
+            return new ResultatAction(false, "« " + arme.getNom() + " » n'est pas une arme.", 0);
+        }
+        GestionInventaire.verifierClasse(heros, arme);
+
+        heros.setArmeEquipeeId(arme.getId());
+        nbDesDegats = arme.getNbDes();
+        facesDegats = arme.getFacesDes();
+        if (systemeAttaque == null) {
+            systemeAttaque = new SystemeAttaque(new DesAleatoires());
+            lanceurDeDes = systemeAttaque.getLanceurDeDes();
+        }
+        attaqueConfiguree = true;
+        degatsFixesConfigures = false;
+        actionPrincipaleUtilisee = true;
+        String message = participant.getNom() + " équipe " + arme.getNom() + ".";
+        logEvenement(message);
+        return new ResultatAction(true, message, 0);
+    }
+
+    private void verifierActionPossible(Participant participant) {
+        if (etat != EtatCombat.EN_COURS) throw new IllegalStateException("Le combat est terminé.");
+        if (ordreInitiative.isEmpty()) throw new IllegalStateException("L'ordre d'initiative n'a pas été initialisé.");
+        if (actionPrincipaleUtilisee) throw new IllegalStateException("L'action principale a déjà été utilisée ce tour-ci.");
+        if (!participant.estCapableDeCombattre()) throw new IllegalStateException("Ce participant ne peut plus combattre.");
+    }
+
+    private ResultatAction executerSort(Participant lanceurParticipant, ActionCombat action) {
+        if (etat != EtatCombat.EN_COURS) {
+            throw new IllegalStateException("Le combat est terminé.");
+        }
+        if (ordreInitiative.isEmpty()) {
+            throw new IllegalStateException("L'ordre d'initiative n'a pas été initialisé.");
+        }
+        if (actionPrincipaleUtilisee) {
+            throw new IllegalStateException("L'action principale a déjà été utilisée ce tour-ci.");
+        }
+        if (!lanceurParticipant.estCapableDeCombattre()) {
+            throw new IllegalStateException("Ce participant ne peut plus combattre.");
+        }
+        if (!(lanceurParticipant instanceof LanceurSort)) {
+            throw new IllegalArgumentException("Ce participant ne peut pas lancer de sorts.");
+        }
+        if (action.getNomSort() == null || action.getNomSort().isBlank()) {
+            throw new IllegalArgumentException("Le nom du sort est obligatoire.");
+        }
+
+        String nomNormalise = action.getNomSort().trim().toLowerCase();
+        String classe = lanceurParticipant instanceof HerosParticipant hp
+                ? hp.getClassePersonnage().toLowerCase() : "";
+        boolean sortMage = nomNormalise.equals("projectile magique") || nomNormalise.equals("boule de feu");
+        boolean sortClerc = nomNormalise.equals("soin") || nomNormalise.equals("bénédiction") || nomNormalise.equals("benediction");
+        if (sortMage && !classe.equals("mage")) {
+            return new ResultatAction(false, "Seul un Mage peut lancer ce sort.", 0);
+        }
+        if (sortClerc && !classe.equals("clerc")) {
+            return new ResultatAction(false, "Seul un Clerc peut lancer ce sort.", 0);
+        }
+
+        Sort sort;
+        switch (nomNormalise) {
+            case "projectile magique":
+                sort = new ProjectileMagique(lanceurDeDes);
+                break;
+            case "boule de feu":
+                sort = new BouleDeFeu(lanceurDeDes);
+                break;
+            case "soin":
+                sort = new Soin(lanceurDeDes);
+                break;
+            case "bénédiction":
+            case "benediction":
+                sort = new Benediction(lanceurDeDes);
+                break;
+            default:
+                return new ResultatAction(false, "Sort inconnu : " + action.getNomSort(), 0);
+        }
+
+        List<Participant> participantsCibles = new ArrayList<>();
+        String nomSort = sort.getNom();
+
+        if (sort instanceof BouleDeFeu) {
+            for (Participant p : participants) {
+                if (p.getEquipe() == EquipeCombat.CREATURES && p.estCapableDeCombattre()) {
+                    participantsCibles.add(p);
+                }
+            }
+        } else if (sort instanceof Benediction) {
+            for (Participant p : participants) {
+                if (p.getEquipe() == EquipeCombat.HEROS && p.estCapableDeCombattre()) {
+                    participantsCibles.add(p);
+                }
+            }
+        } else {
+            List<String> ids = action.getCiblesIds();
+            if (ids.isEmpty() && action.getCibleId() != null) {
+                ids = List.of(action.getCibleId());
+            }
+            if (ids.size() != 1) {
+                return new ResultatAction(false, nomSort + " doit avoir exactement une cible.", 0);
+            }
+            Participant cible = null;
+            for (Participant p : participants) {
+                if (p.getId().equals(ids.get(0))) {
+                    cible = p;
+                    break;
+                }
+            }
+            if (cible == null) {
+                return new ResultatAction(false, "La cible n'existe pas dans ce combat.", 0);
+            }
+            if (sort instanceof ProjectileMagique && cible.getEquipe() != EquipeCombat.CREATURES) {
+                return new ResultatAction(false, "Projectile magique doit cibler un ennemi.", 0);
+            }
+            if (sort instanceof Soin && cible.getEquipe() != EquipeCombat.HEROS) {
+                return new ResultatAction(false, "Soin doit cibler un héros.", 0);
+            }
+            participantsCibles.add(cible);
+        }
+
+        if (participantsCibles.isEmpty()) {
+            return new ResultatAction(false, "Aucune cible valide pour ce sort.", 0);
+        }
+
+        List<CibleSort> ciblesSort = new ArrayList<>();
+        for (Participant p : participantsCibles) {
+            if (!(p instanceof CibleSort)) {
+                throw new IllegalArgumentException("Le participant " + p.getNom()
+                        + " doit implémenter CibleSort pour recevoir un sort.");
+            }
+            ciblesSort.add((CibleSort) p);
+        }
+
+        LanceurSort lanceur = (LanceurSort) lanceurParticipant;
+        boolean lance = sort.lancer(lanceur, ciblesSort);
+        if (!lance) {
+            return new ResultatAction(false,
+                    "Sort refusé : cible invalide ou magie insuffisante.", 0);
+        }
+
+        actionPrincipaleUtilisee = true;
+        logEvenement(lanceurParticipant.getNom() + " lance " + nomSort + ".");
+        verifierFinCombat();
+        return new ResultatAction(true, lanceurParticipant.getNom() + " lance " + nomSort + ".",
+                sort.getCoutMagie());
+    }
 
     public ResultatAttaque executerAttaqueDegatsFixes(Participant cible, SystemeAttaque systeme, int bonusAttaque, int degatsFixes) {
 
@@ -441,6 +721,7 @@ public class Combat {
         }
 
         this.systemeAttaque = systemeAttaque;
+        this.lanceurDeDes = systemeAttaque.getLanceurDeDes();
         this.bonusAttaque = bonusAttaque;
         this.degatsFixes = degatsFixes;
         this.degatsFixesConfigures = true;
@@ -453,7 +734,12 @@ public class Combat {
         }
 
         evenements.add(message);
+        if (journalExterne != null) {
+            journalExterne.logEvenement(partieId, message);
+        }
     }
+
+    public String getPartieId() { return partieId; }
 
     public List<String> getEvenements() {
         return List.copyOf(evenements);
