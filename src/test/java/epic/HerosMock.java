@@ -6,28 +6,36 @@ import epic.modele.Heros;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** Fabrique de héros fictif pour les tests. Remplacée par le vrai code de A à l'intégration. */
-public final class HerosMock {
-    private static final AtomicInteger N = new AtomicInteger();
+/** Fabrique de héros fictifs pour les tests (remplacée par le vrai code de A à l'intégration). */
+final class HerosMock {
+    private static final AtomicInteger SEQUENCE = new AtomicInteger();
+
     private HerosMock() {}
 
-    public static Heros creer() { return creer(ClasseHeros.GUERRIER); }
+    /**
+     * Héros de niveau 1 : Force 14 (+2), Dextérité 12 (+1), Constitution 14 (+2), le reste à 10.
+     * PV max = PV de base de la classe + modificateur de Constitution (§6 du PDF).
+     */
+    static Heros creer(ClasseHeros classe) {
+        int numero = SEQUENCE.incrementAndGet();
+        Heros heros = new Heros();
+        heros.setId("h" + numero);
+        heros.setNom("Heros" + numero);
+        heros.setEspece("Humain");
+        heros.setClasse(classe);
+        heros.getCaracteristiques().put(Caracteristique.FORCE, 14);
+        heros.getCaracteristiques().put(Caracteristique.DEXTERITE, 12);
+        heros.getCaracteristiques().put(Caracteristique.CONSTITUTION, 14);
+        heros.getCaracteristiques().put(Caracteristique.INTELLIGENCE, 10);
+        heros.getCaracteristiques().put(Caracteristique.SAGESSE, 10);
+        heros.getCaracteristiques().put(Caracteristique.CHARISME, 10);
+        int pvMax = Math.max(1, classe.getPvBase() + heros.getModificateur(Caracteristique.CONSTITUTION));
+        heros.setPvMax(pvMax);
+        heros.setPvActuels(pvMax);
+        return heros;
+    }
 
-    public static Heros creer(ClasseHeros classe) {
-        int n = N.incrementAndGet();
-        Heros h = new Heros();
-        h.setId("h" + n);
-        h.setNom("Heros" + n);
-        h.setEspece("Humain");
-        h.setClasse(classe);
-        h.getCaracteristiques().put(Caracteristique.FORCE, 14);
-        h.getCaracteristiques().put(Caracteristique.DEXTERITE, 12);
-        h.getCaracteristiques().put(Caracteristique.CONSTITUTION, 14);
-        h.getCaracteristiques().put(Caracteristique.INTELLIGENCE, 10);
-        h.getCaracteristiques().put(Caracteristique.SAGESSE, 10);
-        h.getCaracteristiques().put(Caracteristique.CHARISME, 10);
-        h.setPvActuels(12);
-        h.setPvMax(12);
-        return h;
+    static Heros guerrier() {
+        return creer(ClasseHeros.GUERRIER);
     }
 }

@@ -1,63 +1,109 @@
 package epic;
 
-import epic.domaineE.Catalogue;
-import epic.domaineE.Equipement;
-import epic.domaineE.Inventaire;
-import epic.modele.ClasseHeros;
-import epic.modele.Heros;
+import epic.inventaire.CatalogueMemoire;
+import epic.inventaire.CatalogueObjets;
+import epic.modele.Arme;
+import epic.modele.Armure;
+import epic.modele.Inventaire;
 import epic.modele.Objet;
 import epic.shared.CodeErreur;
-import epic.shared.ErreurJeu;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class InventaireTest {
-    private static CodeErreur code(org.junit.jupiter.api.function.Executable e) {
-        return assertThrows(ErreurJeu.class, e).getCode();
+    private final CatalogueObjets catalogue = CatalogueMemoire.parDefaut();
+    private final Inventaire inventaire = new Inventaire();
+
+    private Objet ajouter(String cle) {
+        Objet objet = catalogue.creer(cle);
+        inventaire.ajouter(objet);
+        return objet;
     }
 
-    @Test void plafondInventaire_11eObjetRefuse() {
-        Heros h = HerosMock.creer();
-        for (int i = 0; i < Catalogue.MAX_INVENTAIRE; i++) Inventaire.ajouterObjetParCle(h, "dague");
-        assertEquals(CodeErreur.INVENTAIRE_PLEIN, code(() -> Inventaire.ajouterObjetParCle(h, "dague")));
-        assertEquals(10, h.getInventaire().size());
+    private void remplir() {
+        for (int i = 0; i < Inventaire.CAPACITE_MAX; i++) {
+            ajouter("dague");
+        }
     }
 
-    @Test void objetInconnuRefuse() {
-        assertEquals(CodeErreur.OBJET_INTROUVABLE, code(() -> Inventaire.ajouterObjetParCle(HerosMock.creer(), "excalibur")));
+    @Test void capaciteMaximale_dixObjetsAcceptes_leOnziemeEstRefuse() {
+        remplir();
+
+        assertTrue(inventaire.estPlein());
+        assertEquals(CodeErreur.INVENTAIRE_PLEIN, Erreurs.codeDe(() -> inventaire.ajouter(catalogue.creer("dague"))));
+        assertEquals(10, inventaire.taille());
     }
 
-    @Test void restrictionParClasse_magicienSansEpeeNiMailles() {
-        Heros h = HerosMock.creer(ClasseHeros.MAGICIEN);
-        Objet epee = Inventaire.ajouterObjetParCle(h, "epee_longue");
-        Objet mailles = Inventaire.ajouterObjetParCle(h, "cotte_mailles");
-        assertEquals(CodeErreur.RESTRICTION_CLASSE, code(() -> Equipement.equiperArme(h, epee.id())));
-        assertEquals(CodeErreur.RESTRICTION_CLASSE, code(() -> Equipement.equiperArmure(h, mailles.id())));
-        assertNull(h.getArmeEquipeeId());
+    @Test void chaqueExemplaireCompteCommeUnObjet_memeSiCesontDesPotionsIdentiques() {
+        for (int i = 0; i < Inventaire.CAPACITE_MAX; i++) {
+            ajouter("potion_soin");
+        }
+
+        assertEquals(CodeErreur.INVENTAIRE_PLEIN, Erreurs.codeDe(() -> ajouter("potion_soin")));
     }
 
-    @Test void equiperEtChangerArme_mauvaisTypeRefuse() {
-        Heros h = HerosMock.creer();
-        Objet epee = Inventaire.ajouterObjetParCle(h, "epee_longue");
-        Objet dague = Inventaire.ajouterObjetParCle(h, "dague");
-        Objet cuir = Inventaire.ajouterObjetParCle(h, "armure_cuir");
-        Equipement.equiperArme(h, epee.id());
-        assertEquals(epee.id(), h.getArmeEquipeeId());
-        Equipement.equiperArme(h, dague.id());
-        assertEquals(dague.id(), h.getArmeEquipeeId());
-        assertEquals(CodeErreur.TYPE_OBJET_INVALIDE, code(() -> Equipement.equiperArme(h, cuir.id())));
-        Equipement.equiperArmure(h, cuir.id());
-        assertEquals(11, Equipement.getCABase(h));
+    @Test void unObjetEquipeResteDansLInventaireEtCompteDansLaCapacite() {
+        Arme epee = (Arme) ajouter("epee_longue");
+        inventaire.equiperArme(epee);
+
+        assertEquals(1, inventaire.taille());
+        assertEquals(epee, inventaire.armeEquipee().orElseThrow());
     }
 
-    @Test void caBaseSansArmure_etRetraitDesequipe() {
-        Heros h = HerosMock.creer();
-        assertEquals(10, Equipement.getCABase(h));
-        Objet epee = Inventaire.ajouterObjetParCle(h, "epee_longue");
-        Equipement.equiperArme(h, epee.id());
-        Inventaire.retirerObjet(h, epee.id());
-        assertNull(h.getArmeEquipeeId());
-        assertTrue(Equipement.getArmeEquipee(h).isEmpty());
+    @Test void retirerUnObjetLiberUnePlace() {
+        remplir();
+        Objet premier = inventaire.objets().get(0);
+
+        inventaire.retirer(premier.id());
+
+        assertFalse(inventaire.estPlein());
+        ajouter("masse");
+        assertEquals(10, inventaire.taille());
+    }
+
+    @Test void retirerUnObjetEquipeLeDesequipe() {
+        Arme epee = (Arme) ajouter("epee_longue");
+        Armure mailles = (Armure) ajouter("armure_mailles");
+        inventaire.equiperArme(epee);
+        inventaire.equiperArmure(mailles);
+
+        inventaire.retirer(epee.id());
+        inventaire.retirer(mailles.id());
+
+        assertTrue(inventaire.armeEquipee().isEmpty());
+        assertTrue(inventaire.armureEquipee().isEmpty());
+        assertFalse(inventaire.estEquipe(epee.id()));
+    }
+
+    @Test void retirerUnAutreObjetNeDesequipePasLArmeEquipee() {
+        Arme epee = (Arme) ajouter("epee_longue");
+        Objet potion = ajouter("potion_soin");
+        inventaire.equiperArme(epee);
+
+        inventaire.retirer(potion.id());
+
+        assertTrue(inventaire.estEquipe(epee.id()));
+    }
+
+    @Test void unObjetAbsentEstIntrouvable() {
+        assertEquals(CodeErreur.OBJET_INTROUVABLE, Erreurs.codeDe(() -> inventaire.trouver("inconnu")));
+        assertEquals(CodeErreur.OBJET_INTROUVABLE, Erreurs.codeDe(() -> inventaire.retirer("inconnu")));
+    }
+
+    @Test void onNePeutPasEquiperUnObjetQueLonNePossedePas() {
+        Arme dagueNonPossedee = (Arme) catalogue.creer("dague");
+
+        assertEquals(CodeErreur.OBJET_INTROUVABLE, Erreurs.codeDe(() -> inventaire.equiperArme(dagueNonPossedee)));
+        assertTrue(inventaire.armeEquipee().isEmpty());
+    }
+
+    @Test void laListeExposeeNePermetPasDeContournerLaCapacite() {
+        remplir();
+
+        assertThrows(UnsupportedOperationException.class, () -> inventaire.objets().add(catalogue.creer("dague")));
     }
 }

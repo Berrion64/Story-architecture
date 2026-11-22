@@ -1,42 +1,127 @@
-# Projet Epic — Domaine E (Inventaire, progression, journal) — Java 17 / Maven
+# Projet Epic — Personne E : inventaire, progression, récompenses, repos, journal
 
-Lancer : `mvn test` puis `mvn spring-boot:run` (API sur http://localhost:8080/api).
+Java 17 / Maven / Spring Boot. Lancer : `mvn test` puis `mvn spring-boot:run` (API sur `http://localhost:8080/api`).
 
-## Où mettre ça dans le repo
-Copier `src/main/java/epic/domaineE/`, `src/main/java/epic/web/ControllerE.java`, `src/test/java/epic/*Test.java`.
-`shared/`, `modele/`, `HerosMock`, `pom.xml`, `EpicApplication` = **étape 0, à fusionner avec l'équipe** (ne pas écraser le code des autres).
-⚠ Le package racine est `epic` : change-le si votre repo en utilise un autre.
+> Ce dépôt ne contient **que la partie E** + les mocks de l'étape 0 (héros, partie, dépôts) dont elle dépend.
+> Les mocks sont marqués « MOCK » dans leur Javadoc et se remplacent par le vrai code de A, B, C, D (voir §4).
 
-## Ce que E fournit aux autres
-| Méthode | Utilisé par | Classe |
+## 1. Organisation du code
+
+```
+epic/
+├─ journal/        Journal (interface), JournalMemoire, Evenement, ServiceJournal      ← livré EN PREMIER
+├─ inventaire/     CatalogueObjets/CatalogueMemoire, RestrictionsClasse, Equipement,
+│                  Potions, EquipementInitial, ServiceInventaire (+ vues JSON)
+├─ progression/    TableNiveaux, ServiceProgression
+├─ recompenses/    ServiceRecompenses, ServiceButin, RegistreRecompenses
+├─ repos/          ServiceRepos
+├─ modele/         Heros, Partie… (mocks étape 0) + Objet, Arme, Armure, PotionSoin, Inventaire (à E)
+├─ ports/          DepotHeros, DepotParties, RencontresRemportees   ← ce que E exige des autres
+├─ mock/           DepotsMemoire                                    ← MOCK : remplace les dépôts de A, B, D
+├─ shared/         Des (interface) + DesAleatoires, CodeErreur, ErreurJeu, ReponseApi, Contrats
+└─ web/            4 contrôleurs fins, GestionErreurs, ConfigDomaine, ConfigMocks
+```
+
+Choix de conception (pour l'oral : « pourquoi ? »)
+
+| Choix | Raison |
+|---|---|
+| `Inventaire` est une **entité** qui refuse le 11e objet | Personne ne peut contourner le max de 10 en modifiant une liste (§7). |
+| `Objet` = interface; `Arme`, `Armure`, `PotionSoin` = types distincts | Plus de record à 9 champs dont la plupart valaient `null`. |
+| Restrictions par classe = **données** (`RestrictionsClasse`) sur des `CategorieEquipement` | Ajouter une classe ou une arme = 1 ligne, sans toucher à la logique (§19). |
+| Catalogue en mémoire derrière l'interface `CatalogueObjets` | Même idée que le bestiaire (§17) : la source des données peut changer. |
+| `Journal` et `Des` = **interfaces injectées** | Plus d'état statique global; les tests imposent des jets de dés (§13). |
+| Services courts, un cas d'utilisation chacun, dépendances par constructeur | Pas de « god class » : plus longue méthode = 13 lignes, plus grosse classe = 90 lignes. |
+| Le domaine n'a aucune annotation Spring; `ConfigDomaine` assemble tout | Domaine testable sans serveur. |
+| `CodeErreur` porte son statut HTTP | Plus de « 404/409 » éparpillés dans le domaine. |
+
+## 2. Ce que E fournit aux autres
+
+| Quoi | Utilisé par | Détail |
 |---|---|---|
-| `Journal.logEvenement(partieId, msg)` | B, C, D (à livrer EN PREMIER) | Journal |
-| `Equipement.getArmeEquipee(h)`, `getCABase(h)` | C (attaque, CA) | Equipement |
-| `Equipement.equiperArme(h, id)` | C (changement d'arme = action principale) | Equipement |
-| `Potions.utiliserPotionSoin(h, id)` | C (potion = action principale) | Potions |
-| `Progression.distribuerXP`, `Recompenses.recuperer` | B/C (fin de combat) | Progression / Recompenses |
-| `Repos.effectuer(partie, groupe)` | endpoint | Repos |
+| `Journal.logEvenement(partieId, message)` | **B, C, D (en premier)** | Recevoir un `Journal` par le constructeur. Dans les tests : `new JournalMemoire(Clock.systemUTC())`. |
+| `Equipement.equiperArme(heros, objetId)` | C | Action « changer d'arme » (consomme l'action principale **en combat** : c'est C qui décide). |
+| `Equipement.getArmeEquipee(h)` → `Optional<Arme>` | C | `Arme.degats()` (dés), `Arme.caracteristique()`. |
+| `Equipement.getCABase(h)` | C | CA de l'équipement **avec** le modificateur de Dextérité (10+DEX, cuir 11+DEX, mailles 16). C ajoute les bonus temporaires. |
+| `Potions.utiliserPotionSoin(heros, objetId)` | C | 2d4+2, plafonné, la potion disparaît. C vérifie que c'est le bon tour/l'action principale. |
+| `EquipementInitial.attribuer(heros)` | **A** | À appeler à la création du héros (équipement initial du §5, déjà équipé). |
+| `ServiceRecompenses.recuperer(partieId, rencontreId)` | endpoint | XP + butin d'une rencontre remportée, une seule fois. |
+| `ServiceRepos.effectuer(partieId)` | endpoint | Repos du groupe. |
 
-## Endpoints (préfixe /api)
-- GET    /heros/{id}/inventaire
-- POST   /heros/{id}/inventaire            `{ "cle": "dague" }`
-- DELETE /heros/{id}/inventaire/{objetId}
-- POST   /heros/{id}/equiper/{objetId}
-- POST   /heros/{id}/potions/{objetId}/utiliser
-- GET    /parties/{id}/journal
-- POST   /parties/{id}/repos
-- POST   /parties/{id}/recompenses         `{ "rencontre": { "id", "nom", "xpTotal", "butin": ["potion_soin"] } }`
+**Changements par rapport aux mocks de l'étape 0 (à fusionner avec l'équipe)**
+- `Heros.getInventaire()` retourne un `Inventaire` (remplace la `List<Objet>` + `armeEquipeeId` + `armureEquipeeId`).
+  Ajout de `Heros.getModificateur(Caracteristique)`.
+- `ClasseHeros` aligné sur le PDF : `GUERRIER, RODEUR, MAGE, CLERC` (+ `getPvBase()` du tableau du §5).
+- `Objet` n'est plus un record unique : voir `Arme`, `Armure`, `PotionSoin` (accesseurs `degats()`, `caracteristique()`, `calculerCA()`).
+- `Des` et `Journal` sont des interfaces (même signature de méthode : `roll(nb, faces, bonus)` / `logEvenement(partieId, message)`).
+- `ErreurJeu(code, message)` : le statut HTTP vient de `CodeErreur` (plus de 3e argument).
+- `Partie` expose `estEnCombat()` et `estTerminee()`; la liste des récompenses récupérées est maintenant dans `RegistreRecompenses`.
 
-## ⚠ Hypothèses à vérifier avec le PDF
-- `Catalogue.java` : armes/armures, dégâts, CA, restrictions par classe
-- `ClasseHeros.java` : noms des 4 classes
-- `Progression.java` : seuils XP (0/100/300/600/1000), PV gagnés par niveau
-- `ReponseApi.java` : format JSON succès/erreur (§18)
-- Objet équipé = reste dans l'inventaire (compte dans les 10)
+## 3. Endpoints (préfixe `/api`)
 
-## Remplacements de mocks (étape 3)
-- `Contrats.getModificateur` → celui de A
-- `Des` → module dés commun
-- `Heros`, `Partie` → vraies classes de A et B (garder les mêmes getters)
-- `DepotsMemoire` → dépôts réels (ConfigE.java)
-- `HerosMock` → tests seulement
+| Méthode et URI | Effet |
+|---|---|
+| `GET  /heros/{id}/inventaire` | Objets, capacité (10), arme et armure équipées |
+| `POST /heros/{id}/equiper/{objetId}` | Équipe/change l'arme ou l'armure (refusé pendant un combat) |
+| `POST /heros/{id}/potions/{objetId}/utiliser` | Boit une potion de soin (refusé pendant un combat) |
+| `DELETE /heros/{id}/inventaire/{objetId}` | Jette un objet (refusé pendant un combat) |
+| `GET  /parties/{id}/journal` | Journal des événements |
+| `POST /parties/{id}/repos` | Repos du groupe |
+| `POST /parties/{id}/rencontres/{rencontreId}/recompenses` | Récupère XP + butin (une fois par rencontre) |
+| `GET  /parties/{id}/butin` | Butin en attente d'attribution |
+| `POST /parties/{id}/butin/{butinId}/attribuer` `{ "herosId": "…" }` | Les joueurs donnent l'objet à un héros du groupe |
+
+Réponses : `{ "succes": true, "donnees": … }` ou `{ "succes": false, "erreur": { "code": "INVENTAIRE_PLEIN", "message": "…" } }`.
+Statuts : 400 requête invalide · 404 introuvable · 409 interdit dans l'état actuel du jeu · 422 règle du jeu.
+
+**Endpoints retirés (ils permettaient de tricher, contre §1 et §18)** : `POST /heros/{id}/inventaire {cle}` (ajout libre d'objets) et
+`POST /parties/{id}/recompenses {rencontre:{xpTotal, butin}}` (le client fournissait lui-même l'XP et le butin).
+
+## 4. Intégration avec A, B, C, D
+
+1. **A (héros)** : fournir `Heros` avec `getInventaire()`, `getModificateur(…)`; appeler `EquipementInitial.attribuer(heros)` à la création; implémenter `DepotHeros`.
+2. **B (parties)** : `Partie.getGroupe()`, `estEnCombat()`, `estTerminee()`; implémenter `DepotParties` (dont `trouverPartieDuHeros`).
+3. **D (rencontres)** : implémenter `RencontresRemportees.trouver(partieId, rencontreId)` → `Rencontre(id, nom, xpTotal, butin)`; `xpTotal` = somme de l'XP des créatures (Gobelin 50, Orc 100, Troll 300).
+4. **C (combat)** : appeler `Equipement`, `Potions`, `Journal` comme au §2.
+5. Supprimer `mock/DepotsMemoire` et `web/ConfigMocks`; garder `web/ConfigDomaine`.
+
+## 5. Conformité au PDF
+
+| § | Règle | Où | Test |
+|---|---|---|---|
+| 7 | Inventaire : 10 objets max, chaque exemplaire compte, refus si plein | `modele.Inventaire` | `InventaireTest` |
+| 7 | Armes (6) et armures (3) avec les valeurs du PDF | `CatalogueMemoire.parDefaut` | `EquipementTest`, `EquipementInitialTest` |
+| 5 | Restrictions d'équipement par classe | `RestrictionsClasse.parDefaut` | `EquipementTest` (4 classes × 8 équipements) |
+| 5 | Équipement initial par classe | `EquipementInitial` | `EquipementInitialTest` |
+| 7 | Une arme et une armure à la fois; posséder l'objet avant de l'équiper | `Inventaire`, `Equipement` | `InventaireTest`, `EquipementTest` |
+| 7 | CA : 10+DEX / cuir 11+DEX / mailles 16 | `Equipement.getCABase`, `Armure.calculerCA` | `EquipementTest` |
+| 7 | Potion 2d4+2, plafonnée aux PV max, disparaît | `Potions` | `PotionsTest` (dés imposés) |
+| 7 | Changer d'arme / potion : action principale en combat | refusé par l'API en combat (`ServiceInventaire`); C gère l'action | `ServiceInventaireTest` |
+| 15 | XP divisée également, partie entière seulement | `ServiceProgression.distribuerXp` | `ServiceProgressionTest` (100/3 = 33) |
+| 15 | Niveaux 1 à 5 : 0 / 300 / 900 / 2700 / 6500 | `TableNiveaux` | `TableNiveauxTest` (bornes) |
+| 15 | PV max : PV de base / 2 + mod. CON, minimum 1 | `ServiceProgression` | `ServiceProgressionTest` |
+| 15 | Butin : les **joueurs** l'attribuent aux héros du groupe | `ServiceButin` | `ServiceButinTest` |
+| 15 | Repos : PV + magie, retire les effets, interdit en combat | `ServiceRepos` | `ServiceReposTest` |
+| 16 | Journal lisible, chronologique, par partie | `JournalMemoire` | `JournalMemoireTest` |
+| 17 | Stockage en mémoire | `JournalMemoire`, `RegistreRecompenses` | — |
+| 18 | Erreurs claires, sans détails internes | `CodeErreur`, `GestionErreurs` | `GestionErreursTest` |
+| 13 | Résultats de dés vérifiables automatiquement | `Des` (interface) + `DesFixes` en test | `PotionsTest` |
+
+## 6. Interprétations à confirmer avec le client (§1 : « poser des questions »)
+
+Le PDF ne tranche pas ces cas. Voici ce que le code fait **par défaut** (un changement = une ligne ou un test à ajuster).
+
+1. **Guerrier et Bâton** : « armes de mêlée » inclut masse, dague **et bâton** → le Guerrier peut utiliser le Bâton. « Épées » du Rôdeur = Épée longue.
+2. **Potion à 0 PV** : refusée (un héros hors combat ne peut effectuer aucune action, §6). Il se soigne par un sort de Clerc ou un repos.
+3. **Changer d'armure en combat** : le PDF ne parle que de l'arme; l'API refuse tout changement d'équipement pendant un combat.
+4. **Jeter un objet** : le PDF n'en parle pas; permis hors combat (sinon un inventaire plein bloquerait le butin).
+5. **Gain de niveau** : seuls les PV **max** augmentent (pas les PV actuels), pour qu'un héros à 0 PV ne soit pas ressuscité par un niveau.
+6. **XP** : tous les héros du groupe en reçoivent une part égale, même ceux à 0 PV (ils ont participé).
+7. **« Récupérer les récompenses »** est une action explicite du client (XP distribuée à ce moment-là, une fois par rencontre).
+8. **Contenu du butin** par rencontre : non défini dans le PDF. E n'invente aucune table : le butin vient de `Rencontre.butin` fourni par D.
+9. **Repos** refusé si la partie est terminée (sinon il ressusciterait un groupe entièrement vaincu).
+10. **Bonus de maîtrise** : seul le niveau 1 (+2) est défini. À préciser pour les niveaux 2 à 5 (C en a besoin).
+
+## 7. Limites connues
+- Tout est en mémoire (voulu, §17) et sans verrouillage fin : deux requêtes simultanées sur le même héros ne sont pas sérialisées.
+- Les contrôleurs et `GestionErreurs` n'ont pas de test d'intégration HTTP (`@WebMvcTest`) : à ajouter par l'équipe.

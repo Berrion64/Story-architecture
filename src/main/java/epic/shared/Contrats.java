@@ -1,9 +1,13 @@
 package epic.shared;
 
-/** Contrats d'interface (étape 0.2). Versions mock : remplacer par le vrai code des autres. */
+/**
+ * Contrats d'interface de l'étape 0 (version mock : à remplacer par le vrai code de A).
+ */
 public final class Contrats {
     private Contrats() {}
 
-    /** Fourni par A. Mock = règle standard. */
-    public static int getModificateur(int valeur) { return Math.floorDiv(valeur - 10, 2); }
+    /** Modificateur de caractéristique (§3 du PDF) : (valeur - 10) / 2, arrondi vers le bas. */
+    public static int getModificateur(int valeur) {
+        return Math.floorDiv(valeur - 10, 2);
+    }
 }

@@ -1,11 +1,22 @@
 package epic.modele;
 
-import java.util.Set;
+/**
+ * Un objet précis (un exemplaire) qui peut se trouver dans l'inventaire d'un héros (§7 du PDF).
+ * Chaque sorte d'objet est un type distinct ({@link Arme}, {@link Armure}, {@link PotionSoin}) :
+ * aucun champ « inutilisé = null ».
+ */
+public interface Objet {
 
-/** Objet : type (arme/armure/potion), nom, propriétés. Champs inutilisés = null. */
-public record Objet(String id, String cle, TypeObjet type, String nom,
-                    De degats,            // armes
-                    Caracteristique carac,// armes : caractéristique du modificateur
-                    Integer ca,           // armures : CA de base
-                    De soin,              // potions
-                    Set<ClasseHeros> classes) {} // null/vide = toutes les classes
+    /** Identifiant unique de CET exemplaire. */
+    String id();
+
+    /** Clé du catalogue (ex. {@code epee_longue}) : identifie le modèle d'objet. */
+    String cle();
+
+    String nom();
+
+    TypeObjet type();
+
+    /** Description lisible pour l'affichage (« Dégâts 1d8 (Force) »…). */
+    String description();
+}

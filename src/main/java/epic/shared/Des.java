@@ -1,35 +1,18 @@
 package epic.shared;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
 import java.util.List;
-import java.util.Random;
 
 /**
- * Contrat : roll(nb, faces, bonus) -> ResultatDe.
- * ⚠ Module commun : la personne désignée écrit le vrai. Ceci est une version compatible
- * (avec mode "résultat forcé") pour que le domaine E fonctionne seul.
+ * Contrat du module de dés : {@code roll(nb, faces, bonus) -> ResultatDe}.
+ * <p>
+ * C'est une interface (et non une classe statique) pour respecter l'exigence du §13 du PDF :
+ * les tests doivent pouvoir imposer le résultat d'un jet (soin précis, d20 à 1 ou 20, etc.).
+ * En production on injecte {@link DesAleatoires}; en test, un faux module qui retourne des jets connus.
  */
-public final class Des {
-    public record ResultatDe(int total, List<Integer> jets, int bonus) {}
+public interface Des {
 
-    private static final Random RNG = new Random();
-    private static final Deque<Integer> FORCES = new ArrayDeque<>();
+    /** @param total somme des jets + bonus; @param jets valeur de chaque dé; @param bonus bonus fixe ajouté. */
+    record ResultatDe(int total, List<Integer> jets, int bonus) {}
 
-    private Des() {}
-
-    public static void forcer(int... valeurs) { for (int v : valeurs) FORCES.add(v); }
-    public static void reinitialiser() { FORCES.clear(); }
-
-    public static ResultatDe roll(int nb, int faces, int bonus) {
-        List<Integer> jets = new ArrayList<>();
-        int somme = bonus;
-        for (int i = 0; i < nb; i++) {
-            int j = FORCES.isEmpty() ? 1 + RNG.nextInt(faces) : FORCES.poll();
-            jets.add(j);
-            somme += j;
-        }
-        return new ResultatDe(somme, jets, bonus);
-    }
+    ResultatDe roll(int nb, int faces, int bonus);
 }

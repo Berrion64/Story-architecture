@@ -1,26 +1,36 @@
 package epic.modele;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
-/** Structure Partie (étape 0.1). ⚠ Sera remplacée par la vraie classe de B. */
+/**
+ * Structure Partie de l'étape 0 (mock). Sera remplacée par la vraie classe de B.
+ * <p>
+ * Ce que E exige de la vraie classe : {@code getId, getGroupe (ids des héros), estEnCombat, estTerminee}.
+ */
 public class Partie {
-    private String id;
-    private List<String> groupe = new ArrayList<>();   // ids des héros actifs
-    private String combatActifId;                      // null = pas de combat
-    private Set<String> rencontresRecompensees = new HashSet<>();
+    private final String id;
+    private final List<String> groupe;
+    private String combatActifId;
+    private boolean terminee;
 
-    public Partie() {}
-    public Partie(String id, List<String> groupe) { this.id = id; this.groupe = groupe; }
+    public Partie(String id, List<String> groupe) {
+        this.id = id;
+        this.groupe = new ArrayList<>(groupe);
+    }
 
     public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
-    public List<String> getGroupe() { return groupe; }
-    public void setGroupe(List<String> groupe) { this.groupe = groupe; }
+
+    /** Identifiants des héros du groupe. */
+    public List<String> getGroupe() { return List.copyOf(groupe); }
+
     public String getCombatActifId() { return combatActifId; }
-    public void setCombatActifId(String id) { this.combatActifId = id; }
-    public Set<String> getRencontresRecompensees() { return rencontresRecompensees; }
-    public void setRencontresRecompensees(Set<String> s) { this.rencontresRecompensees = s; }
+    public void setCombatActifId(String combatActifId) { this.combatActifId = combatActifId; }
+
+    /** Une partie ne peut avoir qu'un seul combat actif à la fois (§2 du PDF). */
+    public boolean estEnCombat() { return combatActifId != null; }
+
+    /** Vrai lorsque tous les héros sont vaincus : la partie prend fin (§2 du PDF). */
+    public boolean estTerminee() { return terminee; }
+    public void setTerminee(boolean terminee) { this.terminee = terminee; }
 }
