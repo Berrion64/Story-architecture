@@ -4,11 +4,20 @@ import epic.modele.Caracteristique;
 import epic.modele.ClasseHeros;
 import epic.modele.Heros;
 
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** Fabrique de héros fictifs pour les tests (remplacée par le vrai code de A à l'intégration). */
 final class HerosMock {
     private static final AtomicInteger SEQUENCE = new AtomicInteger();
+
+    private static final Map<Caracteristique, Integer> CARACTERISTIQUES = Map.of(
+            Caracteristique.FORCE, 14,
+            Caracteristique.DEXTERITE, 12,
+            Caracteristique.CONSTITUTION, 14,
+            Caracteristique.INTELLIGENCE, 10,
+            Caracteristique.SAGESSE, 10,
+            Caracteristique.CHARISME, 10);
 
     private HerosMock() {}
 
@@ -23,12 +32,7 @@ final class HerosMock {
         heros.setNom("Heros" + numero);
         heros.setEspece("Humain");
         heros.setClasse(classe);
-        heros.getCaracteristiques().put(Caracteristique.FORCE, 14);
-        heros.getCaracteristiques().put(Caracteristique.DEXTERITE, 12);
-        heros.getCaracteristiques().put(Caracteristique.CONSTITUTION, 14);
-        heros.getCaracteristiques().put(Caracteristique.INTELLIGENCE, 10);
-        heros.getCaracteristiques().put(Caracteristique.SAGESSE, 10);
-        heros.getCaracteristiques().put(Caracteristique.CHARISME, 10);
+        heros.getCaracteristiques().putAll(CARACTERISTIQUES);
         int pvMax = Math.max(1, classe.getPvBase() + heros.getModificateur(Caracteristique.CONSTITUTION));
         heros.setPvMax(pvMax);
         heros.setPvActuels(pvMax);

@@ -10,6 +10,8 @@ import epic.ports.DepotParties;
 import epic.shared.CodeErreur;
 import epic.shared.ErreurJeu;
 
+import java.util.Optional;
+
 /**
  * Cas d'utilisation de l'inventaire exposés par l'API : consulter, équiper, utiliser une potion, jeter.
  * <p>
@@ -39,37 +41,39 @@ public class ServiceInventaire {
 
     public ObjetVue equiper(String herosId, String objetId) {
         Heros heros = herosDepot.obtenirHeros(herosId);
-        interdireEnCombat(heros, "changer d'équipement");
+        Optional<Partie> partie = partieHorsCombat(heros, "changer d'équipement");
         Equipable equipable = equipement.equiper(heros, objetId);
-        journaliser(heros, heros.getNom() + " équipe " + equipable.nom());
+        journaliser(partie, heros.getNom() + " équipe " + equipable.nom());
         return ObjetVue.de(equipable);
     }
 
     public Potions.ResultatPotion utiliserPotion(String herosId, String objetId) {
         Heros heros = herosDepot.obtenirHeros(herosId);
-        interdireEnCombat(heros, "utiliser une potion");
+        Optional<Partie> partie = partieHorsCombat(heros, "utiliser une potion");
         Potions.ResultatPotion resultat = potions.utiliserPotionSoin(heros, objetId);
-        journaliser(heros, heros.getNom() + " boit une potion de soin et récupère " + resultat.pvRendus() + " PV");
+        journaliser(partie, heros.getNom() + " boit une potion de soin et récupère " + resultat.pvRendus() + " PV");
         return resultat;
     }
 
     public ObjetVue jeter(String herosId, String objetId) {
         Heros heros = herosDepot.obtenirHeros(herosId);
-        interdireEnCombat(heros, "jeter un objet");
+        Optional<Partie> partie = partieHorsCombat(heros, "jeter un objet");
         Objet objet = heros.getInventaire().retirer(objetId);
-        journaliser(heros, heros.getNom() + " jette " + objet.nom());
+        journaliser(partie, heros.getNom() + " jette " + objet.nom());
         return ObjetVue.de(objet);
     }
 
-    private void interdireEnCombat(Heros heros, String action) {
-        boolean enCombat = parties.trouverPartieDuHeros(heros.getId()).filter(Partie::estEnCombat).isPresent();
-        if (enCombat) {
+    /** La partie du héros (vide s'il n'est dans aucune partie); refuse l'action si cette partie est en combat. */
+    private Optional<Partie> partieHorsCombat(Heros heros, String action) {
+        Optional<Partie> partie = parties.trouverPartieDuHeros(heros.getId());
+        if (partie.filter(Partie::estEnCombat).isPresent()) {
             throw new ErreurJeu(CodeErreur.ACTION_INTERDITE_EN_COMBAT,
                     "Impossible de " + action + " pendant un combat : utilisez les actions de combat");
         }
+        return partie;
     }
 
-    private void journaliser(Heros heros, String message) {
-        parties.trouverPartieDuHeros(heros.getId()).ifPresent(partie -> journal.logEvenement(partie.getId(), message));
+    private void journaliser(Optional<Partie> partie, String message) {
+        partie.ifPresent(p -> journal.logEvenement(p.getId(), message));
     }
 }

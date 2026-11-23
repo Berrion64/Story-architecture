@@ -63,8 +63,11 @@ public class ServiceRecompenses {
                              List<ButinEnAttente> butinObtenu) {
         journal.logEvenement(partieId, "Les héros récupèrent les récompenses de « " + rencontre.nom() + " »");
         experience.forEach(xp -> journaliserExperience(partieId, xp));
-        butinObtenu.forEach(b -> journal.logEvenement(partieId,
-                "Butin obtenu : " + b.objet().nom() + " (à attribuer à un héros)"));
+        butinObtenu.forEach(objet -> journaliserButin(partieId, objet));
+    }
+
+    private void journaliserButin(String partieId, ButinEnAttente objet) {
+        journal.logEvenement(partieId, "Butin obtenu : " + objet.objet().nom() + " (à attribuer à un héros)");
     }
 
     private void journaliserExperience(String partieId, ResultatXp xp) {

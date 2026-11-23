@@ -21,13 +21,12 @@ public class GestionErreurs {
 
     @ExceptionHandler(ErreurJeu.class)
     public ResponseEntity<ReponseApi<Void>> erreurDuJeu(ErreurJeu erreur) {
-        CodeErreur code = erreur.getCode();
-        return reponse(code.getStatutHttp(), code, erreur.getMessage());
+        return reponse(erreur.getCode(), erreur.getMessage());
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ReponseApi<Void>> corpsInvalide(HttpMessageNotReadableException erreur) {
-        return reponse(400, CodeErreur.PARAMETRE_INVALIDE, "Corps de la requête absent ou JSON invalide");
+        return reponse(CodeErreur.PARAMETRE_INVALIDE, "Corps de la requête absent ou JSON invalide");
     }
 
     /** Toute autre erreur : requête rejetée par Spring (URL inconnue, méthode non permise…) ou bogue interne. */
@@ -37,7 +36,11 @@ public class GestionErreurs {
             return reponse(rejetSpring.getStatusCode().value(), CodeErreur.REQUETE_INVALIDE, "Requête invalide");
         }
         LOG.error("Erreur interne", erreur);
-        return reponse(500, CodeErreur.ERREUR_INTERNE, "Une erreur interne est survenue");
+        return reponse(CodeErreur.ERREUR_INTERNE, "Une erreur interne est survenue");
+    }
+
+    private static ResponseEntity<ReponseApi<Void>> reponse(CodeErreur code, String message) {
+        return reponse(code.getStatutHttp(), code, message);
     }
 
     private static ResponseEntity<ReponseApi<Void>> reponse(int statut, CodeErreur code, String message) {

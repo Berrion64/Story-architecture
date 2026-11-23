@@ -41,11 +41,11 @@ public class ServiceButin {
      */
     public List<ButinEnAttente> enregistrerRecompense(String partieId, Rencontre rencontre) {
         if (registre.estRecuperee(partieId, rencontre.id())) {
-            throw new ErreurJeu(CodeErreur.RECOMPENSE_DEJA_RECUPEREE,
-                    "Les récompenses de « " + rencontre.nom() + " » ont déjà été récupérées");
+            throw dejaRecuperee(rencontre);
         }
         List<Objet> objets = rencontre.butin().stream().map(catalogue::creer).toList();
-        return registre.enregistrer(partieId, rencontre.id(), objets);
+        return registre.enregistrerSiNouvelle(partieId, rencontre.id(), objets)
+                .orElseThrow(() -> dejaRecuperee(rencontre));
     }
 
     public List<ButinEnAttente> consulter(String partieId) {
@@ -58,11 +58,15 @@ public class ServiceButin {
         Partie partie = parties.obtenirPartie(partieId);
         Heros heros = herosDepot.obtenirHeros(herosId);
         verifierDansLeGroupe(partie, heros);
-        ButinEnAttente butin = registre.trouverButin(partieId, butinId);
-        heros.getInventaire().ajouter(butin.objet());
-        registre.retirerButin(partieId, butinId);
+        ButinEnAttente butin = registre.attribuer(partieId, butinId, heros.getInventaire()::ajouter);
         journal.logEvenement(partieId, heros.getNom() + " reçoit " + butin.objet().nom());
         return ObjetVue.de(butin.objet());
+    }
+
+    /** La vérification est refaite par le registre au moment d'enregistrer : deux requêtes simultanées échouent proprement. */
+    private static ErreurJeu dejaRecuperee(Rencontre rencontre) {
+        return new ErreurJeu(CodeErreur.RECOMPENSE_DEJA_RECUPEREE,
+                "Les récompenses de « " + rencontre.nom() + " » ont déjà été récupérées");
     }
 
     private void verifierParametre(String herosId) {

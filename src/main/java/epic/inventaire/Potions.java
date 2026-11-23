@@ -23,16 +23,21 @@ public class Potions {
     }
 
     public ResultatPotion utiliserPotionSoin(Heros heros, String objetId) {
-        Objet objet = heros.getInventaire().trouver(objetId);
-        if (!(objet instanceof PotionSoin potion)) {
-            throw new ErreurJeu(CodeErreur.TYPE_OBJET_INVALIDE, "« " + objet.nom() + " » n'est pas une potion de soin");
-        }
+        PotionSoin potion = trouverPotion(heros, objetId);
         verifierPeutAgir(heros);
         int jet = potion.soin().lancer(des).total();
         int pvAvant = heros.getPvActuels();
         heros.setPvActuels(Math.min(heros.getPvMax(), pvAvant + jet));
         heros.getInventaire().retirer(potion.id());
         return new ResultatPotion(jet, heros.getPvActuels() - pvAvant, heros.getPvActuels());
+    }
+
+    private PotionSoin trouverPotion(Heros heros, String objetId) {
+        Objet objet = heros.getInventaire().trouver(objetId);
+        if (!(objet instanceof PotionSoin potion)) {
+            throw new ErreurJeu(CodeErreur.TYPE_OBJET_INVALIDE, "« " + objet.nom() + " » n'est pas une potion de soin");
+        }
+        return potion;
     }
 
     /** À 0 PV, le héros est hors combat et ne peut plus effectuer d'action (§6 du PDF). */

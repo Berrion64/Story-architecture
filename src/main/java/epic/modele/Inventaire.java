@@ -14,6 +14,7 @@ import java.util.Optional;
  * C'est l'entité elle-même qui protège la règle de capacité : personne ne peut contourner le maximum
  * en modifiant directement une liste. Elle garde aussi l'arme et l'armure équipées (une seule de chaque).
  * Un objet équipé reste dans l'inventaire et compte dans la capacité.
+ * Les méthodes sont synchronisées : deux requêtes simultanées ne peuvent pas dépasser la capacité.
  */
 public final class Inventaire {
     public static final int CAPACITE_MAX = 10;
@@ -23,7 +24,7 @@ public final class Inventaire {
     private Armure armureEquipee;
 
     /** Ajoute un objet; refuse si l'inventaire est plein. */
-    public void ajouter(Objet objet) {
+    public synchronized void ajouter(Objet objet) {
         Objects.requireNonNull(objet, "objet");
         if (estPlein()) {
             throw new ErreurJeu(CodeErreur.INVENTAIRE_PLEIN,
@@ -33,7 +34,7 @@ public final class Inventaire {
     }
 
     /** Retrouve un objet possédé par son identifiant. */
-    public Objet trouver(String objetId) {
+    public synchronized Objet trouver(String objetId) {
         return objets.stream()
                 .filter(objet -> objet.id().equals(objetId))
                 .findFirst()
@@ -42,7 +43,7 @@ public final class Inventaire {
     }
 
     /** Retire un objet; s'il était équipé, il est automatiquement déséquipé. */
-    public Objet retirer(String objetId) {
+    public synchronized Objet retirer(String objetId) {
         Objet objet = trouver(objetId);
         objets.removeIf(autre -> autre.id().equals(objetId));
         desequiperSiEquipe(objetId);
@@ -50,30 +51,30 @@ public final class Inventaire {
     }
 
     /** Équipe une arme possédée (remplace l'arme actuelle). */
-    public void equiperArme(Arme arme) {
+    public synchronized void equiperArme(Arme arme) {
         trouver(arme.id());
         armeEquipee = arme;
     }
 
     /** Équipe une armure possédée (remplace l'armure actuelle). */
-    public void equiperArmure(Armure armure) {
+    public synchronized void equiperArmure(Armure armure) {
         trouver(armure.id());
         armureEquipee = armure;
     }
 
-    public boolean estEquipe(String objetId) {
+    public synchronized boolean estEquipe(String objetId) {
         return estArmeEquipee(objetId) || estArmureEquipee(objetId);
     }
 
-    public Optional<Arme> armeEquipee() { return Optional.ofNullable(armeEquipee); }
+    public synchronized Optional<Arme> armeEquipee() { return Optional.ofNullable(armeEquipee); }
 
-    public Optional<Armure> armureEquipee() { return Optional.ofNullable(armureEquipee); }
+    public synchronized Optional<Armure> armureEquipee() { return Optional.ofNullable(armureEquipee); }
 
-    public List<Objet> objets() { return List.copyOf(objets); }
+    public synchronized List<Objet> objets() { return List.copyOf(objets); }
 
-    public int taille() { return objets.size(); }
+    public synchronized int taille() { return objets.size(); }
 
-    public boolean estPlein() { return objets.size() >= CAPACITE_MAX; }
+    public synchronized boolean estPlein() { return objets.size() >= CAPACITE_MAX; }
 
     private boolean estArmeEquipee(String objetId) {
         return armeEquipee != null && armeEquipee.id().equals(objetId);

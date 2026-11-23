@@ -31,9 +31,10 @@ Choix de conception (pour l'oral : « pourquoi ? »)
 | Restrictions par classe = **données** (`RestrictionsClasse`) sur des `CategorieEquipement` | Ajouter une classe ou une arme = 1 ligne, sans toucher à la logique (§19). |
 | Catalogue en mémoire derrière l'interface `CatalogueObjets` | Même idée que le bestiaire (§17) : la source des données peut changer. |
 | `Journal` et `Des` = **interfaces injectées** | Plus d'état statique global; les tests imposent des jets de dés (§13). |
-| Services courts, un cas d'utilisation chacun, dépendances par constructeur | Pas de « god class » : plus longue méthode = 13 lignes, plus grosse classe = 90 lignes. |
+| Services courts, un cas d'utilisation chacun, dépendances par constructeur | Pas de « god class » : plus longue méthode = 10 lignes, plus grosse classe = 91 lignes. |
 | Le domaine n'a aucune annotation Spring; `ConfigDomaine` assemble tout | Domaine testable sans serveur. |
-| `CodeErreur` porte son statut HTTP | Plus de « 404/409 » éparpillés dans le domaine. |
+| `CodeErreur` porte son statut HTTP | Plus de « 404/409/400/500 » écrits en dur, même dans `GestionErreurs`. |
+| « Vérifier puis modifier » en un seul appel synchronisé (`Inventaire`, `RegistreRecompenses`) | Deux requêtes simultanées ne peuvent ni dépasser 10 objets, ni récupérer deux fois une rencontre, ni attribuer deux fois un butin (`ConcurrenceTest`). |
 
 ## 2. Ce que E fournit aux autres
 
@@ -104,7 +105,9 @@ Statuts : 400 requête invalide · 404 introuvable · 409 interdit dans l'état 
 | 15 | Repos : PV + magie, retire les effets, interdit en combat | `ServiceRepos` | `ServiceReposTest` |
 | 16 | Journal lisible, chronologique, par partie | `JournalMemoire` | `JournalMemoireTest` |
 | 17 | Stockage en mémoire | `JournalMemoire`, `RegistreRecompenses` | — |
-| 18 | Erreurs claires, sans détails internes | `CodeErreur`, `GestionErreurs` | `GestionErreursTest` |
+| 18 | Erreurs claires, sans détails internes | `CodeErreur`, `GestionErreurs` | `GestionErreursTest`, `EndpointsTest` |
+| 18 | Endpoints : inventaire, équipement, potion, journal, repos, récompenses, butin | `web/*Controller` | `EndpointsTest` (HTTP réel, MockMvc) |
+| 1, 8 | Le serveur reste la source de vérité même avec des requêtes simultanées | `Inventaire`, `RegistreRecompenses` | `ConcurrenceTest` |
 | 13 | Résultats de dés vérifiables automatiquement | `Des` (interface) + `DesFixes` en test | `PotionsTest` |
 
 ## 6. Interprétations à confirmer avec le client (§1 : « poser des questions »)
@@ -123,5 +126,6 @@ Le PDF ne tranche pas ces cas. Voici ce que le code fait **par défaut** (un cha
 10. **Bonus de maîtrise** : seul le niveau 1 (+2) est défini. À préciser pour les niveaux 2 à 5 (C en a besoin).
 
 ## 7. Limites connues
-- Tout est en mémoire (voulu, §17) et sans verrouillage fin : deux requêtes simultanées sur le même héros ne sont pas sérialisées.
-- Les contrôleurs et `GestionErreurs` n'ont pas de test d'intégration HTTP (`@WebMvcTest`) : à ajouter par l'équipe.
+- Tout est en mémoire (voulu, §17). Les règles de E (capacité, récompense unique, butin unique) sont protégées contre les
+  requêtes simultanées; les champs du `Heros` (PV, XP) appartiennent au mock de A et ne sont pas synchronisés.
+- `Heros.getModificateur` (mock de A) suppose que les six caractéristiques sont renseignées.

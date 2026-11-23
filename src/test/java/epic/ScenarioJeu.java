@@ -6,6 +6,7 @@ import epic.inventaire.Equipement;
 import epic.inventaire.Potions;
 import epic.inventaire.RestrictionsClasse;
 import epic.inventaire.ServiceInventaire;
+import epic.journal.Evenement;
 import epic.journal.Journal;
 import epic.journal.JournalMemoire;
 import epic.mock.DepotsMemoire;
@@ -25,6 +26,7 @@ import epic.shared.Des;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Arrays;
 import java.util.List;
 
 /** Décor de test : les vrais services de E assemblés comme dans {@code ConfigDomaine}, avec des dépôts en mémoire. */
@@ -50,7 +52,7 @@ final class ScenarioJeu {
 
     /** Crée une partie dont le groupe est formé de ces héros. */
     Partie partie(String partieId, Heros... groupe) {
-        List<String> ids = java.util.Arrays.stream(groupe).map(Heros::getId).toList();
+        List<String> ids = Arrays.stream(groupe).map(Heros::getId).toList();
         return depots.sauver(new Partie(partieId, ids));
     }
 
@@ -69,6 +71,6 @@ final class ScenarioJeu {
     }
 
     List<String> messagesDuJournal(String partieId) {
-        return journal.consulter(partieId).stream().map(e -> e.message()).toList();
+        return journal.consulter(partieId).stream().map(Evenement::message).toList();
     }
 }
