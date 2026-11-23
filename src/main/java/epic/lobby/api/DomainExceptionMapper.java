@@ -17,7 +17,7 @@ import jakarta.ws.rs.ext.ExceptionMapper;
 import java.util.Map;
 
 public class DomainExceptionMapper implements ExceptionMapper<DomainException> {
-    private static final ApiError RULE_VIOLATED = new ApiError(Status.fromStatusCode(422), "RULE_VIOLATED");
+    private static final ApiError RULE_VIOLATED = new ApiError(UnprocessableStatus.UNPROCESSABLE_CONTENT, "RULE_VIOLATED");
 
     private static final Map<Class<? extends DomainException>, ApiError> ERRORS = Map.ofEntries(
             Map.entry(InvalidHeroNameException.class, new ApiError(Status.BAD_REQUEST, "INVALID_REQUEST")),

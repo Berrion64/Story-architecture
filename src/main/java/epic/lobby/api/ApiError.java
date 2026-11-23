@@ -3,7 +3,7 @@ package epic.lobby.api;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
-record ApiError(Response.Status status, String code) {
+record ApiError(Response.StatusType status, String code) {
 
     Response toResponse(String description) {
         return Response.status(status)
