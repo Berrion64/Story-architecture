@@ -1,5 +1,7 @@
 package epic.modele;
 
+import epic.shared.Exiger;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,8 +12,8 @@ public class Partie {
     private boolean terminee;
 
     public Partie(String id, List<String> groupe) {
-        this.id = id;
-        this.groupe = new ArrayList<>(groupe);
+        this.id = Exiger.texte(id, "id");
+        this.groupe = new ArrayList<>(Exiger.present(groupe, "groupe"));
     }
 
     public String getId() { return id; }

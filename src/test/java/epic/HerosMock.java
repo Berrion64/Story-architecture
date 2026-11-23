@@ -1,10 +1,11 @@
 package epic;
 
 import epic.modele.Caracteristique;
+import epic.modele.Caracteristiques;
 import epic.modele.ClasseHeros;
 import epic.modele.CreationHeros;
 import epic.modele.Heros;
-import epic.shared.Contrats;
+import epic.modele.NomHeros;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -53,13 +54,22 @@ final class HerosMock {
     }
 
     private static Heros creer(ClasseHeros classe, Map<Caracteristique, Integer> caracteristiques) {
-        int pvMax = classe.getPvBase() + Contrats.getModificateur(caracteristiques.get(Caracteristique.CONSTITUTION));
+        Caracteristiques valeurs = new Caracteristiques(caracteristiques);
+        int pvMax = classe.getPvBase() + valeurs.modificateur(Caracteristique.CONSTITUTION);
         return new Heros(creation(classe, caracteristiques, pvMax));
     }
 
     private static CreationHeros creation(ClasseHeros classe, Map<Caracteristique, Integer> caracteristiques, int pvMax) {
         int numero = SEQUENCE.incrementAndGet();
-        return new CreationHeros("h" + numero, "Heros" + numero, "Humain", classe, caracteristiques,
+        return new CreationHeros("h" + numero, nomUnique(numero), classe, new Caracteristiques(caracteristiques),
                 pvMax, MAGIE_MAX.get(classe));
+    }
+
+    private static NomHeros nomUnique(int numero) {
+        StringBuilder suffixe = new StringBuilder();
+        for (int reste = numero; reste > 0; reste /= 26) {
+            suffixe.append((char) ('a' + reste % 26));
+        }
+        return new NomHeros("Heros " + suffixe);
     }
 }

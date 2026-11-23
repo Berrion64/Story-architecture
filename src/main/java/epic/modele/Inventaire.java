@@ -44,10 +44,6 @@ public final class Inventaire {
         armureEquipee = armure;
     }
 
-    public synchronized boolean estEquipe(String objetId) {
-        return estArmeEquipee(objetId) || estArmureEquipee(objetId);
-    }
-
     public synchronized Optional<Arme> armeEquipee() { return Optional.ofNullable(armeEquipee); }
 
     public synchronized Optional<Armure> armureEquipee() { return Optional.ofNullable(armureEquipee); }

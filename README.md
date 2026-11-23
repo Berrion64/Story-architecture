@@ -3,7 +3,7 @@
 Java 17 / Maven / Spring Boot. Lancer : `mvn test` puis `mvn spring-boot:run` (API sur `http://localhost:8080/api`).
 
 > Ce dépôt ne contient **que la partie E** + les mocks de l'étape 0 (héros, partie, dépôts) dont elle dépend.
-> Les mocks (`Heros`, `CreationHeros`, `Partie`, `ClasseHeros`, `mock/DepotsMemoire`, `web/ConfigMocks`) se remplacent par le vrai code de A, B, C, D (voir §4).
+> Les mocks (`Heros`, `CreationHeros`, `NomHeros`, `Caracteristiques`, `Partie`, `ClasseHeros`, `mock/DepotsMemoire`, `web/ConfigMocks`) se remplacent par le vrai code de A, B, C, D (voir §4).
 >
 > **Zéro commentaire dans le code** (séance 2, diapo 14 : « le code, c'est la documentation »). Les noms portent l'intention; les explications de conception sont ici.
 
@@ -21,16 +21,29 @@ epic/
 │                  + Objet, Arme, Armure, PotionSoin, Inventaire (à E) + exceptions de domaine
 ├─ ports/          DepotHeros, DepotParties, RencontresRemportees   ← ce que E exige des autres
 ├─ mock/           DepotsMemoire                                    ← MOCK : remplace les dépôts de A, B, D
-├─ shared/         Des (interface) + DesAleatoires, CodeErreur, ErreurJeu (abstraite), ReponseApi, Contrats
+├─ shared/         Des (interface) + DesAleatoires, CodeErreur, ErreurJeu (abstraite), Exiger, ReponseApi
 └─ web/            4 contrôleurs fins, GestionErreurs, ConfigDomaine, ConfigMocks
 ```
+
+### Règles de la séance 1 (POO orientée domaine)
+
+| Règle du cours | Dans le code |
+|---|---|
+| **Attributs privés, pas de setters** | Aucun `setXxx` dans `src/main`. L'état change seulement par des comportements du domaine. |
+| **Comportements explicites, langage ubiquitaire** | « subir des dégâts » = `subirDegats`, « se soigner » = `soigner`, « se reposer » = `seReposer`, « gagner un niveau » = `monterDeNiveau`, « équiper » = `equiper`. |
+| **Getters seulement si nécessaires** | `getEspece`, `getMagieMax`, `Inventaire.estEquipe` et `Heros.getInventaire` ont été retirés. Les getters restants servent à l'affichage (§18 : consulter l'état d'un héros) ou au combat (C). Les collections retournées sont des copies non modifiables. |
+| **Objet valide dès sa création** | Plus de constructeur par défaut. Les constructeurs refusent un état invalide : `CreationHeros`, `Arme`, `Armure`, `PotionSoin`, `Rencontre`, `Partie`, `Evenement`, `ButinEnAttente` (via `Exiger.texte` / `Exiger.present` → `ValeurRequiseException`). |
+| **Primitive Obsession → types du domaine** | `NomHeros` (règles du §3 : 2 à 30 lettres ou espaces, pas d'espace aux bouts), `Caracteristiques` (les six obligatoires, de 1 à 20, calcul du modificateur du §3), `PointsDeVie`, `PointsDeMagie`, `De`. La classe utilitaire statique `Contrats` a disparu : le modificateur appartient à `Caracteristiques`. |
+| **Loi de Déméter** | On parle au `Heros`, jamais à ses objets internes : pas de `heros.getInventaire()…`, pas de `heros.getCaracteristiques()…`. |
+| **Composition plutôt qu'héritage** | `Heros` est composé d'un `Inventaire`, de `PointsDeVie`, `PointsDeMagie` et `Caracteristiques`. Guerrier, Rôdeur, Mage, Clerc sont des **configurations** (`ClasseHeros` + `RestrictionsClasse` + `EquipementInitial`), pas des sous-classes. Le seul héritage est celui des exceptions (imposé par Java). |
+| **Interfaces = contrats** | `Objet`, `Equipable`, `Journal`, `Des`, `CatalogueObjets`, `DepotHeros`, `DepotParties`, `RencontresRemportees`. |
 
 ### Modèle du domaine (séance 2 : Clean Code, SOLID, DDD)
 
 | Concept du cours | Dans le code |
 |---|---|
 | **Entités** (identité stable) | `Heros`, `Partie`, `Inventaire` (appartient au héros), chaque exemplaire d'`Objet` (`id` unique : deux dagues identiques restent deux objets). |
-| **Value Objects** (immuables, égalité par valeur) | `PointsDeVie`, `PointsDeMagie`, `De` (`2d4+2`), `Rencontre`, `Evenement`, `ButinEnAttente`, `CreationHeros`, et les vues JSON. |
+| **Value Objects** (immuables, égalité par valeur) | `NomHeros`, `Caracteristiques`, `PointsDeVie`, `PointsDeMagie`, `De` (`2d4+2`), `Rencontre`, `Evenement`, `ButinEnAttente`, `CreationHeros`, et les vues JSON. |
 | **Invariants** et où ils sont protégés | PV jamais négatifs, jamais au-dessus du max, max ≥ 1 → `PointsDeVie`. Magie jamais négative, sort refusé si insuffisante → `PointsDeMagie`. 10 objets max, posséder un objet avant de l'équiper, une arme et une armure à la fois → `Inventaire`. Récompense récupérée une seule fois → `RegistreRecompenses`. Seuils d'XP croissants → `TableNiveaux`. |
 | **Agrégat / racine** | `Heros` est la racine : on écrit `heros.ajouterObjet(objet)`, `heros.equiper(arme)`, `heros.seReposer()`, et jamais `heros.getInventaire().ajouter(...)`. L'`Inventaire` n'est plus exposé (loi de Déméter). `Partie` est un **autre** agrégat : elle référence les héros par identifiant sans protéger leurs règles. |
 | **Tell, Don't Ask** (fin des setters) | Les services envoient des messages : `heros.soigner(jet)`, `heros.gagnerXp(xp)`, `heros.monterDeNiveau()`, `partie.demarrerCombat(id)`. Aucun `setPvActuels` ni `setXp`. |
@@ -40,7 +53,7 @@ epic/
 | **OCP / polymorphisme (pas de switch)** | `Equipable.equiperSur(inventaire)` : chaque équipement sait dans quel emplacement il va; ajouter un type d'équipement ne modifie ni `Heros` ni `Equipement`. Armes, armures et restrictions par classe sont des **données** (`CatalogueMemoire`, `RestrictionsClasse`). |
 | **DIP** | Les services dépendent d'interfaces : `Journal`, `Des`, `CatalogueObjets`, `DepotHeros`, `DepotParties`, `RencontresRemportees`. |
 | **Factory** | `CatalogueMemoire` crée les exemplaires d'objets, `EquipementInitial` crée l'équipement de départ. La création du héros (`HeroFactory`) est à A; `HerosMock` en tient lieu dans les tests. |
-| **Parameter Object** | `CreationHeros` remplace un constructeur à 7 paramètres. |
+| **Parameter Object** | `CreationHeros` remplace un long constructeur. |
 
 Choix de conception (pour l'oral : « pourquoi ? »)
 
@@ -51,7 +64,7 @@ Choix de conception (pour l'oral : « pourquoi ? »)
 | Restrictions par classe = **données** (`RestrictionsClasse`) sur des `CategorieEquipement` | Ajouter une classe ou une arme = 1 ligne, sans toucher à la logique (§19). |
 | Catalogue en mémoire derrière l'interface `CatalogueObjets` | Même idée que le bestiaire (§17) : la source des données peut changer. |
 | `Journal` et `Des` = **interfaces injectées** | Plus d'état statique global; les tests imposent des jets de dés (§13). |
-| Services courts, un cas d'utilisation chacun, dépendances par constructeur | Pas de « god class » : plus longue méthode = 10 lignes, plus grosse classe = `Heros` (104 lignes, surtout des délégations d'une ligne). |
+| Services courts, un cas d'utilisation chacun, dépendances par constructeur | Pas de « god class » : plus longue méthode = 10 lignes, plus grosse classe = `Heros` (96 lignes, surtout des délégations d'une ligne). |
 | Le domaine n'a aucune annotation Spring; `ConfigDomaine` assemble tout | Domaine testable sans serveur. |
 | `CodeErreur` porte son statut HTTP | Plus de « 404/409/400/500 » écrits en dur, même dans `GestionErreurs`. |
 | « Vérifier puis modifier » en un seul appel synchronisé (`Inventaire`, `RegistreRecompenses`) | Deux requêtes simultanées ne peuvent ni dépasser 10 objets, ni récupérer deux fois une rencontre, ni attribuer deux fois un butin (`ConcurrenceTest`). |
@@ -70,7 +83,7 @@ Choix de conception (pour l'oral : « pourquoi ? »)
 | `ServiceRepos.effectuer(partieId)` | endpoint | Repos du groupe. |
 
 **Changements par rapport aux mocks de l'étape 0 (à fusionner avec l'équipe)**
-- `Heros` est une racine d'agrégat sans setters : construit par `new Heros(CreationHeros)`; comportements
+- `Heros` est une racine d'agrégat sans setters : construit par `new Heros(CreationHeros)` (avec `NomHeros` et `Caracteristiques` déjà valides); comportements
   `ajouterObjet`, `trouverObjet`, `retirerObjet`, `equiper`, `armeEquipee`, `armureEquipee`, `soigner`, `subirDegats`,
   `depenserMagie`, `ajouterEffet`, `seReposer`, `gagnerXp`, `monterDeNiveau`, `classeArmureBase`, `estHorsCombat`,
   `getModificateur(Caracteristique)`. Les PV et la magie sont des Value Objects (`PointsDeVie`, `PointsDeMagie`).
@@ -119,6 +132,8 @@ Statuts : 400 requête invalide · 404 introuvable · 409 interdit dans l'état 
 | 7 | Une arme et une armure à la fois; posséder l'objet avant de l'équiper | `Inventaire`, `Equipement` | `InventaireTest`, `EquipementTest` |
 | 7 | CA : 10+DEX / cuir 11+DEX / mailles 16 | `Equipement.getCABase`, `Armure.calculerCA` | `EquipementTest` |
 | 7 | Potion 2d4+2, plafonnée aux PV max, disparaît | `Potions` | `PotionsTest` (dés imposés) |
+| 3 | Nom : 2 à 30 lettres ou espaces, pas d'espace aux bouts (exemples du PDF) | `NomHeros` | `NomHerosTest` |
+| 3 | Six caractéristiques, jamais plus de 20, modificateur `(valeur - 10) / 2` arrondi vers le bas | `Caracteristiques` | `CaracteristiquesTest` (table du PDF) |
 | 6 | PV jamais négatifs ni au-dessus du max; un héros à 0 PV peut être soigné | `PointsDeVie` | `PointsDeVieTest`, `HerosTest` |
 | 6 | Magie jamais négative ni au-dessus du max; refus si insuffisante | `PointsDeMagie` | `PointsDeMagieTest` |
 | 7 | Changer d'arme / potion : action principale en combat | refusé par l'API en combat (`ServiceInventaire`); C gère l'action | `ServiceInventaireTest` |
@@ -152,4 +167,3 @@ Le PDF ne tranche pas ces cas. Voici ce que le code fait **par défaut** (un cha
 ## 7. Limites connues
 - Tout est en mémoire (voulu, §17). Les règles de E (capacité, récompense unique, butin unique) sont protégées contre les
   requêtes simultanées; les champs du `Heros` (PV, XP) appartiennent au mock de A et ne sont pas synchronisés.
-- `Heros.getModificateur` (mock de A) suppose que les six caractéristiques sont renseignées.

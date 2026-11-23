@@ -76,7 +76,6 @@ class InventaireTest {
 
         assertTrue(inventaire.armeEquipee().isEmpty());
         assertTrue(inventaire.armureEquipee().isEmpty());
-        assertFalse(inventaire.estEquipe(epee.id()));
     }
 
     @Test void retirerUnAutreObjetNeDesequipePasLArmeEquipee() {
@@ -86,7 +85,7 @@ class InventaireTest {
 
         inventaire.retirer(potion.id());
 
-        assertTrue(inventaire.estEquipe(epee.id()));
+        assertEquals(epee, inventaire.armeEquipee().orElseThrow());
     }
 
     @Test void unObjetAbsentEstIntrouvable() {

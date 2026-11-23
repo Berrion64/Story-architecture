@@ -1,5 +1,7 @@
 package epic.modele;
 
+import epic.shared.Exiger;
+
 import java.util.Set;
 
 public record Armure(String id, String cle, String nom, int caBase, boolean ajouteModDexterite,
@@ -7,7 +9,13 @@ public record Armure(String id, String cle, String nom, int caBase, boolean ajou
     public static final int CA_SANS_ARMURE = 10;
 
     public Armure {
-        categories = Set.copyOf(categories);
+        Exiger.texte(id, "id");
+        Exiger.texte(cle, "cle");
+        Exiger.texte(nom, "nom");
+        if (caBase <= 0) {
+            throw new ClasseArmureInvalideException(caBase);
+        }
+        categories = Set.copyOf(Exiger.present(categories, "categories"));
     }
 
     public int calculerCA(int modificateurDexterite) {

@@ -1,19 +1,14 @@
 package epic.modele;
 
-import epic.shared.Contrats;
-
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 public class Heros {
     private final String id;
-    private final String nom;
-    private final String espece;
+    private final NomHeros nom;
     private final ClasseHeros classe;
-    private final Map<Caracteristique, Integer> caracteristiques = new EnumMap<>(Caracteristique.class);
+    private final Caracteristiques caracteristiques;
     private final Inventaire inventaire = new Inventaire();
     private final List<EffetTemporaire> effetsActifs = new ArrayList<>();
     private PointsDeVie pointsDeVie;
@@ -24,27 +19,24 @@ public class Heros {
     public Heros(CreationHeros creation) {
         this.id = creation.id();
         this.nom = creation.nom();
-        this.espece = creation.espece();
         this.classe = creation.classe();
-        this.caracteristiques.putAll(creation.caracteristiques());
+        this.caracteristiques = creation.caracteristiques();
         this.pointsDeVie = PointsDeVie.complets(creation.pvMax());
         this.pointsDeMagie = PointsDeMagie.complets(creation.magieMax());
     }
 
     public String getId() { return id; }
-    public String getNom() { return nom; }
-    public String getEspece() { return espece; }
+    public String getNom() { return nom.valeur(); }
     public ClasseHeros getClasse() { return classe; }
     public int getNiveau() { return niveau; }
     public int getXp() { return xp; }
     public int getPvActuels() { return pointsDeVie.actuels(); }
     public int getPvMax() { return pointsDeVie.max(); }
     public int getMagieActuelle() { return pointsDeMagie.actuels(); }
-    public int getMagieMax() { return pointsDeMagie.max(); }
     public List<EffetTemporaire> getEffetsActifs() { return List.copyOf(effetsActifs); }
 
     public int getModificateur(Caracteristique caracteristique) {
-        return Contrats.getModificateur(caracteristiques.get(caracteristique));
+        return caracteristiques.modificateur(caracteristique);
     }
 
     public boolean estHorsCombat() {

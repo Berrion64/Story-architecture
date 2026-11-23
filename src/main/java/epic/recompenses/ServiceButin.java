@@ -9,7 +9,7 @@ import epic.modele.Partie;
 import epic.modele.Rencontre;
 import epic.ports.DepotHeros;
 import epic.ports.DepotParties;
-import epic.shared.ParametreRequisException;
+import epic.shared.Exiger;
 
 import java.util.List;
 
@@ -42,7 +42,7 @@ public class ServiceButin {
     }
 
     public ObjetVue attribuer(String partieId, String butinId, String herosId) {
-        exigerHerosChoisi(herosId);
+        Exiger.texte(herosId, "herosId");
         Partie partie = parties.obtenirPartie(partieId);
         Heros heros = herosDepot.obtenirHeros(herosId);
         exigerMembreDuGroupe(partie, heros);
@@ -54,12 +54,6 @@ public class ServiceButin {
     private void exigerNonRecuperee(String partieId, Rencontre rencontre) {
         if (registre.estRecuperee(partieId, rencontre.id())) {
             throw new RecompenseDejaRecupereeException(rencontre.nom());
-        }
-    }
-
-    private static void exigerHerosChoisi(String herosId) {
-        if (herosId == null || herosId.isBlank()) {
-            throw new ParametreRequisException("herosId");
         }
     }
 

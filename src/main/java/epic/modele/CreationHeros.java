@@ -1,10 +1,14 @@
 package epic.modele;
 
-import java.util.Map;
+import epic.shared.Exiger;
 
-public record CreationHeros(String id, String nom, String espece, ClasseHeros classe,
-                            Map<Caracteristique, Integer> caracteristiques, int pvMax, int magieMax) {
+public record CreationHeros(String id, NomHeros nom, ClasseHeros classe, Caracteristiques caracteristiques,
+                            int pvMax, int magieMax) {
+
     public CreationHeros {
-        caracteristiques = Map.copyOf(caracteristiques);
+        Exiger.texte(id, "id");
+        Exiger.present(nom, "nom");
+        Exiger.present(classe, "classe");
+        Exiger.present(caracteristiques, "caracteristiques");
     }
 }
