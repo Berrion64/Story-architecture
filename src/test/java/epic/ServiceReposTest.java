@@ -14,7 +14,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Repos entre les combats (§15 du PDF). */
 class ServiceReposTest {
     private final ScenarioJeu jeu = new ScenarioJeu();
     private Heros guerrier;
@@ -25,12 +24,11 @@ class ServiceReposTest {
         guerrier = jeu.heros(ClasseHeros.GUERRIER);
         mage = jeu.heros(ClasseHeros.MAGE);
         partie = jeu.partie("p1", guerrier, mage);
-        guerrier.setPvActuels(3);
-        guerrier.getEffetsActifs().add(new EffetTemporaire("Empoisonné", 2, 1));
-        mage.setPvActuels(0);                                               // hors combat
-        mage.setMagieMax(10);
-        mage.setMagieActuelle(1);
-        mage.getEffetsActifs().add(new EffetTemporaire("Étourdi", 1, 0));
+        HerosMock.blesser(guerrier, 3);
+        guerrier.ajouterEffet(new EffetTemporaire("Empoisonné", 2, 1));
+        HerosMock.blesser(mage, 0);
+        mage.depenserMagie(9);
+        mage.ajouterEffet(new EffetTemporaire("Étourdi", 1, 0));
     }
 
     @Test void leReposRestaureTousLesPv_ycomprisCeuxDUnHerosHorsCombat() {
@@ -70,7 +68,7 @@ class ServiceReposTest {
     }
 
     @Test void leReposEstInterditPendantUnCombat_etRienNeChange() {
-        partie.setCombatActifId("combat-1");
+        partie.demarrerCombat("combat-1");
 
         assertEquals(CodeErreur.ACTION_INTERDITE_EN_COMBAT, Erreurs.codeDe(() -> jeu.repos.effectuer("p1")));
 
@@ -81,14 +79,14 @@ class ServiceReposTest {
     }
 
     @Test void leReposRedevientPossibleQuandLeCombatEstTermine() {
-        partie.setCombatActifId("combat-1");
-        partie.setCombatActifId(null);
+        partie.demarrerCombat("combat-1");
+        partie.terminerCombat();
 
         assertEquals(2, jeu.repos.effectuer("p1").size());
     }
 
     @Test void uneFoisLaPartieTerminee_leReposNeRessuscitePersonne() {
-        partie.setTerminee(true);
+        partie.terminer();
 
         assertEquals(CodeErreur.PARTIE_TERMINEE, Erreurs.codeDe(() -> jeu.repos.effectuer("p1")));
         assertEquals(0, mage.getPvActuels());

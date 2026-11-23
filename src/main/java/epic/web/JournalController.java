@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Consultation du journal des événements d'une partie (§16 et §18 du PDF). */
 @RestController
 @RequestMapping("/api/parties/{partieId}/journal")
 public class JournalController {

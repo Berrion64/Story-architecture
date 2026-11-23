@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Attribution du butin par les joueurs (§15 du PDF) : « l'objet est alors ajouté à l'inventaire du héros ». */
 class ServiceButinTest {
     private final ScenarioJeu jeu = new ScenarioJeu();
     private Heros guerrier;
@@ -38,8 +37,8 @@ class ServiceButinTest {
         ObjetVue vue = jeu.butin.attribuer("p1", potion.id(), clerc.getId());
 
         assertEquals("Potion de soin", vue.nom());
-        assertEquals(1, clerc.getInventaire().taille());
-        assertEquals(0, guerrier.getInventaire().taille());
+        assertEquals(1, clerc.nombreObjets());
+        assertEquals(0, guerrier.nombreObjets());
         assertTrue(jeu.butin.consulter("p1").isEmpty());
     }
 
@@ -56,11 +55,11 @@ class ServiceButinTest {
         CodeErreur code = Erreurs.codeDe(() -> jeu.butin.attribuer("p1", potion.id(), guerrier.getId()));
 
         assertEquals(CodeErreur.INVENTAIRE_PLEIN, code);
-        assertEquals(10, guerrier.getInventaire().taille());
+        assertEquals(10, guerrier.nombreObjets());
         assertEquals(1, jeu.butin.consulter("p1").size());
 
         jeu.butin.attribuer("p1", potion.id(), clerc.getId());
-        assertEquals(1, clerc.getInventaire().taille());
+        assertEquals(1, clerc.nombreObjets());
     }
 
     @Test void unObjetNePeutEtreAttribueQuUneSeuleFois() {
@@ -69,7 +68,7 @@ class ServiceButinTest {
         CodeErreur code = Erreurs.codeDe(() -> jeu.butin.attribuer("p1", potion.id(), guerrier.getId()));
 
         assertEquals(CodeErreur.BUTIN_INTROUVABLE, code);
-        assertEquals(0, guerrier.getInventaire().taille());
+        assertEquals(0, guerrier.nombreObjets());
     }
 
     @Test void unButinInconnu_estIntrouvable() {
@@ -82,7 +81,7 @@ class ServiceButinTest {
         CodeErreur code = Erreurs.codeDe(() -> jeu.butin.attribuer("p1", potion.id(), etranger.getId()));
 
         assertEquals(CodeErreur.HEROS_HORS_GROUPE, code);
-        assertEquals(0, etranger.getInventaire().taille());
+        assertEquals(0, etranger.nombreObjets());
         assertEquals(1, jeu.butin.consulter("p1").size());
     }
 
@@ -98,7 +97,7 @@ class ServiceButinTest {
     @Test void unObjetAttribueEstUnObjetNormalDeLInventaire() {
         jeu.butin.attribuer("p1", potion.id(), clerc.getId());
 
-        assertEquals("potion_soin", clerc.getInventaire().objets().get(0).cle());
+        assertEquals("potion_soin", clerc.objets().get(0).cle());
     }
 
     @Test void consulterLeButinDUnePartieInconnue_estIntrouvable() {

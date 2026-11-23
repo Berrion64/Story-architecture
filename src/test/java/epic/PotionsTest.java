@@ -16,15 +16,12 @@ class PotionsTest {
 
     private Objet donner(Heros heros, String cle) {
         Objet objet = catalogue.creer(cle);
-        heros.getInventaire().ajouter(objet);
+        heros.ajouterObjet(objet);
         return objet;
     }
 
     private Heros heros(int pvActuels, int pvMax) {
-        Heros heros = HerosMock.guerrier();
-        heros.setPvMax(pvMax);
-        heros.setPvActuels(pvActuels);
-        return heros;
+        return HerosMock.guerrierAvecPv(pvActuels, pvMax);
     }
 
     @Test void potionDeSoin_2d4Plus2_lesPvAugmententDuSoinTire() {
@@ -33,7 +30,7 @@ class PotionsTest {
 
         Potions.ResultatPotion resultat = new Potions(new DesFixes(3, 4)).utiliserPotionSoin(heros, potion.id());
 
-        assertEquals(9, resultat.jet());                                    // 3 + 4 + 2
+        assertEquals(9, resultat.jet());
         assertEquals(9, resultat.pvRendus());
         assertEquals(10, heros.getPvActuels());
     }
@@ -68,7 +65,7 @@ class PotionsTest {
 
         new Potions(new DesFixes(2, 2)).utiliserPotionSoin(heros, potion.id());
 
-        assertEquals(0, heros.getInventaire().taille());
+        assertEquals(0, heros.nombreObjets());
         assertEquals(CodeErreur.OBJET_INTROUVABLE,
                 Erreurs.codeDe(() -> new Potions(new DesFixes(2, 2)).utiliserPotionSoin(heros, potion.id())));
     }
@@ -77,12 +74,11 @@ class PotionsTest {
         Heros heros = heros(0, 20);
         Objet potion = donner(heros, "potion_soin");
 
-        // DesFixes sans valeur : si la potion lançait les dés malgré le refus, le test échouerait.
         CodeErreur code = Erreurs.codeDe(() -> new Potions(new DesFixes()).utiliserPotionSoin(heros, potion.id()));
 
         assertEquals(CodeErreur.HEROS_HORS_COMBAT, code);
         assertEquals(0, heros.getPvActuels());
-        assertEquals(1, heros.getInventaire().taille());
+        assertEquals(1, heros.nombreObjets());
     }
 
     @Test void unObjetQuiNEstPasUnePotion_estRefuseEtResteDansLInventaire() {
@@ -92,7 +88,7 @@ class PotionsTest {
         CodeErreur code = Erreurs.codeDe(() -> new Potions(new DesFixes()).utiliserPotionSoin(heros, dague.id()));
 
         assertEquals(CodeErreur.TYPE_OBJET_INVALIDE, code);
-        assertTrue(heros.getInventaire().objets().contains(dague));
+        assertTrue(heros.objets().contains(dague));
     }
 
     @Test void unObjetAbsent_estIntrouvable() {

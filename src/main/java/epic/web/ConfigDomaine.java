@@ -26,24 +26,16 @@ import org.springframework.context.annotation.Configuration;
 
 import java.time.Clock;
 
-/**
- * Assemblage des classes du domaine E (inventaire, progression, récompenses, repos, journal).
- * Le domaine ne contient aucune annotation Spring : c'est ici, et seulement ici, qu'on branche les dépendances.
- */
 @Configuration
 public class ConfigDomaine {
-
-    // --- Modules communs (étape 0) ---
     @Bean Clock horloge() { return Clock.systemUTC(); }
     @Bean Des des() { return new DesAleatoires(); }
 
-    // --- Journal : livré en premier à B, C et D ---
     @Bean Journal journal(Clock horloge) { return new JournalMemoire(horloge); }
     @Bean ServiceJournal serviceJournal(DepotParties parties, Journal journal) {
         return new ServiceJournal(parties, journal);
     }
 
-    // --- Inventaire et équipement ---
     @Bean CatalogueObjets catalogueObjets() { return CatalogueMemoire.parDefaut(); }
     @Bean RestrictionsClasse restrictionsClasse() { return RestrictionsClasse.parDefaut(); }
     @Bean Equipement equipement(RestrictionsClasse restrictions) { return new Equipement(restrictions); }
@@ -56,7 +48,6 @@ public class ConfigDomaine {
         return new ServiceInventaire(heros, parties, equipement, potions, journal);
     }
 
-    // --- Progression et récompenses ---
     @Bean TableNiveaux tableNiveaux() { return TableNiveaux.parDefaut(); }
     @Bean ServiceProgression serviceProgression(TableNiveaux table) { return new ServiceProgression(table); }
     @Bean RegistreRecompenses registreRecompenses() { return new RegistreRecompenses(); }
@@ -70,7 +61,6 @@ public class ConfigDomaine {
         return new ServiceRecompenses(parties, heros, rencontres, progression, butin, journal);
     }
 
-    // --- Repos ---
     @Bean ServiceRepos serviceRepos(DepotParties parties, DepotHeros heros, Journal journal) {
         return new ServiceRepos(parties, heros, journal);
     }

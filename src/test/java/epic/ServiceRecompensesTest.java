@@ -1,6 +1,7 @@
 package epic;
 
 import epic.modele.ClasseHeros;
+import epic.modele.ExperienceNegativeException;
 import epic.modele.Heros;
 import epic.modele.Rencontre;
 import epic.recompenses.ServiceRecompenses.Resultat;
@@ -14,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Récupération des récompenses d'une rencontre remportée (§15 et §18 du PDF). */
 class ServiceRecompensesTest {
     private final ScenarioJeu jeu = new ScenarioJeu();
     private Heros guerrier;
@@ -33,14 +33,14 @@ class ServiceRecompensesTest {
 
         Resultat resultat = jeu.recompenses.recuperer("p1", "orc");
 
-        assertEquals(33, guerrier.getXp());                                 // 100 / 3 = 33
+        assertEquals(33, guerrier.getXp());
         assertEquals(33, mage.getXp());
         assertEquals(33, clerc.getXp());
         assertEquals(3, resultat.experience().size());
     }
 
     @Test void unHerosHorsCombatRecoitLaMemePartDeLXp_etResteAZeroPv() {
-        guerrier.setPvActuels(0);
+        HerosMock.blesser(guerrier, 0);
         jeu.rencontreRemportee("p1", "troll", 300);
 
         jeu.recompenses.recuperer("p1", "troll");
@@ -70,7 +70,7 @@ class ServiceRecompensesTest {
         assertEquals("Potion de soin", resultat.butin().get(0).objet().nom());
         assertEquals(2, jeu.butin.consulter("p1").size());
         for (Heros heros : List.of(guerrier, mage, clerc)) {
-            assertEquals(0, heros.getInventaire().taille());
+            assertEquals(0, heros.nombreObjets());
         }
     }
 
@@ -87,7 +87,7 @@ class ServiceRecompensesTest {
         CodeErreur code = Erreurs.codeDe(() -> jeu.recompenses.recuperer("p1", "orc"));
 
         assertEquals(CodeErreur.RECOMPENSE_DEJA_RECUPEREE, code);
-        assertEquals(100, guerrier.getXp());                                // pas de double distribution
+        assertEquals(100, guerrier.getXp());
         assertEquals(1, jeu.butin.consulter("p1").size());
     }
 
@@ -124,7 +124,7 @@ class ServiceRecompensesTest {
     }
 
     @Test void uneRencontreNePeutPasAvoirUneXpNegativeNiUnButinAbsent() {
-        assertThrows(IllegalArgumentException.class, () -> new Rencontre("r", "R", -1, List.of()));
+        assertThrows(ExperienceNegativeException.class, () -> new Rencontre("r", "R", -1, List.of()));
         assertTrue(new Rencontre("r", "R", 0, null).butin().isEmpty());
     }
 

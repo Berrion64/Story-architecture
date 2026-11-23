@@ -7,8 +7,6 @@ import epic.modele.CategorieEquipement;
 import epic.modele.De;
 import epic.modele.Objet;
 import epic.modele.PotionSoin;
-import epic.shared.CodeErreur;
-import epic.shared.ErreurJeu;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -28,14 +26,9 @@ import static epic.modele.CategorieEquipement.EPEE;
 import static epic.modele.CategorieEquipement.HACHE;
 import static epic.modele.CategorieEquipement.MASSE;
 
-/**
- * Catalogue en mémoire. Ajouter une arme, une armure ou une potion = UNE ligne dans {@link #parDefaut()}
- * (ou un appel à {@code enregistrer…}), sans modifier la logique d'inventaire ni d'équipement (§19 du PDF).
- */
 public class CatalogueMemoire implements CatalogueObjets {
     private final Map<String, Function<String, Objet>> fabriques = new HashMap<>();
 
-    /** Les objets de la première version (tableaux du §7 du PDF). */
     public static CatalogueMemoire parDefaut() {
         CatalogueMemoire catalogue = new CatalogueMemoire();
         catalogue.enregistrerArme("epee_longue", "Épée longue", new De(1, 8, 0), FORCE, ARME_DE_MELEE, EPEE);
@@ -68,7 +61,7 @@ public class CatalogueMemoire implements CatalogueObjets {
     public Objet creer(String cle) {
         Function<String, Objet> fabrique = cle == null ? null : fabriques.get(cle);
         if (fabrique == null) {
-            throw new ErreurJeu(CodeErreur.OBJET_INTROUVABLE, "Objet « " + cle + " » inconnu du catalogue");
+            throw new ObjetInconnuDuCatalogueException(cle);
         }
         return fabrique.apply("obj-" + UUID.randomUUID());
     }

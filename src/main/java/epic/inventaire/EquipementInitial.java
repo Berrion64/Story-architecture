@@ -12,10 +12,6 @@ import static epic.modele.ClasseHeros.GUERRIER;
 import static epic.modele.ClasseHeros.MAGE;
 import static epic.modele.ClasseHeros.RODEUR;
 
-/**
- * Équipement initial de chaque classe (§5 du PDF) : placé dans l'inventaire ET équipé.
- * <b>À appeler par A à la création d'un héros</b> : {@code equipementInitial.attribuer(heros)}.
- */
 public class EquipementInitial {
     private static final Map<ClasseHeros, List<String>> KITS = Map.of(
             GUERRIER, List.of("epee_longue", "armure_mailles"),
@@ -31,11 +27,10 @@ public class EquipementInitial {
         this.equipement = equipement;
     }
 
-    /** Pour un héros tout neuf (inventaire vide). */
     public void attribuer(Heros heros) {
         for (String cle : KITS.getOrDefault(heros.getClasse(), List.of())) {
             Objet objet = catalogue.creer(cle);
-            heros.getInventaire().ajouter(objet);
+            heros.ajouterObjet(objet);
             equipement.equiper(heros, objet.id());
         }
     }

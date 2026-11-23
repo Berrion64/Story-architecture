@@ -14,7 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Journal des événements (§16 du PDF) : le contrat {@code logEvenement(partieId, message)} que B, C et D utilisent. */
 class JournalMemoireTest {
     private static final Instant MAINTENANT = Instant.parse("2026-01-01T12:00:00Z");
 

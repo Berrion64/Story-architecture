@@ -2,12 +2,14 @@ package epic;
 
 import epic.modele.Caracteristique;
 import epic.modele.ClasseHeros;
+import epic.modele.CreationHeros;
 import epic.modele.Heros;
+import epic.shared.Contrats;
 
+import java.util.EnumMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** Fabrique de héros fictifs pour les tests (remplacée par le vrai code de A à l'intégration). */
 final class HerosMock {
     private static final AtomicInteger SEQUENCE = new AtomicInteger();
 
@@ -19,27 +21,45 @@ final class HerosMock {
             Caracteristique.SAGESSE, 10,
             Caracteristique.CHARISME, 10);
 
+    private static final Map<ClasseHeros, Integer> MAGIE_MAX = Map.of(
+            ClasseHeros.GUERRIER, 0,
+            ClasseHeros.RODEUR, 0,
+            ClasseHeros.MAGE, 10,
+            ClasseHeros.CLERC, 8);
+
     private HerosMock() {}
 
-    /**
-     * Héros de niveau 1 : Force 14 (+2), Dextérité 12 (+1), Constitution 14 (+2), le reste à 10.
-     * PV max = PV de base de la classe + modificateur de Constitution (§6 du PDF).
-     */
     static Heros creer(ClasseHeros classe) {
-        int numero = SEQUENCE.incrementAndGet();
-        Heros heros = new Heros();
-        heros.setId("h" + numero);
-        heros.setNom("Heros" + numero);
-        heros.setEspece("Humain");
-        heros.setClasse(classe);
-        heros.getCaracteristiques().putAll(CARACTERISTIQUES);
-        int pvMax = Math.max(1, classe.getPvBase() + heros.getModificateur(Caracteristique.CONSTITUTION));
-        heros.setPvMax(pvMax);
-        heros.setPvActuels(pvMax);
-        return heros;
+        return creer(classe, CARACTERISTIQUES);
     }
 
     static Heros guerrier() {
         return creer(ClasseHeros.GUERRIER);
+    }
+
+    static Heros avecCaracteristique(ClasseHeros classe, Caracteristique caracteristique, int valeur) {
+        Map<Caracteristique, Integer> caracteristiques = new EnumMap<>(CARACTERISTIQUES);
+        caracteristiques.put(caracteristique, valeur);
+        return creer(classe, caracteristiques);
+    }
+
+    static Heros guerrierAvecPv(int pvActuels, int pvMax) {
+        return blesser(new Heros(creation(ClasseHeros.GUERRIER, CARACTERISTIQUES, pvMax)), pvActuels);
+    }
+
+    static Heros blesser(Heros heros, int pvRestants) {
+        heros.subirDegats(heros.getPvMax() - pvRestants);
+        return heros;
+    }
+
+    private static Heros creer(ClasseHeros classe, Map<Caracteristique, Integer> caracteristiques) {
+        int pvMax = classe.getPvBase() + Contrats.getModificateur(caracteristiques.get(Caracteristique.CONSTITUTION));
+        return new Heros(creation(classe, caracteristiques, pvMax));
+    }
+
+    private static CreationHeros creation(ClasseHeros classe, Map<Caracteristique, Integer> caracteristiques, int pvMax) {
+        int numero = SEQUENCE.incrementAndGet();
+        return new CreationHeros("h" + numero, "Heros" + numero, "Humain", classe, caracteristiques,
+                pvMax, MAGIE_MAX.get(classe));
     }
 }

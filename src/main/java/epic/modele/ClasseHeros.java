@@ -1,14 +1,12 @@
 package epic.modele;
 
-/**
- * Les quatre classes de la première version (§5 du PDF).
- * Mock de l'étape 0 : A complète (magie, aptitude dominante, capacités). E n'utilise que {@code pvBase}.
- */
 public enum ClasseHeros {
     GUERRIER("Guerrier", 12),
     RODEUR("Rôdeur", 10),
     MAGE("Mage", 6),
     CLERC("Clerc", 10);
+
+    private static final int GAIN_PV_MINIMUM = 1;
 
     private final String nom;
     private final int pvBase;
@@ -20,6 +18,9 @@ public enum ClasseHeros {
 
     public String getNom() { return nom; }
 
-    /** Points de vie de base de la classe (tableau du §5). */
     public int getPvBase() { return pvBase; }
+
+    public int gainPvMaxParNiveau(int modificateurConstitution) {
+        return Math.max(GAIN_PV_MINIMUM, pvBase / 2 + modificateurConstitution);
+    }
 }

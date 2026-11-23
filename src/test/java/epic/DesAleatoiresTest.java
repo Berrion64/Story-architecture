@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DesAleatoiresTest {
-
     @Test void chaqueDeResteDansSesBornes_etLeBonusEstAjoute() {
         Des des = new DesAleatoires(new Random(42));
 

@@ -4,7 +4,6 @@ import epic.ports.DepotParties;
 
 import java.util.List;
 
-/** Cas d'utilisation « consulter le journal des événements » (§18 du PDF). */
 public class ServiceJournal {
     private final DepotParties parties;
     private final Journal journal;

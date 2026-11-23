@@ -17,10 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Cas d'utilisation exposés par l'API. Principe du §18 du PDF : en combat, changer d'arme et utiliser une potion
- * consomment l'action principale, donc le client ne peut pas les faire « gratuitement » par ces endpoints.
- */
 class ServiceInventaireTest {
     private final ScenarioJeu jeu = new ScenarioJeu();
     private ServiceInventaire service;
@@ -54,17 +50,17 @@ class ServiceInventaireTest {
         ObjetVue vue = service.equiper(guerrier.getId(), hache.id());
 
         assertEquals("Hache", vue.nom());
-        assertEquals(hache.id(), guerrier.getInventaire().armeEquipee().orElseThrow().id());
+        assertEquals(hache.id(), guerrier.armeEquipee().orElseThrow().id());
         assertEquals(guerrier.getNom() + " équipe Hache", jeu.messagesDuJournal("p1").get(0));
     }
 
     @Test void utiliserUnePotionHorsCombat_soigneEtEstJournalise() {
         Objet potion = jeu.donner(guerrier, "potion_soin");
-        guerrier.setPvActuels(2);
+        HerosMock.blesser(guerrier, 2);
 
         Potions.ResultatPotion resultat = service.utiliserPotion(guerrier.getId(), potion.id());
 
-        assertEquals(9, resultat.pvRendus());                               // 3 + 4 + 2
+        assertEquals(9, resultat.pvRendus());
         assertEquals(11, guerrier.getPvActuels());
         assertTrue(jeu.messagesDuJournal("p1").get(0).contains("9 PV"));
     }
@@ -74,55 +70,55 @@ class ServiceInventaireTest {
 
         service.jeter(guerrier.getId(), dague.id());
 
-        assertEquals(0, guerrier.getInventaire().taille());
+        assertEquals(0, guerrier.nombreObjets());
         assertEquals(guerrier.getNom() + " jette Dague", jeu.messagesDuJournal("p1").get(0));
     }
 
     @Test void pendantUnCombat_changerDEquipementEstRefuse_etRienNeChange() {
         Objet hache = jeu.donner(guerrier, "hache");
-        partie.setCombatActifId("combat-1");
+        partie.demarrerCombat("combat-1");
 
         CodeErreur code = Erreurs.codeDe(() -> service.equiper(guerrier.getId(), hache.id()));
 
         assertEquals(CodeErreur.ACTION_INTERDITE_EN_COMBAT, code);
-        assertTrue(guerrier.getInventaire().armeEquipee().isEmpty());
+        assertTrue(guerrier.armeEquipee().isEmpty());
         assertTrue(jeu.messagesDuJournal("p1").isEmpty());
     }
 
     @Test void pendantUnCombat_utiliserUnePotionParLApiEstRefuse_laPotionResteDisponible() {
         Objet potion = jeu.donner(guerrier, "potion_soin");
-        guerrier.setPvActuels(2);
-        partie.setCombatActifId("combat-1");
+        HerosMock.blesser(guerrier, 2);
+        partie.demarrerCombat("combat-1");
 
         CodeErreur code = Erreurs.codeDe(() -> service.utiliserPotion(guerrier.getId(), potion.id()));
 
         assertEquals(CodeErreur.ACTION_INTERDITE_EN_COMBAT, code);
         assertEquals(2, guerrier.getPvActuels());
-        assertEquals(1, guerrier.getInventaire().taille());
+        assertEquals(1, guerrier.nombreObjets());
     }
 
     @Test void pendantUnCombat_jeterUnObjetEstRefuse() {
         Objet dague = jeu.donner(guerrier, "dague");
-        partie.setCombatActifId("combat-1");
+        partie.demarrerCombat("combat-1");
 
         assertEquals(CodeErreur.ACTION_INTERDITE_EN_COMBAT, Erreurs.codeDe(() -> service.jeter(guerrier.getId(), dague.id())));
-        assertEquals(1, guerrier.getInventaire().taille());
+        assertEquals(1, guerrier.nombreObjets());
     }
 
     @Test void consulterLInventairePendantUnCombatResteAutorise() {
-        partie.setCombatActifId("combat-1");
+        partie.demarrerCombat("combat-1");
 
         assertEquals(0, service.consulter(guerrier.getId()).taille());
     }
 
     @Test void lesActionsRedeviennentPossiblesQuandLeCombatEstTermine() {
         Objet hache = jeu.donner(guerrier, "hache");
-        partie.setCombatActifId("combat-1");
-        partie.setCombatActifId(null);
+        partie.demarrerCombat("combat-1");
+        partie.terminerCombat();
 
         service.equiper(guerrier.getId(), hache.id());
 
-        assertEquals(hache.id(), guerrier.getInventaire().armeEquipee().orElseThrow().id());
+        assertEquals(hache.id(), guerrier.armeEquipee().orElseThrow().id());
     }
 
     @Test void unHerosQuiNEstDansAucunePartie_peutEquiperSansJournal() {
@@ -131,7 +127,7 @@ class ServiceInventaireTest {
 
         service.equiper(solitaire.getId(), hache.id());
 
-        assertEquals(hache.id(), solitaire.getInventaire().armeEquipee().orElseThrow().id());
+        assertEquals(hache.id(), solitaire.armeEquipee().orElseThrow().id());
         assertTrue(jeu.messagesDuJournal("p1").isEmpty());
     }
 

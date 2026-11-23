@@ -2,7 +2,6 @@ package epic;
 
 import com.jayway.jsonpath.JsonPath;
 import epic.mock.DepotsMemoire;
-import epic.modele.ClasseHeros;
 import epic.modele.Heros;
 import epic.modele.Partie;
 import epic.modele.Rencontre;
@@ -24,10 +23,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Endpoints de E de bout en bout (§18 du PDF) : vraie configuration Spring, vrais contrôleurs, JSON réel.
- * Chaque test crée sa propre partie : les tests restent indépendants malgré le contexte Spring partagé.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 class EndpointsTest {
@@ -68,7 +63,7 @@ class EndpointsTest {
 
     @Test void utiliserUnePotion_puisElleDisparait() throws Exception {
         String potionId = new ScenarioJeu().donner(guerrier, "potion_soin").id();
-        guerrier.setPvActuels(1);
+        HerosMock.blesser(guerrier, 1);
 
         succes(mvc.perform(post("/api/heros/{id}/potions/{objet}/utiliser", guerrier.getId(), potionId)));
         echec(mvc.perform(post("/api/heros/{id}/potions/{objet}/utiliser", guerrier.getId(), potionId)),
@@ -83,7 +78,7 @@ class EndpointsTest {
     }
 
     @Test void effectuerUnRepos_puisLeConsulterDansLeJournal() throws Exception {
-        guerrier.setPvActuels(1);
+        HerosMock.blesser(guerrier, 1);
 
         succes(mvc.perform(post("/api/parties/{id}/repos", partieId)))
                 .andExpect(jsonPath("$.donnees[0].pvActuels").value(guerrier.getPvMax()));

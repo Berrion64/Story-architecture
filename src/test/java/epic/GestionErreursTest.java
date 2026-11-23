@@ -1,7 +1,7 @@
 package epic;
 
+import epic.modele.InventairePleinException;
 import epic.shared.CodeErreur;
-import epic.shared.ErreurJeu;
 import epic.shared.ReponseApi;
 import epic.web.GestionErreurs;
 import org.junit.jupiter.api.Test;
@@ -14,13 +14,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Gestion des erreurs (§18 du PDF) : réponse compréhensible, sans détails techniques internes. */
 class GestionErreursTest {
     private final GestionErreurs gestion = new GestionErreurs();
 
     @Test void uneErreurDuJeu_utiliseLeStatutHttpDeSonCode_etExpliqueLeProbleme() {
         ResponseEntity<ReponseApi<Void>> reponse =
-                gestion.erreurDuJeu(new ErreurJeu(CodeErreur.INVENTAIRE_PLEIN, "Inventaire plein (maximum 10 objets)"));
+                gestion.erreurDuJeu(new InventairePleinException(10));
 
         assertEquals(409, reponse.getStatusCode().value());
         assertFalse(reponse.getBody().succes());

@@ -14,15 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/**
- * « Récupérer des récompenses » (§15 et §18 du PDF). Aucune donnée de récompense n'est acceptée du client :
- * l'expérience et le butin viennent de la rencontre remportée connue du serveur.
- */
 @RestController
 @RequestMapping("/api/parties/{partieId}")
 public class RecompensesController {
-
-    /** Corps de la demande d'attribution d'un objet : le héros choisi par les joueurs. */
     public record AttributionButin(String herosId) {}
 
     private final ServiceRecompenses recompenses;

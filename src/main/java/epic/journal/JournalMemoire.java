@@ -7,12 +7,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/** Journal conservé en mémoire (§17 du PDF : aucune persistance après redémarrage). */
 public class JournalMemoire implements Journal {
     private final Clock horloge;
     private final Map<String, List<Evenement>> evenementsParPartie = new HashMap<>();
 
-    /** L'horloge est injectée pour que les tests contrôlent les horodatages. */
     public JournalMemoire(Clock horloge) {
         this.horloge = horloge;
     }

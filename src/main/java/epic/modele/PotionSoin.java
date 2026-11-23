@@ -1,7 +1,12 @@
 package epic.modele;
 
-/** Potion de soin (§7 du PDF) : soigne {@code 2d4 + 2} PV (plafonné aux PV max) puis disparaît. */
+import epic.shared.Des;
+
 public record PotionSoin(String id, String cle, String nom, De soin) implements Objet {
+
+    public int tirerSoin(Des des) {
+        return soin.lancer(des).total();
+    }
 
     @Override public TypeObjet type() { return TypeObjet.POTION; }
 

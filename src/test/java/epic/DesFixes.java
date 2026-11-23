@@ -7,10 +7,6 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
-/**
- * Faux module de dés pour les tests (§13 du PDF : « vérifier automatiquement des situations dont le résultat
- * est connu à l'avance »). Retourne, dans l'ordre, les valeurs imposées pour chaque dé lancé.
- */
 final class DesFixes implements Des {
     private final Deque<Integer> valeurs = new ArrayDeque<>();
 

@@ -1,6 +1,5 @@
 package epic.modele;
 
-/** Les six caractéristiques classiques (§3 du PDF). */
 public enum Caracteristique {
     FORCE("Force"),
     DEXTERITE("Dextérité"),

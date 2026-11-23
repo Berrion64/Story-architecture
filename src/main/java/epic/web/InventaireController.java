@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Inventaire et équipement d'un héros (§18 du PDF : « consulter l'inventaire et modifier l'équipement »). */
 @RestController
 @RequestMapping("/api/heros/{herosId}")
 public class InventaireController {

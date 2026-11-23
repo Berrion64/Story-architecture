@@ -2,9 +2,10 @@ package epic;
 
 import epic.modele.Caracteristique;
 import epic.modele.ClasseHeros;
+import epic.modele.ExperienceNegativeException;
 import epic.modele.Heros;
-import epic.progression.ServiceProgression;
 import epic.progression.ServiceProgression.ResultatXp;
+import epic.progression.ServiceProgression;
 import epic.progression.TableNiveaux;
 import org.junit.jupiter.api.Test;
 
@@ -14,11 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Héros de test : Constitution 14 (+2). PV max au niveau 1 = PV de base de la classe + 2. */
 class ServiceProgressionTest {
     private final ServiceProgression service = new ServiceProgression(TableNiveaux.parDefaut());
-
-    // ---- Distribution de l'expérience (§15 du PDF) ----
 
     @Test void xpDistribueeEgalement_100XpPourTroisHeros_33ChacunLeResteEstPerdu() {
         List<Heros> groupe = List.of(HerosMock.guerrier(), HerosMock.guerrier(), HerosMock.guerrier());
@@ -63,10 +61,8 @@ class ServiceProgressionTest {
     }
 
     @Test void xpNegative_estRefusee() {
-        assertThrows(IllegalArgumentException.class, () -> service.distribuerXp(List.of(HerosMock.guerrier()), -1));
+        assertThrows(ExperienceNegativeException.class, () -> service.distribuerXp(List.of(HerosMock.guerrier()), -1));
     }
-
-    // ---- Montée de niveau (§15 du PDF) ----
 
     @Test void sousLeSeuilDeNiveau2_leHerosResteNiveau1() {
         Heros heros = HerosMock.guerrier();
@@ -78,24 +74,24 @@ class ServiceProgressionTest {
     }
 
     @Test void atteindre300Xp_donneLeNiveau2_etLesPvMaxAugmentent() {
-        Heros guerrier = HerosMock.guerrier();                              // 12 + 2 = 14 PV max
-        guerrier.setPvActuels(5);
+        Heros guerrier = HerosMock.guerrier();
+        HerosMock.blesser(guerrier, 5);
 
         ResultatXp resultat = service.distribuerXp(List.of(guerrier), 300).get(0);
 
         assertEquals(2, guerrier.getNiveau());
-        assertEquals(22, guerrier.getPvMax());                              // +8 = 12 / 2 + 2
-        assertEquals(5, guerrier.getPvActuels());                           // le PDF n'augmente que le maximum
+        assertEquals(22, guerrier.getPvMax());
+        assertEquals(5, guerrier.getPvActuels());
         assertEquals(1, resultat.ancienNiveau());
         assertEquals(2, resultat.nouveauNiveau());
         assertEquals(8, resultat.niveauxGagnes().get(0).pvMaxGagnes());
     }
 
     @Test void gainDePvMax_PvDeBaseDeLaClasseDivisesParDeuxPlusModificateurDeConstitution() {
-        assertEquals(8, pvMaxGagnesAuNiveau2(ClasseHeros.GUERRIER));        // 12 / 2 + 2
-        assertEquals(7, pvMaxGagnesAuNiveau2(ClasseHeros.RODEUR));          // 10 / 2 + 2
-        assertEquals(7, pvMaxGagnesAuNiveau2(ClasseHeros.CLERC));           // 10 / 2 + 2
-        assertEquals(5, pvMaxGagnesAuNiveau2(ClasseHeros.MAGE));            // 6 / 2 + 2
+        assertEquals(8, pvMaxGagnesAuNiveau2(ClasseHeros.GUERRIER));
+        assertEquals(7, pvMaxGagnesAuNiveau2(ClasseHeros.RODEUR));
+        assertEquals(7, pvMaxGagnesAuNiveau2(ClasseHeros.CLERC));
+        assertEquals(5, pvMaxGagnesAuNiveau2(ClasseHeros.MAGE));
     }
 
     private int pvMaxGagnesAuNiveau2(ClasseHeros classe) {
@@ -104,8 +100,7 @@ class ServiceProgressionTest {
     }
 
     @Test void lAugmentationMinimaleEstToujoursDe1Pv() {
-        Heros mage = HerosMock.creer(ClasseHeros.MAGE);
-        mage.getCaracteristiques().put(Caracteristique.CONSTITUTION, 3);    // modificateur -4 : 6 / 2 - 4 = -1
+        Heros mage = HerosMock.avecCaracteristique(ClasseHeros.MAGE, Caracteristique.CONSTITUTION, 3);
         int pvMaxAvant = mage.getPvMax();
 
         service.distribuerXp(List.of(mage), 300);
@@ -139,7 +134,7 @@ class ServiceProgressionTest {
 
     @Test void unHerosHorsCombatQuiMonteDeNiveauResteAZeroPv() {
         Heros guerrier = HerosMock.guerrier();
-        guerrier.setPvActuels(0);
+        HerosMock.blesser(guerrier, 0);
 
         service.distribuerXp(List.of(guerrier), 300);
 

@@ -11,10 +11,6 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/**
- * Transforme toute erreur en réponse JSON compréhensible par le client, SANS exposer les détails techniques
- * internes du serveur (§18 du PDF).
- */
 @RestControllerAdvice
 public class GestionErreurs {
     private static final Logger LOG = LoggerFactory.getLogger(GestionErreurs.class);
@@ -29,7 +25,6 @@ public class GestionErreurs {
         return reponse(CodeErreur.PARAMETRE_INVALIDE, "Corps de la requête absent ou JSON invalide");
     }
 
-    /** Toute autre erreur : requête rejetée par Spring (URL inconnue, méthode non permise…) ou bogue interne. */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ReponseApi<Void>> autre(Exception erreur) {
         if (erreur instanceof ErrorResponse rejetSpring) {

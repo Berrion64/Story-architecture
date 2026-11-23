@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Équipement initial de chaque classe (§5 du PDF). Dextérité des héros de test : 12 (+1). */
 class EquipementInitialTest {
     private final Equipement equipement = new Equipement(RestrictionsClasse.parDefaut());
     private final EquipementInitial equipementInitial =
@@ -28,7 +27,7 @@ class EquipementInitialTest {
 
         assertEquals("epee_longue", equipement.getArmeEquipee(guerrier).orElseThrow().cle());
         assertEquals("armure_mailles", equipement.getArmureEquipee(guerrier).orElseThrow().cle());
-        assertEquals(2, guerrier.getInventaire().taille());
+        assertEquals(2, guerrier.nombreObjets());
         assertEquals(16, equipement.getCABase(guerrier));
     }
 
@@ -37,7 +36,7 @@ class EquipementInitialTest {
 
         assertEquals("arc", equipement.getArmeEquipee(rodeur).orElseThrow().cle());
         assertEquals("armure_cuir", equipement.getArmureEquipee(rodeur).orElseThrow().cle());
-        assertEquals(12, equipement.getCABase(rodeur));                      // 11 + 1
+        assertEquals(12, equipement.getCABase(rodeur));
     }
 
     @Test void mage_batonEtAucuneArmure() {
@@ -45,8 +44,8 @@ class EquipementInitialTest {
 
         assertEquals("baton", equipement.getArmeEquipee(mage).orElseThrow().cle());
         assertTrue(equipement.getArmureEquipee(mage).isEmpty());
-        assertEquals(1, mage.getInventaire().taille());
-        assertEquals(11, equipement.getCABase(mage));                        // 10 + 1
+        assertEquals(1, mage.nombreObjets());
+        assertEquals(11, equipement.getCABase(mage));
     }
 
     @Test void clerc_masseEtArmureDeMailles() {

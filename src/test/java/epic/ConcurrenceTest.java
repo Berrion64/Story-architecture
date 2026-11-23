@@ -20,15 +20,10 @@ import java.util.function.IntConsumer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Plusieurs requêtes simultanées ne doivent jamais contourner une règle du jeu (§1 : « le serveur constitue la
- * source de vérité »; §7 : 10 objets max; §8 : une rencontre remportée ne se récupère qu'une fois).
- */
 class ConcurrenceTest {
     private static final int REQUETES = 16;
     private final ScenarioJeu jeu = new ScenarioJeu();
 
-    /** Lance {@code REQUETES} actions en même temps; retourne le nombre de succès et d'échecs par code. */
     private static Map<String, Integer> enParallele(IntConsumer action) throws InterruptedException {
         Map<String, Integer> bilan = new ConcurrentHashMap<>();
         CountDownLatch depart = new CountDownLatch(1);
@@ -74,7 +69,7 @@ class ConcurrenceTest {
 
         Map<String, Integer> bilan = enParallele(i -> jeu.donner(guerrier, "dague"));
 
-        assertEquals(Inventaire.CAPACITE_MAX, guerrier.getInventaire().taille());
+        assertEquals(Inventaire.CAPACITE_MAX, guerrier.nombreObjets());
         assertEquals(Inventaire.CAPACITE_MAX, bilan.get("OK"));
         assertEquals(REQUETES - Inventaire.CAPACITE_MAX, bilan.get(CodeErreur.INVENTAIRE_PLEIN.name()));
     }
@@ -89,7 +84,7 @@ class ConcurrenceTest {
         Map<String, Integer> bilan = enParallele(i ->
                 jeu.butin.attribuer("p1", potion.id(), groupe.get(i % groupe.size()).getId()));
 
-        int objetsRecus = groupe.stream().mapToInt(heros -> heros.getInventaire().taille()).sum();
+        int objetsRecus = groupe.stream().mapToInt(heros -> heros.nombreObjets()).sum();
         assertEquals(1, objetsRecus);
         assertEquals(1, bilan.get("OK"));
         assertTrue(jeu.butin.consulter("p1").isEmpty());

@@ -11,10 +11,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * MOCK de l'étape 0 : remplace les dépôts de A (héros), B (parties) et D (rencontres) tant qu'ils n'existent pas.
- * À l'intégration : supprimer cette classe et {@code web.ConfigMocks}; les vrais dépôts implémentent les ports.
- */
 public class DepotsMemoire implements DepotHeros, DepotParties, RencontresRemportees {
     private final Map<String, Heros> heros = new ConcurrentHashMap<>();
     private final Map<String, Partie> parties = new ConcurrentHashMap<>();
@@ -43,7 +39,7 @@ public class DepotsMemoire implements DepotHeros, DepotParties, RencontresRempor
     }
 
     @Override public Optional<Partie> trouverPartieDuHeros(String herosId) {
-        return parties.values().stream().filter(p -> p.getGroupe().contains(herosId)).findFirst();
+        return parties.values().stream().filter(partie -> partie.contientHeros(herosId)).findFirst();
     }
 
     @Override public Optional<Rencontre> trouver(String partieId, String rencontreId) {

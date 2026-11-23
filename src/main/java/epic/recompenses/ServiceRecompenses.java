@@ -10,19 +10,10 @@ import epic.ports.RencontresRemportees;
 import epic.progression.ServiceProgression;
 import epic.progression.ServiceProgression.NiveauGagne;
 import epic.progression.ServiceProgression.ResultatXp;
-import epic.shared.CodeErreur;
-import epic.shared.ErreurJeu;
 
 import java.util.List;
 
-/**
- * « Récupérer les récompenses » d'une rencontre remportée (§15 et §18 du PDF), une seule fois par rencontre :
- * l'expérience est distribuée également aux héros du groupe, et le butin est mis en attente d'attribution.
- * <p>
- * L'expérience et le butin viennent du SERVEUR (la rencontre remportée, fournie par D), jamais du client.
- */
 public class ServiceRecompenses {
-
     public record Resultat(List<ResultatXp> experience, List<ButinVue> butin) {}
 
     private final DepotParties parties;
@@ -46,7 +37,6 @@ public class ServiceRecompenses {
         Partie partie = parties.obtenirPartie(partieId);
         Rencontre rencontre = trouverRencontreRemportee(partieId, rencontreId);
         List<Heros> participants = herosDepot.obtenirGroupe(partie.getGroupe());
-        // Tout ce qui peut échouer est fait AVANT la première modification : pas d'état à moitié appliqué.
         List<ButinEnAttente> butinObtenu = butin.enregistrerRecompense(partieId, rencontre);
         List<ResultatXp> experience = progression.distribuerXp(participants, rencontre.xpTotal());
         journaliser(partieId, rencontre, experience, butinObtenu);
@@ -54,9 +44,8 @@ public class ServiceRecompenses {
     }
 
     private Rencontre trouverRencontreRemportee(String partieId, String rencontreId) {
-        return rencontres.trouver(partieId, rencontreId).orElseThrow(() -> new ErreurJeu(
-                CodeErreur.RENCONTRE_NON_REMPORTEE,
-                "Aucune rencontre remportée « " + rencontreId + " » dans cette partie"));
+        return rencontres.trouver(partieId, rencontreId)
+                .orElseThrow(() -> new RencontreNonRemporteeException(rencontreId));
     }
 
     private void journaliser(String partieId, Rencontre rencontre, List<ResultatXp> experience,
@@ -66,15 +55,15 @@ public class ServiceRecompenses {
         butinObtenu.forEach(objet -> journaliserButin(partieId, objet));
     }
 
-    private void journaliserButin(String partieId, ButinEnAttente objet) {
-        journal.logEvenement(partieId, "Butin obtenu : " + objet.objet().nom() + " (à attribuer à un héros)");
-    }
-
     private void journaliserExperience(String partieId, ResultatXp xp) {
         journal.logEvenement(partieId, xp.herosNom() + " gagne " + xp.xpGagne() + " XP");
         for (NiveauGagne niveau : xp.niveauxGagnes()) {
             journal.logEvenement(partieId, xp.herosNom() + " passe au niveau " + niveau.niveau()
                     + " (+" + niveau.pvMaxGagnes() + " PV max)");
         }
+    }
+
+    private void journaliserButin(String partieId, ButinEnAttente objet) {
+        journal.logEvenement(partieId, "Butin obtenu : " + objet.nomObjet() + " (à attribuer à un héros)");
     }
 }

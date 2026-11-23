@@ -28,11 +28,10 @@ class EquipementTest {
 
     private Objet donner(Heros heros, String cle) {
         Objet objet = catalogue.creer(cle);
-        heros.getInventaire().ajouter(objet);
+        heros.ajouterObjet(objet);
         return objet;
     }
 
-    /** Essaie d'équiper chaque équipement du catalogue et retourne ceux que la classe peut réellement utiliser. */
     private Set<String> equipementsUtilisablesPar(ClasseHeros classe) {
         Heros heros = HerosMock.creer(classe);
         Set<String> utilisables = new TreeSet<>();
@@ -54,8 +53,6 @@ class EquipementTest {
             return false;
         }
     }
-
-    // ---- Restrictions d'équipement par classe (§5 du PDF) ----
 
     @Test void guerrier_armesDeMeleeEtArmuresLegeresEtLourdes() {
         assertEquals(Set.of("epee_longue", "hache", "masse", "dague", "baton", "armure_cuir", "armure_mailles"),
@@ -89,8 +86,6 @@ class EquipementTest {
         assertEquals(baton.id(), equipement.getArmeEquipee(mage).orElseThrow().id());
         assertTrue(equipement.getArmureEquipee(mage).isEmpty());
     }
-
-    // ---- Équiper / changer d'arme et d'armure (§7 du PDF) ----
 
     @Test void changerDArme_remplaceLArmePrecedente() {
         Heros guerrier = HerosMock.guerrier();
@@ -153,31 +148,27 @@ class EquipementTest {
         assertEquals(cuir.id(), equipement.getArmureEquipee(guerrier).orElseThrow().id());
     }
 
-    // ---- Classe d'armure (§7 du PDF) ----
-
     private Heros guerrierAvecDexterite(int dexterite) {
-        Heros guerrier = HerosMock.guerrier();
-        guerrier.getCaracteristiques().put(Caracteristique.DEXTERITE, dexterite);
-        return guerrier;
+        return HerosMock.avecCaracteristique(ClasseHeros.GUERRIER, Caracteristique.DEXTERITE, dexterite);
     }
 
     @Test void caSansArmure_10PlusModificateurDeDexterite() {
-        assertEquals(11, equipement.getCABase(guerrierAvecDexterite(12)));   // +1
-        assertEquals(14, equipement.getCABase(guerrierAvecDexterite(18)));   // +4
-        assertEquals(9, equipement.getCABase(guerrierAvecDexterite(8)));     // -1
+        assertEquals(11, equipement.getCABase(guerrierAvecDexterite(12)));
+        assertEquals(14, equipement.getCABase(guerrierAvecDexterite(18)));
+        assertEquals(9, equipement.getCABase(guerrierAvecDexterite(8)));
     }
 
     @Test void caArmureDeCuir_11PlusModificateurDeDexterite() {
-        Heros guerrier = guerrierAvecDexterite(14);                           // +2
+        Heros guerrier = guerrierAvecDexterite(14);
         equipement.equiperArmure(guerrier, donner(guerrier, "armure_cuir").id());
 
         assertEquals(13, equipement.getCABase(guerrier));
     }
 
     @Test void caArmureDeMailles_16SansBonusDeDexterite() {
-        Heros dexterite18 = guerrierAvecDexterite(18);                        // +4 ignoré
+        Heros dexterite18 = guerrierAvecDexterite(18);
         equipement.equiperArmure(dexterite18, donner(dexterite18, "armure_mailles").id());
-        Heros dexterite8 = guerrierAvecDexterite(8);                          // -1 ignoré
+        Heros dexterite8 = guerrierAvecDexterite(8);
         equipement.equiperArmure(dexterite8, donner(dexterite8, "armure_mailles").id());
 
         assertEquals(16, equipement.getCABase(dexterite18));
@@ -189,7 +180,7 @@ class EquipementTest {
         Objet mailles = donner(guerrier, "armure_mailles");
         equipement.equiperArmure(guerrier, mailles.id());
 
-        guerrier.getInventaire().retirer(mailles.id());
+        guerrier.retirerObjet(mailles.id());
 
         assertEquals(11, equipement.getCABase(guerrier));
     }

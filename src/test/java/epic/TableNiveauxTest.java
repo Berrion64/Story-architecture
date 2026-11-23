@@ -1,12 +1,12 @@
 package epic;
 
 import epic.progression.TableNiveaux;
+import epic.progression.TableNiveauxInvalideException;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Table de progression du §15 du PDF : niveau 1 = 0 XP, 2 = 300, 3 = 900, 4 = 2700, 5 = 6500. */
 class TableNiveauxTest {
     private final TableNiveaux table = TableNiveaux.parDefaut();
 
@@ -38,9 +38,9 @@ class TableNiveauxTest {
     }
 
     @Test void uneTableInvalideEstRefusee() {
-        assertThrows(IllegalArgumentException.class, () -> new TableNiveaux());
-        assertThrows(IllegalArgumentException.class, () -> new TableNiveaux(10, 300));
-        assertThrows(IllegalArgumentException.class, () -> new TableNiveaux(0, 300, 300));
-        assertThrows(IllegalArgumentException.class, () -> new TableNiveaux(0, 300, 200));
+        assertThrows(TableNiveauxInvalideException.class, () -> new TableNiveaux());
+        assertThrows(TableNiveauxInvalideException.class, () -> new TableNiveaux(10, 300));
+        assertThrows(TableNiveauxInvalideException.class, () -> new TableNiveaux(0, 300, 300));
+        assertThrows(TableNiveauxInvalideException.class, () -> new TableNiveaux(0, 300, 200));
     }
 }

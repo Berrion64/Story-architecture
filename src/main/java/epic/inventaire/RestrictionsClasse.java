@@ -24,15 +24,9 @@ import static epic.modele.ClasseHeros.GUERRIER;
 import static epic.modele.ClasseHeros.MAGE;
 import static epic.modele.ClasseHeros.RODEUR;
 
-/**
- * « Restrictions d'équipement par classe » (§5 du PDF). Une classe est autorisée à utiliser certaines
- * catégories d'équipement; un équipement est utilisable s'il appartient à au moins une de ces catégories.
- * Ajouter une classe = une ligne dans {@link #parDefaut()}.
- */
 public class RestrictionsClasse {
     private final Map<ClasseHeros, Set<CategorieEquipement>> autorisations = new EnumMap<>(ClasseHeros.class);
 
-    /** Les règles de la première version. */
     public static RestrictionsClasse parDefaut() {
         return new RestrictionsClasse()
                 .autoriser(GUERRIER, ARME_DE_MELEE, ARMURE_LEGERE, ARMURE_LOURDE)
@@ -47,7 +41,6 @@ public class RestrictionsClasse {
         return this;
     }
 
-    /** Une classe sans règle déclarée n'est autorisée à rien : on refuse par prudence. */
     public boolean autorise(ClasseHeros classe, Equipable equipable) {
         Set<CategorieEquipement> permises = autorisations.getOrDefault(classe, Set.of());
         return !Collections.disjoint(permises, equipable.categories());

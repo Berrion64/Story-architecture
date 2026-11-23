@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** « Effectuer un repos » (§15 et §18 du PDF). */
 @RestController
 @RequestMapping("/api/parties/{partieId}/repos")
 public class ReposController {
