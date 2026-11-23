@@ -1,7 +1,7 @@
 package epic;
 
-import epic.shared.Des;
-import epic.shared.DesAleatoires;
+import epic.domain.des.Des;
+import epic.infrastructure.DesAleatoires;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;

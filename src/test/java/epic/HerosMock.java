@@ -1,11 +1,11 @@
 package epic;
 
-import epic.modele.Caracteristique;
-import epic.modele.Caracteristiques;
-import epic.modele.ClasseHeros;
-import epic.modele.CreationHeros;
-import epic.modele.Heros;
-import epic.modele.NomHeros;
+import epic.domain.heros.Caracteristique;
+import epic.domain.heros.Caracteristiques;
+import epic.domain.heros.ClasseHeros;
+import epic.domain.heros.CreationHeros;
+import epic.domain.heros.Heros;
+import epic.domain.heros.NomHeros;
 
 import java.util.EnumMap;
 import java.util.Map;

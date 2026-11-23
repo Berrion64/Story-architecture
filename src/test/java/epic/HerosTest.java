@@ -1,13 +1,13 @@
 package epic;
 
-import epic.inventaire.CatalogueMemoire;
-import epic.inventaire.CatalogueObjets;
-import epic.modele.Arme;
-import epic.modele.Caracteristique;
-import epic.modele.ClasseHeros;
-import epic.modele.EffetTemporaire;
-import epic.modele.Heros;
-import epic.modele.ObjetAbsentException;
+import epic.domain.heros.Arme;
+import epic.domain.heros.Caracteristique;
+import epic.domain.heros.CatalogueObjets;
+import epic.domain.heros.ClasseHeros;
+import epic.domain.heros.EffetTemporaire;
+import epic.domain.heros.Heros;
+import epic.domain.heros.ObjetAbsentException;
+import epic.infrastructure.CatalogueMemoire;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

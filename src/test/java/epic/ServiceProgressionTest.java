@@ -1,12 +1,12 @@
 package epic;
 
-import epic.modele.Caracteristique;
-import epic.modele.ClasseHeros;
-import epic.modele.ExperienceNegativeException;
-import epic.modele.Heros;
-import epic.progression.ServiceProgression.ResultatXp;
-import epic.progression.ServiceProgression;
-import epic.progression.TableNiveaux;
+import epic.domain.heros.Caracteristique;
+import epic.domain.heros.ClasseHeros;
+import epic.domain.heros.Heros;
+import epic.domain.progression.ExperienceNegativeException;
+import epic.domain.progression.ServiceProgression;
+import epic.domain.progression.ServiceProgression.ResultatXp;
+import epic.domain.progression.TableNiveaux;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

@@ -1,15 +1,15 @@
 package epic;
 
-import epic.modele.Arme;
-import epic.modele.Armure;
-import epic.modele.Caracteristique;
-import epic.modele.CategorieEquipement;
-import epic.modele.ClasseArmureInvalideException;
-import epic.modele.De;
-import epic.modele.Partie;
-import epic.modele.PotionSoin;
-import epic.modele.Rencontre;
-import epic.shared.ValeurRequiseException;
+import epic.domain.erreur.ValeurRequiseException;
+import epic.domain.heros.Arme;
+import epic.domain.heros.Armure;
+import epic.domain.heros.Caracteristique;
+import epic.domain.heros.CategorieEquipement;
+import epic.domain.heros.ClasseArmureInvalideException;
+import epic.domain.heros.De;
+import epic.domain.heros.PotionSoin;
+import epic.domain.partie.Partie;
+import epic.domain.partie.Rencontre;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

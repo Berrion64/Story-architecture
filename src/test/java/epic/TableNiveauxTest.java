@@ -1,7 +1,7 @@
 package epic;
 
-import epic.progression.TableNiveaux;
-import epic.progression.TableNiveauxInvalideException;
+import epic.domain.progression.TableNiveaux;
+import epic.domain.progression.TableNiveauxInvalideException;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -1,11 +1,11 @@
 package epic;
 
-import epic.inventaire.CatalogueMemoire;
-import epic.inventaire.CatalogueObjets;
-import epic.inventaire.Potions;
-import epic.modele.Heros;
-import epic.modele.Objet;
-import epic.shared.CodeErreur;
+import epic.domain.erreur.CodeErreur;
+import epic.domain.heros.CatalogueObjets;
+import epic.domain.heros.Heros;
+import epic.domain.heros.Objet;
+import epic.domain.heros.Potions;
+import epic.infrastructure.CatalogueMemoire;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

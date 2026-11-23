@@ -1,6 +1,6 @@
 package epic;
 
-import epic.modele.PointsDeVie;
+import epic.domain.heros.PointsDeVie;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

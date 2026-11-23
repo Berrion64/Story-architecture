@@ -1,7 +1,7 @@
 package epic;
 
-import epic.modele.NomHeros;
-import epic.modele.NomHerosInvalideException;
+import epic.domain.heros.NomHeros;
+import epic.domain.heros.NomHerosInvalideException;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;

@@ -1,11 +1,11 @@
 package epic;
 
-import epic.modele.ClasseHeros;
-import epic.modele.Heros;
-import epic.modele.Inventaire;
-import epic.recompenses.ButinEnAttente;
-import epic.shared.CodeErreur;
-import epic.shared.ErreurJeu;
+import epic.application.recompense.ButinOutput;
+import epic.domain.erreur.CodeErreur;
+import epic.domain.erreur.ErreurJeu;
+import epic.domain.heros.ClasseHeros;
+import epic.domain.heros.Heros;
+import epic.domain.heros.Inventaire;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -56,12 +56,12 @@ class ConcurrenceTest {
         jeu.partie("p1", guerrier);
         jeu.rencontreRemportee("p1", "r1", 100, "potion_soin");
 
-        Map<String, Integer> bilan = enParallele(i -> jeu.recompenses.recuperer("p1", "r1"));
+        Map<String, Integer> bilan = enParallele(i -> jeu.recuperer("p1", "r1"));
 
         assertEquals(1, bilan.get("OK"));
         assertEquals(REQUETES - 1, bilan.get(CodeErreur.RECOMPENSE_DEJA_RECUPEREE.name()));
         assertEquals(100, guerrier.getXp());
-        assertEquals(1, jeu.butin.consulter("p1").size());
+        assertEquals(1, jeu.consulterButin("p1").size());
     }
 
     @Test void desAjoutsSimultanes_neDepassentJamaisLaCapacite() throws InterruptedException {
@@ -78,15 +78,15 @@ class ConcurrenceTest {
         List<Heros> groupe = List.of(jeu.heros(ClasseHeros.GUERRIER), jeu.heros(ClasseHeros.CLERC));
         jeu.partie("p1", groupe.toArray(Heros[]::new));
         jeu.rencontreRemportee("p1", "r1", 0, "potion_soin");
-        jeu.recompenses.recuperer("p1", "r1");
-        ButinEnAttente potion = jeu.butin.consulter("p1").get(0);
+        jeu.recuperer("p1", "r1");
+        ButinOutput potion = jeu.consulterButin("p1").get(0);
 
         Map<String, Integer> bilan = enParallele(i ->
-                jeu.butin.attribuer("p1", potion.id(), groupe.get(i % groupe.size()).getId()));
+                jeu.attribuer("p1", potion.id(), groupe.get(i % groupe.size()).getId()));
 
         int objetsRecus = groupe.stream().mapToInt(heros -> heros.nombreObjets()).sum();
         assertEquals(1, objetsRecus);
         assertEquals(1, bilan.get("OK"));
-        assertTrue(jeu.butin.consulter("p1").isEmpty());
+        assertTrue(jeu.consulterButin("p1").isEmpty());
     }
 }

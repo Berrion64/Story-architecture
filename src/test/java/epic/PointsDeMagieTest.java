@@ -1,7 +1,7 @@
 package epic;
 
-import epic.modele.MagieInsuffisanteException;
-import epic.modele.PointsDeMagie;
+import epic.domain.heros.MagieInsuffisanteException;
+import epic.domain.heros.PointsDeMagie;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

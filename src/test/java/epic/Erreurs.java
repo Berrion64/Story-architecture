@@ -1,7 +1,7 @@
 package epic;
 
-import epic.shared.CodeErreur;
-import epic.shared.ErreurJeu;
+import epic.domain.erreur.CodeErreur;
+import epic.domain.erreur.ErreurJeu;
 import org.junit.jupiter.api.function.Executable;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;

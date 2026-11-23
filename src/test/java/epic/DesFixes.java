@@ -1,6 +1,6 @@
 package epic;
 
-import epic.shared.Des;
+import epic.domain.des.Des;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

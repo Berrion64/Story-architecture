@@ -1,12 +1,12 @@
 package epic;
 
-import epic.inventaire.CatalogueMemoire;
-import epic.inventaire.CatalogueObjets;
-import epic.modele.Arme;
-import epic.modele.Armure;
-import epic.modele.Inventaire;
-import epic.modele.Objet;
-import epic.shared.CodeErreur;
+import epic.domain.erreur.CodeErreur;
+import epic.domain.heros.Arme;
+import epic.domain.heros.Armure;
+import epic.domain.heros.CatalogueObjets;
+import epic.domain.heros.Inventaire;
+import epic.domain.heros.Objet;
+import epic.infrastructure.CatalogueMemoire;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

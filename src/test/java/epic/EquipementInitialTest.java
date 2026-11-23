@@ -1,11 +1,11 @@
 package epic;
 
-import epic.inventaire.CatalogueMemoire;
-import epic.inventaire.Equipement;
-import epic.inventaire.EquipementInitial;
-import epic.inventaire.RestrictionsClasse;
-import epic.modele.ClasseHeros;
-import epic.modele.Heros;
+import epic.domain.heros.ClasseHeros;
+import epic.domain.heros.Equipement;
+import epic.domain.heros.EquipementInitial;
+import epic.domain.heros.Heros;
+import epic.domain.heros.RestrictionsClasse;
+import epic.infrastructure.CatalogueMemoire;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

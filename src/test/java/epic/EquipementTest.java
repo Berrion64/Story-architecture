@@ -1,15 +1,15 @@
 package epic;
 
-import epic.inventaire.CatalogueMemoire;
-import epic.inventaire.CatalogueObjets;
-import epic.inventaire.Equipement;
-import epic.inventaire.RestrictionsClasse;
-import epic.modele.Caracteristique;
-import epic.modele.ClasseHeros;
-import epic.modele.Heros;
-import epic.modele.Objet;
-import epic.shared.CodeErreur;
-import epic.shared.ErreurJeu;
+import epic.domain.erreur.CodeErreur;
+import epic.domain.erreur.ErreurJeu;
+import epic.domain.heros.Caracteristique;
+import epic.domain.heros.CatalogueObjets;
+import epic.domain.heros.ClasseHeros;
+import epic.domain.heros.Equipement;
+import epic.domain.heros.Heros;
+import epic.domain.heros.Objet;
+import epic.domain.heros.RestrictionsClasse;
+import epic.infrastructure.CatalogueMemoire;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

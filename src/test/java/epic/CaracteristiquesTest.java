@@ -1,8 +1,8 @@
 package epic;
 
-import epic.modele.Caracteristique;
-import epic.modele.CaracteristiqueInvalideException;
-import epic.modele.Caracteristiques;
+import epic.domain.heros.Caracteristique;
+import epic.domain.heros.CaracteristiqueInvalideException;
+import epic.domain.heros.Caracteristiques;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

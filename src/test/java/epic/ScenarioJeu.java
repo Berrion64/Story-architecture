@@ -1,27 +1,37 @@
 package epic;
 
-import epic.inventaire.CatalogueMemoire;
-import epic.inventaire.CatalogueObjets;
-import epic.inventaire.Equipement;
-import epic.inventaire.Potions;
-import epic.inventaire.RestrictionsClasse;
-import epic.inventaire.ServiceInventaire;
-import epic.journal.Evenement;
-import epic.journal.Journal;
-import epic.journal.JournalMemoire;
-import epic.mock.DepotsMemoire;
-import epic.modele.ClasseHeros;
-import epic.modele.Heros;
-import epic.modele.Objet;
-import epic.modele.Partie;
-import epic.modele.Rencontre;
-import epic.progression.ServiceProgression;
-import epic.progression.TableNiveaux;
-import epic.recompenses.RegistreRecompenses;
-import epic.recompenses.ServiceButin;
-import epic.recompenses.ServiceRecompenses;
-import epic.repos.ServiceRepos;
-import epic.shared.Des;
+import epic.application.inventaire.ActionsHorsCombat;
+import epic.application.inventaire.ObjetOutput;
+import epic.application.recompense.AttribuerButin;
+import epic.application.recompense.AttribuerButinCommande;
+import epic.application.recompense.ButinOutput;
+import epic.application.recompense.ConsulterButin;
+import epic.application.recompense.RecompensesOutput;
+import epic.application.recompense.RecupererRecompenses;
+import epic.application.recompense.RecupererRecompensesCommande;
+import epic.application.repos.EffectuerRepos;
+import epic.application.repos.EtatReposOutput;
+import epic.domain.des.Des;
+import epic.domain.heros.CatalogueObjets;
+import epic.domain.heros.ClasseHeros;
+import epic.domain.heros.Equipement;
+import epic.domain.heros.Heros;
+import epic.domain.heros.Objet;
+import epic.domain.heros.Potions;
+import epic.domain.heros.RestrictionsClasse;
+import epic.domain.journal.Evenement;
+import epic.domain.journal.Journal;
+import epic.domain.journal.Pagination;
+import epic.domain.partie.Partie;
+import epic.domain.partie.Rencontre;
+import epic.domain.progression.ServiceProgression;
+import epic.domain.progression.TableNiveaux;
+import epic.domain.recompense.EnregistrementRecompenses;
+import epic.domain.recompense.RegistreRecompenses;
+import epic.infrastructure.CatalogueMemoire;
+import epic.infrastructure.DepotsMemoire;
+import epic.infrastructure.JournalMemoire;
+import epic.infrastructure.RegistreRecompensesMemoire;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -35,13 +45,31 @@ final class ScenarioJeu {
     final CatalogueObjets catalogue = CatalogueMemoire.parDefaut();
     final Equipement equipement = new Equipement(RestrictionsClasse.parDefaut());
     final ServiceProgression progression = new ServiceProgression(TableNiveaux.parDefaut());
-    final ServiceButin butin = new ServiceButin(catalogue, new RegistreRecompenses(), depots, depots, journal);
-    final ServiceRecompenses recompenses =
-            new ServiceRecompenses(depots, depots, depots, progression, butin, journal);
-    final ServiceRepos repos = new ServiceRepos(depots, depots, journal);
+    private final RegistreRecompenses registre = new RegistreRecompensesMemoire();
+    private final RecupererRecompenses recupererRecompenses = new RecupererRecompenses(depots, depots, depots,
+            new EnregistrementRecompenses(catalogue, registre), progression, journal);
+    private final ConsulterButin consulterButin = new ConsulterButin(depots, registre);
+    private final AttribuerButin attribuerButin = new AttribuerButin(depots, depots, registre, journal);
+    private final EffectuerRepos effectuerRepos = new EffectuerRepos(depots, depots, journal);
 
-    ServiceInventaire serviceInventaire(Des des) {
-        return new ServiceInventaire(depots, depots, equipement, new Potions(des), journal);
+    CasInventaire inventaire(Des des) {
+        return new CasInventaire(depots, new ActionsHorsCombat(depots, journal), equipement, new Potions(des));
+    }
+
+    RecompensesOutput recuperer(String partieId, String rencontreId) {
+        return recupererRecompenses.executer(new RecupererRecompensesCommande(partieId, rencontreId));
+    }
+
+    List<ButinOutput> consulterButin(String partieId) {
+        return consulterButin.executer(partieId);
+    }
+
+    ObjetOutput attribuer(String partieId, String butinId, String herosId) {
+        return attribuerButin.executer(new AttribuerButinCommande(partieId, butinId, herosId));
+    }
+
+    List<EtatReposOutput> reposer(String partieId) {
+        return effectuerRepos.executer(partieId);
     }
 
     Heros heros(ClasseHeros classe) {
@@ -66,6 +94,7 @@ final class ScenarioJeu {
     }
 
     List<String> messagesDuJournal(String partieId) {
-        return journal.consulter(partieId).stream().map(Evenement::message).toList();
+        return journal.consulter(partieId, new Pagination(0, Pagination.TAILLE_MAX)).elements().stream()
+                .map(Evenement::message).toList();
     }
 }
