@@ -15,7 +15,10 @@ class PlayerTest {
         Player player = new Player(id, name);
         assertEquals(id, player.getId());
         assertEquals(name, player.getName());
-        System.out.println("[PlayerTest#shouldCreatePlayer]    -> OK: Player cree id=" + player.getId() + ", name=" + player.getName());
+        System.out.println(
+                "[PlayerTest#shouldCreatePlayer]    -> OK: Player cree id="
+                        + player.getId() + ", name=" + player.getName()
+        );
     }
 
     @Test
@@ -34,22 +37,22 @@ class PlayerTest {
 
     @Test
     void shouldIdentifyPlayersById() {
-        System.out.println("[PlayerTest#shouldIdentifyPlayersById] 1. Comparaison de deux Player ayant le meme PlayerId");
+        System.out.println("[PlayerTest#shouldIdentifyPlayersById] 1. Comparaison de deux Player avec meme ID");
         PlayerId id = PlayerId.generate();
         Player first = new Player(id, new PlayerName("Arthur"));
         Player second = new Player(id, new PlayerName("Arthur"));
         assertEquals(first, second);
         assertEquals(first.hashCode(), second.hashCode());
-        System.out.println("[PlayerTest#shouldIdentifyPlayersById]    -> OK: egalite et hashCode identiques pour id=" + id);
+        System.out.println("[PlayerTest#shouldIdentifyPlayersById]    -> OK: egalite validee pour id=" + id);
     }
 
     @Test
     void shouldDistinguishDifferentPlayers() {
-        System.out.println("[PlayerTest#shouldDistinguishDifferentPlayers] 1. Comparaison de deux Player avec des IDs differents");
+        System.out.println("[PlayerTest#shouldDistinguishDifferentPlayers] 1. Comparaison de deux Player distincts");
         assertNotEquals(
                 new Player(PlayerId.generate(), new PlayerName("Arthur")),
                 new Player(PlayerId.generate(), new PlayerName("Arthur"))
         );
-        System.out.println("[PlayerTest#shouldDistinguishDifferentPlayers]    -> OK: joueurs distincts bien differencies");
+        System.out.println("[PlayerTest#shouldDistinguishDifferentPlayers]    -> OK: joueurs distincts");
     }
 }

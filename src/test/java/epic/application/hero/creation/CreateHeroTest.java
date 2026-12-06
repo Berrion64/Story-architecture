@@ -27,7 +27,10 @@ class CreateHeroTest {
         System.out.println("[CreateHeroTest]    -> OK: heros 'Aria' cree");
 
         System.out.println("[CreateHeroTest] 3. Tentative de creation d'un doublon 'aria' (insensible a la casse)");
-        assertThrows(DuplicateHeroNameException.class, () -> service.execute(new CreateHeroCommand(owner, "aria", Species.HUMAN, HeroClass.MAGE, base)));
+        assertThrows(
+                DuplicateHeroNameException.class,
+                () -> service.execute(new CreateHeroCommand(owner, "aria", Species.HUMAN, HeroClass.MAGE, base))
+        );
         System.out.println("[CreateHeroTest]    -> OK: DuplicateHeroNameException levee");
 
         assertEquals(1, heroes.findByOwner(owner).size());

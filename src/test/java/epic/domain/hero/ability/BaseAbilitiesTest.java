@@ -2,6 +2,8 @@ package epic.domain.hero.ability;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class BaseAbilitiesTest {
@@ -18,5 +20,9 @@ class BaseAbilitiesTest {
         System.out.println("[BaseAbilitiesTest] 3. Rejet d'un score superieur a 18 (19)");
         assertThrows(IllegalArgumentException.class, () -> new BaseAbilities(19, 3, 3, 3, 3, 3));
         System.out.println("[BaseAbilitiesTest]    -> OK: IllegalArgumentException levee pour score = 19");
+
+        System.out.println("[BaseAbilitiesTest] 4. Rejet d'une Map incomplete");
+        assertThrows(IllegalArgumentException.class, () -> new BaseAbilities(Map.of(Ability.STRENGTH, 10)));
+        System.out.println("[BaseAbilitiesTest]    -> OK: IllegalArgumentException levee pour Map incomplete");
     }
 }
