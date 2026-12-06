@@ -1,5 +1,7 @@
 package epic.api.error;
 
+import epic.application.player.consultation.PlayerNotFoundException;
+import epic.application.player.session.ForbiddenActionException;
 import epic.application.player.session.InvalidCredentialsException;
 import epic.application.player.session.NotAuthenticatedException;
 import epic.domain.hero.repository.DuplicateHeroNameException;
@@ -49,6 +51,24 @@ public final class PlayerHeroErrorMappers {
         public Response toResponse(InvalidCredentialsException exception) {
             return Response.status(401)
                     .entity(new ErrorResponse("INVALID_CREDENTIALS", exception.getMessage()))
+                    .build();
+        }
+    }
+
+    public static final class Forbidden implements ExceptionMapper<ForbiddenActionException> {
+        @Override
+        public Response toResponse(ForbiddenActionException exception) {
+            return Response.status(403)
+                    .entity(new ErrorResponse("FORBIDDEN", exception.getMessage()))
+                    .build();
+        }
+    }
+
+    public static final class PlayerNotFound implements ExceptionMapper<PlayerNotFoundException> {
+        @Override
+        public Response toResponse(PlayerNotFoundException exception) {
+            return Response.status(404)
+                    .entity(new ErrorResponse("PLAYER_NOT_FOUND", exception.getMessage()))
                     .build();
         }
     }
