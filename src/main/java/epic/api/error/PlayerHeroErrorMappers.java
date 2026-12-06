@@ -1,5 +1,7 @@
 package epic.api.error;
 
+import epic.application.player.session.InvalidCredentialsException;
+import epic.application.player.session.NotAuthenticatedException;
 import epic.domain.hero.repository.DuplicateHeroNameException;
 import epic.domain.player.repository.DuplicateEmailException;
 import epic.domain.player.repository.DuplicatePseudonymException;
@@ -29,6 +31,24 @@ public final class PlayerHeroErrorMappers {
         public Response toResponse(BadRequestException exception) {
             return Response.status(400)
                     .entity(new ErrorResponse("INVALID_REQUEST", exception.getMessage()))
+                    .build();
+        }
+    }
+
+    public static final class NotAuthenticated implements ExceptionMapper<NotAuthenticatedException> {
+        @Override
+        public Response toResponse(NotAuthenticatedException exception) {
+            return Response.status(401)
+                    .entity(new ErrorResponse("NOT_AUTHENTICATED", exception.getMessage()))
+                    .build();
+        }
+    }
+
+    public static final class InvalidCredentials implements ExceptionMapper<InvalidCredentialsException> {
+        @Override
+        public Response toResponse(InvalidCredentialsException exception) {
+            return Response.status(401)
+                    .entity(new ErrorResponse("INVALID_CREDENTIALS", exception.getMessage()))
                     .build();
         }
     }
