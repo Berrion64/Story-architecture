@@ -1,6 +1,10 @@
 package epic.api.error;
 
 import epic.domain.hero.repository.DuplicateHeroNameException;
+import epic.domain.player.repository.DuplicateEmailException;
+import epic.domain.player.repository.DuplicatePseudonymException;
+import epic.domain.player.security.PasswordTooShortException;
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 
@@ -20,6 +24,15 @@ public final class PlayerHeroErrorMappers {
         }
     }
 
+    public static final class BadRequest implements ExceptionMapper<BadRequestException> {
+        @Override
+        public Response toResponse(BadRequestException exception) {
+            return Response.status(400)
+                    .entity(new ErrorResponse("INVALID_REQUEST", exception.getMessage()))
+                    .build();
+        }
+    }
+
     public static final class Missing implements ExceptionMapper<NoSuchElementException> {
         @Override
         public Response toResponse(NoSuchElementException exception) {
@@ -29,11 +42,38 @@ public final class PlayerHeroErrorMappers {
         }
     }
 
-    public static final class Duplicate implements ExceptionMapper<DuplicateHeroNameException> {
+    public static final class DuplicateHero implements ExceptionMapper<DuplicateHeroNameException> {
         @Override
         public Response toResponse(DuplicateHeroNameException exception) {
             return Response.status(409)
                     .entity(new ErrorResponse("HERO_NAME_TAKEN", exception.getMessage()))
+                    .build();
+        }
+    }
+
+    public static final class DuplicatePseudonym implements ExceptionMapper<DuplicatePseudonymException> {
+        @Override
+        public Response toResponse(DuplicatePseudonymException exception) {
+            return Response.status(409)
+                    .entity(new ErrorResponse("PSEUDONYM_TAKEN", exception.getMessage()))
+                    .build();
+        }
+    }
+
+    public static final class DuplicateEmail implements ExceptionMapper<DuplicateEmailException> {
+        @Override
+        public Response toResponse(DuplicateEmailException exception) {
+            return Response.status(409)
+                    .entity(new ErrorResponse("EMAIL_TAKEN", exception.getMessage()))
+                    .build();
+        }
+    }
+
+    public static final class PasswordTooShort implements ExceptionMapper<PasswordTooShortException> {
+        @Override
+        public Response toResponse(PasswordTooShortException exception) {
+            return Response.status(422)
+                    .entity(new ErrorResponse("PASSWORD_TOO_SHORT", exception.getMessage()))
                     .build();
         }
     }
