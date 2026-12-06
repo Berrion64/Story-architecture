@@ -1,24 +1,43 @@
 package epic.application.hero.creation;
 
-import epic.application.player.creation.*;
-import epic.domain.hero.ability.*;
-import epic.domain.hero.creation.*;
-import epic.domain.hero.heroClass.*;
-import epic.domain.hero.repository.*;
-import epic.domain.hero.species.*;
-import epic.infrastructure.persistence.memory.hero.*;
-import epic.infrastructure.persistence.memory.player.*;
+import epic.application.player.creation.CreatePlayer;
+import epic.application.player.creation.CreatePlayerCommand;
+import epic.domain.hero.ability.BaseAbilities;
+import epic.domain.hero.creation.HeroFactory;
+import epic.domain.hero.heroClass.HeroClass;
+import epic.domain.hero.repository.DuplicateHeroNameException;
+import epic.domain.hero.species.Species;
+import epic.domain.player.security.PasswordHash;
+import epic.domain.player.security.PasswordHasher;
+import epic.domain.player.security.RawPassword;
+import epic.infrastructure.persistence.memory.hero.InMemoryHeroRepository;
+import epic.infrastructure.persistence.memory.player.InMemoryPlayerRepository;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class CreateHeroTest {
+
+    private static final PasswordHasher FAKE_HASHER = new PasswordHasher() {
+        @Override
+        public PasswordHash hash(RawPassword rawPassword) {
+            return new PasswordHash("$argon2id$fake$" + rawPassword.value());
+        }
+
+        @Override
+        public boolean matches(String rawPassword, PasswordHash passwordHash) {
+            return passwordHash.value().equals("$argon2id$fake$" + rawPassword);
+        }
+    };
+
     @Test
     void verifiesBehavior() {
         System.out.println("[CreateHeroTest] 1. Creation du joueur Arthur");
         var players = new InMemoryPlayerRepository();
         var heroes = new InMemoryHeroRepository();
-        var owner = new CreatePlayer(players).execute("Arthur").getId();
+        var owner = new CreatePlayer(players, FAKE_HASHER)
+                .execute(new CreatePlayerCommand("Arthur", "arthur@mail.com", "dragon-2026"))
+                .getId();
         var service = new CreateHero(players, heroes, new HeroFactory());
         var base = new BaseAbilities(10, 10, 10, 10, 10, 10);
 

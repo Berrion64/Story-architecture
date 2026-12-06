@@ -1,26 +1,40 @@
 package epic.domain.player.entity;
 
+import epic.domain.player.identity.Email;
 import epic.domain.player.identity.PlayerId;
-import epic.domain.player.identity.PlayerName;
+import epic.domain.player.identity.Pseudonym;
+import epic.domain.player.security.PasswordHash;
 
 import java.util.Objects;
 
 public final class Player {
 
     private final PlayerId id;
-    private final PlayerName name;
+    private final Pseudonym pseudonym;
+    private final Email email;
+    private final PasswordHash passwordHash;
 
-    public Player(PlayerId id, PlayerName name) {
-        this.id = Objects.requireNonNull(id);
-        this.name = Objects.requireNonNull(name);
+    public Player(PlayerId id, Pseudonym pseudonym, Email email, PasswordHash passwordHash) {
+        this.id = Objects.requireNonNull(id, "Player ID is required");
+        this.pseudonym = Objects.requireNonNull(pseudonym, "Pseudonym is required");
+        this.email = Objects.requireNonNull(email, "Email is required");
+        this.passwordHash = Objects.requireNonNull(passwordHash, "Password hash is required");
     }
 
     public PlayerId getId() {
         return id;
     }
 
-    public PlayerName getName() {
-        return name;
+    public Pseudonym getPseudonym() {
+        return pseudonym;
+    }
+
+    public Email getEmail() {
+        return email;
+    }
+
+    public PasswordHash getPasswordHash() {
+        return passwordHash;
     }
 
     @Override

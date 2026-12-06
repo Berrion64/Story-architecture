@@ -3,6 +3,7 @@ package epic.api.player.resource;
 import epic.api.player.mapper.PlayerMapper;
 import epic.api.player.request.CreatePlayerRequest;
 import epic.application.player.creation.CreatePlayer;
+import epic.application.player.creation.CreatePlayerCommand;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.*;
 
@@ -21,9 +22,14 @@ public final class PlayerResource {
     @POST
     public Response create(CreatePlayerRequest request, @Context UriInfo uri) {
         if (request == null) {
-            throw new BadRequestException("Request required");
+            throw new IllegalArgumentException("Request body is required");
         }
-        var result = mapper.map(create.execute(request.name()));
+        var command = new CreatePlayerCommand(
+                request.pseudonym(),
+                request.email(),
+                request.password()
+        );
+        var result = mapper.map(create.execute(command));
         var location = uri.getAbsolutePathBuilder().path(result.id()).build();
         return Response.created(location).entity(result).build();
     }
