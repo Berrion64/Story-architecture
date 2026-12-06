@@ -8,12 +8,12 @@ import static org.junit.jupiter.api.Assertions.*;
 class CreatePlayerTest {
     @Test
     void verifiesBehavior() {
-        System.out.println("[CreatePlayerTest] 1. Création du joueur 'Arthur' via CreatePlayer");
+        System.out.println("[CreatePlayerTest] 1. Creation du joueur 'Arthur' via CreatePlayer");
         var repo = new InMemoryPlayerRepository();
         var player = new CreatePlayer(repo).execute("Arthur");
 
-        System.out.println("[CreatePlayerTest] 2. Vérification de la persistance dans InMemoryPlayerRepository");
+        System.out.println("[CreatePlayerTest] 2. Verification de la persistance dans InMemoryPlayerRepository");
         assertEquals(player, repo.findById(player.getId()).orElseThrow());
-        System.out.println("[CreatePlayerTest]    -> OK: joueur retrouvé par ID = " + player.getId() + ", nom = " + player.getName());
+        System.out.println("[CreatePlayerTest]    -> OK: joueur retrouve par ID = " + player.getId() + ", nom = " + player.getName());
     }
 }

@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class SpeciesTest {
     @Test
     void verifiesBehavior() {
-        System.out.println("[SpeciesTest] 1. Caractéristiques de base (18, 18, 18, 3, 10, 10)");
+        System.out.println("[SpeciesTest] 1. Caracteristiques de base (18, 18, 18, 3, 10, 10)");
         var base = new BaseAbilities(18, 18, 18, 3, 10, 10);
 
         int orcInt = Species.ORC.applyTo(base).score(Ability.INTELLIGENCE).value();

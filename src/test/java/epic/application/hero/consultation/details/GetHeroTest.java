@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class GetHeroTest {
     @Test
     void verifiesBehavior() {
-        System.out.println("[GetHeroTest] 1. Initialisation du dépôt et ajout du héros Aria");
+        System.out.println("[GetHeroTest] 1. Initialisation du depot et ajout du heros Aria");
         var repo = new InMemoryHeroRepository();
         var owner = PlayerId.generate();
         var hero = new HeroFactory().create(
@@ -29,13 +29,13 @@ class GetHeroTest {
         repo.add(hero);
         var service = new GetHero(repo);
 
-        System.out.println("[GetHeroTest] 2. Consultation du héros par son propriétaire");
+        System.out.println("[GetHeroTest] 2. Consultation du heros par son proprietaire");
         var found = service.execute(owner, hero.getId());
         assertEquals(hero, found);
-        System.out.println("[GetHeroTest]    -> OK: héros récupéré = " + found.getName());
+        System.out.println("[GetHeroTest]    -> OK: heros recupere = " + found.getName());
 
         System.out.println("[GetHeroTest] 3. Tentative de consultation par un autre joueur");
         assertThrows(NoSuchElementException.class, () -> service.execute(PlayerId.generate(), hero.getId()));
-        System.out.println("[GetHeroTest]    -> OK: NoSuchElementException levée pour un propriétaire différent");
+        System.out.println("[GetHeroTest]    -> OK: NoSuchElementException levee pour un proprietaire different");
     }
 }

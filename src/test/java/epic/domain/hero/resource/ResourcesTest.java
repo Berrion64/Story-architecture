@@ -15,14 +15,14 @@ class ResourcesTest {
         assertEquals(new HitPoints(1, 1), HitPoints.full(1, -4));
         System.out.println("[ResourcesTest]    -> OK: HitPoints plancher = 1/1");
 
-        System.out.println("[ResourcesTest] 3. Création MagicPoints.full(0) -> 0/0");
+        System.out.println("[ResourcesTest] 3. Creation MagicPoints.full(0) -> 0/0");
         assertEquals(new MagicPoints(0, 0), MagicPoints.full(0));
         System.out.println("[ResourcesTest]    -> OK: MagicPoints = 0/0");
 
         System.out.println("[ResourcesTest] 4. Rejet de MagicPoints(-1, 10) et HitPoints(11, 10)");
         assertThrows(IllegalArgumentException.class, () -> new MagicPoints(-1, 10));
-        System.out.println("[ResourcesTest]    -> OK: MagicPoints négatifs rejetés");
+        System.out.println("[ResourcesTest]    -> OK: MagicPoints negatifs rejetes");
         assertThrows(IllegalArgumentException.class, () -> new HitPoints(11, 10));
-        System.out.println("[ResourcesTest]    -> OK: HitPoints current > max rejetés");
+        System.out.println("[ResourcesTest]    -> OK: HitPoints current > max rejetes");
     }
 }

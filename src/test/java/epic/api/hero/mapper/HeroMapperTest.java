@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class HeroMapperTest {
     @Test
     void verifiesBehavior() {
-        System.out.println("[HeroMapperTest] 1. Création d'un héros Mage (Aria)");
+        System.out.println("[HeroMapperTest] 1. Creation d'un heros Mage (Aria)");
         var hero = new HeroFactory().create(
                 PlayerId.generate(),
                 new HeroName("Aria"),
@@ -21,7 +21,7 @@ class HeroMapperTest {
                 HeroClass.MAGE,
                 new BaseAbilities(10, 10, 10, 10, 10, 10)
         );
-        System.out.println("[HeroMapperTest] 2. Mapping du héros vers HeroResponse");
+        System.out.println("[HeroMapperTest] 2. Mapping du heros vers HeroResponse");
         var response = new HeroMapper().map(hero);
 
         assertEquals(10, response.magicPoints().max());
@@ -31,6 +31,6 @@ class HeroMapperTest {
         System.out.println("[HeroMapperTest]    -> OK: initialArmorId = null");
 
         assertEquals(6, response.abilities().size());
-        System.out.println("[HeroMapperTest]    -> OK: nombre de caractéristiques = " + response.abilities().size());
+        System.out.println("[HeroMapperTest]    -> OK: nombre de caracteristiques = " + response.abilities().size());
     }
 }
