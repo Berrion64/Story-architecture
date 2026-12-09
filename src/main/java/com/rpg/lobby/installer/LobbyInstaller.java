@@ -15,6 +15,7 @@ import com.rpg.lobby.infrastructure.InMemoryPlayerDirectory;
 import com.rpg.lobby.infrastructure.InMemoryTokenVerifier;
 import org.glassfish.jersey.jackson.JacksonFeature;
 import org.glassfish.jersey.server.ResourceConfig;
+import org.glassfish.hk2.utilities.binding.AbstractBinder;
 
 public class LobbyInstaller {
     public ResourceConfig install() {
@@ -39,13 +40,24 @@ public class LobbyInstaller {
         LobbyResponseMapper responseMapper = new LobbyResponseMapper(playerDirectory);
 
         ResourceConfig config = new ResourceConfig();
-        config.register(new LobbyPlayersResource(rejoindreLobby, responseMapper));
+
+        config.register(new AbstractBinder() {
+            @Override
+            protected void configure() {
+                bind(rejoindreLobby).to(RejoindreLobbyUseCase.class);
+                bind(responseMapper).to(LobbyResponseMapper.class);
+            }
+        });
+
+        config.register(LobbyPlayersResource.class);
+
         config.register(new BearerAuthenticationFilter(tokenVerifier));
         config.register(new LobbyExceptionMapper());
         config.register(new LobbyApplicationExceptionMapper());
         config.register(new BadRequestExceptionMapper());
         config.register(new UnexpectedExceptionMapper());
         config.register(JacksonFeature.class);
+
         return config;
     }
 }

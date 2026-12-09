@@ -12,6 +12,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.core.UriBuilder;
+import jakarta.inject.Inject;
 
 @Path("/lobbies/{lobbyId}/players")
 @Produces(MediaType.APPLICATION_JSON)
@@ -19,6 +20,7 @@ public class LobbyPlayersResource {
     private final RejoindreLobbyUseCase rejoindreLobby;
     private final LobbyResponseMapper responseMapper;
 
+    @Inject
     public LobbyPlayersResource(RejoindreLobbyUseCase rejoindreLobby, LobbyResponseMapper responseMapper) {
         this.rejoindreLobby = rejoindreLobby;
         this.responseMapper = responseMapper;
