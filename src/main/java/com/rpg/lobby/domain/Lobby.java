@@ -2,6 +2,7 @@ package com.rpg.lobby.domain;
 
 import com.rpg.lobby.domain.exception.DejaMembreException;
 import com.rpg.lobby.domain.exception.JoueurPasMembreException;
+import com.rpg.lobby.domain.exception.LobbyFermeException;
 import com.rpg.lobby.domain.exception.LobbyPleinException;
 import com.rpg.lobby.domain.exception.PartieDejaDemarreeException;
 
@@ -13,6 +14,7 @@ import java.util.Map;
 
 public class Lobby {
     public static final int CAPACITE_MAX = 4;
+
     private final String id;
     private final List<String> joueursPresents;
     private final Map<String, HerosMock> selectionsParJoueur;
@@ -34,21 +36,41 @@ public class Lobby {
         rejoindre(hostId);
     }
 
-    public String getId() { return id; }
-    public List<String> getJoueursPresents() { return Collections.unmodifiableList(joueursPresents); }
-    public Map<String, HerosMock> getSelectionsParJoueur() { return Collections.unmodifiableMap(selectionsParJoueur); }
-    public EtatLobby getEtat() { return etat; }
-    public String getHostId() { return hostId; }
-    public int getNombrePlacesDisponibles() { return CAPACITE_MAX - joueursPresents.size(); }
-    public boolean estPlein() { return joueursPresents.size() >= CAPACITE_MAX; }
+    public String getId() {
+        return id;
+    }
+
+    public List<String> getJoueursPresents() {
+        return Collections.unmodifiableList(joueursPresents);
+    }
+
+    public Map<String, HerosMock> getSelectionsParJoueur() {
+        return Collections.unmodifiableMap(selectionsParJoueur);
+    }
+
+    public EtatLobby getEtat() {
+        return etat;
+    }
+
+    public String getHostId() {
+        return hostId;
+    }
+
+    public int getNombrePlacesDisponibles() {
+        return CAPACITE_MAX - joueursPresents.size();
+    }
+
+    public boolean estPlein() {
+        return joueursPresents.size() >= CAPACITE_MAX;
+    }
+
+    public boolean estOuvert() {
+        return etat == EtatLobby.OUVERT;
+    }
 
     public synchronized void rejoindre(String joueurId) {
-        if (joueurId == null || joueurId.isBlank()) {
-            throw new IllegalArgumentException("Identifiant de joueur invalide");
-        }
-        if (etat == EtatLobby.PARTIE_DEMARREE) {
-            throw new PartieDejaDemarreeException();
-        }
+        verifierIdentifiantJoueur(joueurId);
+        verifierLobbyOuvert();
         if (joueursPresents.contains(joueurId)) {
             throw new DejaMembreException();
         }
@@ -61,10 +83,26 @@ public class Lobby {
         }
     }
 
-    public synchronized void selectionnerHeros(String joueurId, HerosMock heros) {
-        if (etat != EtatLobby.OUVERT) {
-            throw new PartieDejaDemarreeException();
+    public synchronized void quitter(String joueurId) {
+        verifierLobbyOuvert();
+        if (!joueursPresents.contains(joueurId)) {
+            throw new JoueurPasMembreException();
         }
+        boolean etaitHote = joueurId.equals(hostId);
+        joueursPresents.remove(joueurId);
+        selectionsParJoueur.remove(joueurId);
+        if (joueursPresents.isEmpty()) {
+            hostId = null;
+            etat = EtatLobby.FERME;
+            return;
+        }
+        if (etaitHote) {
+            hostId = joueursPresents.getFirst();
+        }
+    }
+
+    public synchronized void selectionnerHeros(String joueurId, HerosMock heros) {
+        verifierLobbyOuvert();
         if (!joueursPresents.contains(joueurId)) {
             throw new JoueurPasMembreException();
         }
@@ -75,7 +113,8 @@ public class Lobby {
     }
 
     public boolean tousOntSelectionne() {
-        return !joueursPresents.isEmpty() && selectionsParJoueur.size() == joueursPresents.size();
+        return !joueursPresents.isEmpty()
+                && selectionsParJoueur.size() == joueursPresents.size();
     }
 
     public List<HerosMock> getHerosSelectionnesEnOrdre() {
@@ -87,9 +126,22 @@ public class Lobby {
     }
 
     public synchronized void demarrerPartie() {
-        if (etat != EtatLobby.OUVERT) {
+        verifierLobbyOuvert();
+        etat = EtatLobby.PARTIE_DEMARREE;
+    }
+
+    private void verifierLobbyOuvert() {
+        if (etat == EtatLobby.PARTIE_DEMARREE) {
             throw new PartieDejaDemarreeException();
         }
-        etat = EtatLobby.PARTIE_DEMARREE;
+        if (etat == EtatLobby.FERME) {
+            throw new LobbyFermeException();
+        }
+    }
+
+    private void verifierIdentifiantJoueur(String joueurId) {
+        if (joueurId == null || joueurId.isBlank()) {
+            throw new IllegalArgumentException("Identifiant de joueur invalide");
+        }
     }
 }

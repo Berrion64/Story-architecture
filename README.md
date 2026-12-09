@@ -1,60 +1,81 @@
-# API RPG — L3 : Rejoindre un lobby
+# API RPG — Story L4 : Quitter un lobby
 
-Projet Java 21, Maven, Jakarta REST / Jersey 3 et Grizzly.
+Projet Java 21, Maven, Jakarta REST / Jersey 3 et Grizzly. Ce livrable contient uniquement la fonctionnalité HTTP de la story L4 : un joueur authentifié peut quitter son propre lobby.
 
 ## Démarrer
 
-Depuis `epic/lobby` :
+Depuis le dossier :
 
 ```bash
 mvn test
 mvn exec:java
 ```
 
-Le serveur démarre sur `http://localhost:8080/`.
+Le serveur démarre sur `http://localhost:8080/`. Il s'agit d'une API REST : la racine `/` n'est pas une page Web.
 
 ## Authentification de démonstration
 
-La route exige `Authorization: Bearer <jeton>`. Le filtre Jersey vérifie le jeton à chaque requête et place l'identifiant du joueur dans le `SecurityContext`. Le vérificateur en mémoire est une démonstration à remplacer par celui de J2.
+La route exige l'en-tête `Authorization: Bearer <jeton>`. Le filtre vérifie le jeton et place l'identifiant du joueur dans le `SecurityContext`. Cette implémentation en mémoire sert à la démonstration ; elle doit être remplacée par le vérificateur de jetons prévu dans le module d'authentification lors de l'intégration.
 
-| Joueur | Pseudonyme | Jeton de démonstration |
-|---|---|---|
-| p-7f3a | Aria | demo-token-p-7f3a |
-| p-91bc | Bram | demo-token-p-91bc |
-| p-c204 | Mira | demo-token-p-c204 |
-| p-d555 | Kael | demo-token-p-d555 |
+| Joueur | Jeton de démonstration |
+|---|---|
+| p-7f3a | `demo-token-p-7f3a` |
+| p-91bc | `demo-token-p-91bc` |
+| p-c204 | `demo-token-p-c204` |
+| p-d555 | `demo-token-p-d555` |
 
-Le lobby `l-12` est créé au démarrage avec Aria comme hôte.
+Un lobby de démonstration `l-12` est créé au démarrage. Aria (`p-7f3a`) est l'hôte et Bram (`p-91bc`) est membre.
 
-## Route L3
+## Story L4 — Quitter un lobby
 
 ```http
-POST /lobbies/l-12/players
+DELETE /lobbies/l-12/players/p-91bc
 Authorization: Bearer demo-token-p-91bc
-Accept: application/json
 ```
 
-Aucun corps. Le joueur est déterminé par le jeton. La réponse est `201 Created`, avec `Location: /lobbies/l-12/players/p-91bc` et la représentation JSON du lobby mise à jour.
+Réponse attendue : `204 No Content`, sans corps. Le joueur dans le chemin doit correspondre au joueur authentifié. Un joueur ne peut donc pas retirer un autre joueur.
 
-## Erreurs
+Règles métier prises en charge :
+- le joueur doit être membre du lobby ;
+- le joueur ne peut quitter que son propre lobby ;
+- si l'hôte quitte alors qu'il reste des membres, le rôle d'hôte est transféré au membre arrivé le plus tôt ;
+- si le dernier membre quitte, le lobby passe à l'état `FERME` ;
+- un lobby dont la partie est déjà démarrée ne peut pas être quitté.
 
-| Situation | HTTP | error |
+## Erreurs HTTP
+
+| Situation | HTTP | Code |
 |---|---:|---|
-| Jeton absent ou invalide | 401 | NOT_AUTHENTICATED |
-| Lobby inexistant | 404 | LOBBY_NOT_FOUND |
-| Lobby plein | 409 | LOBBY_FULL |
-| Déjà membre du lobby | 409 | ALREADY_MEMBER |
-| Déjà dans un autre lobby ouvert | 409 | ALREADY_IN_LOBBY |
-| Partie lancée | 409 | GAME_ALREADY_STARTED |
+| Jeton absent ou invalide | 401 | `NOT_AUTHENTICATED` |
+| Lobby inexistant | 404 | `LOBBY_NOT_FOUND` |
+| Retirer un autre joueur | 403 | `FORBIDDEN` |
+| Joueur absent du lobby | 404 | `PLAYER_NOT_IN_LOBBY` |
+| Partie déjà démarrée | 409 | `GAME_ALREADY_STARTED` |
+| Lobby fermé | 409 | `LOBBY_CLOSED` |
 
-Toutes les erreurs utilisent une représentation JSON avec `error` et `description`. Les exceptions métier sont traduites dans la couche API ; le domaine ne dépend pas de Jersey.
+Les erreurs sont converties en réponses HTTP par les `ExceptionMapper` de la couche API. Les erreurs inattendues deviennent `500 INTERNAL_ERROR` ; leur détail est journalisé côté serveur, pas envoyé au client.
 
 ## Architecture
 
-`api` contient la ressource Jersey, les DTO et les `ExceptionMapper`. `application` contient `RejoindreLobbyUseCase`. `domain` contient `Lobby`, ses règles et le port `LobbyRepository`. `infrastructure` contient les adaptateurs en mémoire. `installer` assemble les dépendances et enregistre les composants Jersey. `Main` démarre Grizzly.
+```text
+epic/lobby/
+├── src/main/java/com/rpg/lobby/
+│   ├── api/                 Ressource DELETE, sécurité et ExceptionMapper
+│   ├── application/         QuitterLobbyUseCase et exceptions
+│   ├── domain/              Lobby, états et exceptions métier
+│   │   └── repository/      Port LobbyRepository
+│   ├── infrastructure/      Adaptateurs en mémoire
+│   ├── installer/           Assemblage des dépendances et enregistrement Jersey
+│   └── Main.java            Démarrage Grizzly sur le port 8080
+└── src/test/java/           Tests unitaires L4
+```
 
-Le `PlayerDirectory` en mémoire fournit les pseudonymes de démonstration. Il devra être remplacé par un adaptateur vers le module Joueur lors de l'intégration.
+La ressource Jersey lit le lobby, le joueur du chemin et l'identité authentifiée, appelle `QuitterLobbyUseCase`, puis retourne `204`. Les règles de transfert d'hôte et de fermeture du lobby sont dans l'entité `Lobby`. Le use case dépend de l'interface `LobbyRepository`, et non de l'adaptateur en mémoire.
 
 ## Tests
 
-JUnit 5, Truth et Mockito. Les règles sont testées avec le vrai domaine ; le use case est testé seul avec un mock du port `LobbyRepository`. Les tests suivent Given / When / Then et vérifient aussi qu'aucune sauvegarde n'a lieu lorsqu'une règle refuse l'action.
+Les tests utilisent JUnit 5, Truth et Mockito. Ils couvrent le retrait du joueur, le refus de retirer un autre joueur, le lobby inexistant, le joueur absent, le lobby dont la partie est démarrée et la fermeture après le départ du dernier membre. Les tests de domaine couvrent aussi le transfert du rôle d'hôte.
+
+```bash
+mvn test
+```

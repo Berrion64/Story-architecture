@@ -1,5 +1,6 @@
 com\rpg\lobby\api\LobbyPlayersResourceTest.class
+com\rpg\lobby\application\QuitterLobbyUseCaseTest.class
+com\rpg\lobby\infrastructure\InMemoryLobbyRepositoryTest.class
 com\rpg\lobby\fixtures\LobbyFixtures.class
 com\rpg\lobby\api\security\BearerAuthenticationFilterTest.class
-com\rpg\lobby\application\RejoindreLobbyUseCaseTest.class
 com\rpg\lobby\domain\LobbyTest.class

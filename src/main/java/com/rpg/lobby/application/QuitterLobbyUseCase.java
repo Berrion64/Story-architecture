@@ -3,21 +3,20 @@ package com.rpg.lobby.application;
 import com.rpg.lobby.domain.Lobby;
 import com.rpg.lobby.domain.repository.LobbyRepository;
 
-public class RejoindreLobbyUseCase {
+public class QuitterLobbyUseCase {
     private final LobbyRepository lobbyRepository;
 
-    public RejoindreLobbyUseCase(LobbyRepository lobbyRepository) {
+    public QuitterLobbyUseCase(LobbyRepository lobbyRepository) {
         this.lobbyRepository = lobbyRepository;
     }
 
-    public Lobby execute(String joueurId, String lobbyId) {
+    public void execute(String joueurAuthentifieId, String lobbyId, String joueurCibleId) {
+        if (joueurAuthentifieId == null || !joueurAuthentifieId.equals(joueurCibleId)) {
+            throw new ForbiddenActionException();
+        }
         Lobby lobby = lobbyRepository.trouverParId(lobbyId)
                 .orElseThrow(() -> new LobbyNotFoundException(lobbyId));
-        if (lobbyRepository.joueurDansUnAutreLobbyOuvert(joueurId, lobbyId)) {
-            throw new AlreadyInAnotherLobbyException();
-        }
-        lobby.rejoindre(joueurId);
+        lobby.quitter(joueurAuthentifieId);
         lobbyRepository.sauvegarder(lobby);
-        return lobby;
     }
 }

@@ -4,11 +4,67 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="635ecebc-4375-4f78-a62a-4194136a5dc7" name="Changes" comment="Initial commit">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    <list default="true" id="55d03888-ae8d-4ada-92b3-c8c90cf07e76" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/.idea/jarRepositories.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/encodings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/api/LobbyApplicationExceptionMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/api/LobbyApplicationExceptionMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/api/LobbyExceptionMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/api/LobbyExceptionMapper.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/api/LobbyPlayersResource.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/api/LobbyPlayersResource.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/api/dto/HeroResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/api/dto/LobbyPlayerResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/api/dto/LobbyResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/api/mapper/LobbyResponseMapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/application/AlreadyInAnotherLobbyException.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/application/RejoindreLobbyUseCase.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/application/port/PlayerDirectory.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/domain/EtatLobby.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/domain/EtatLobby.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/domain/Lobby.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/domain/Lobby.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/domain/repository/LobbyRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/domain/repository/LobbyRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/infrastructure/InMemoryLobbyRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/infrastructure/InMemoryLobbyRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/infrastructure/InMemoryPlayerDirectory.java" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/installer/LobbyInstaller.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/rpg/lobby/installer/LobbyInstaller.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/rpg/lobby/api/LobbyPlayersResourceTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/rpg/lobby/api/LobbyPlayersResourceTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/rpg/lobby/application/RejoindreLobbyUseCaseTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/rpg/lobby/domain/LobbyTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/rpg/lobby/domain/LobbyTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/api/LobbyApplicationExceptionMapper.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/rpg/lobby/api/LobbyApplicationExceptionMapper.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/api/LobbyExceptionMapper.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/rpg/lobby/api/LobbyExceptionMapper.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/api/LobbyPlayersResource.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/rpg/lobby/api/LobbyPlayersResource.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/api/dto/HeroResponse.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/api/dto/LobbyPlayerResponse.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/api/dto/LobbyResponse.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/api/mapper/LobbyResponseMapper$1.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/api/mapper/LobbyResponseMapper.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/application/AlreadyInAnotherLobbyException.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/application/RejoindreLobbyUseCase.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/application/port/PlayerDirectory.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/domain/EtatLobby.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/rpg/lobby/domain/EtatLobby.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/domain/Lobby.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/rpg/lobby/domain/Lobby.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/domain/repository/LobbyRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/rpg/lobby/domain/repository/LobbyRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/infrastructure/InMemoryLobbyRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/rpg/lobby/infrastructure/InMemoryLobbyRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/infrastructure/InMemoryPlayerDirectory.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/installer/LobbyInstaller$1.class" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/com/rpg/lobby/installer/LobbyInstaller.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/rpg/lobby/installer/LobbyInstaller.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/lobby-api-1.0-SNAPSHOT.jar" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-archiver/pom.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/createdFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.rpg.lobby.api.LobbyPlayersResourceTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.rpg.lobby.api.LobbyPlayersResourceTest.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.rpg.lobby.api.security.BearerAuthenticationFilterTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.rpg.lobby.api.security.BearerAuthenticationFilterTest.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.rpg.lobby.application.RejoindreLobbyUseCaseTest.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.rpg.lobby.domain.LobbyTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.rpg.lobby.domain.LobbyTest.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.rpg.lobby.api.LobbyPlayersResourceTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.rpg.lobby.api.LobbyPlayersResourceTest.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.rpg.lobby.api.security.BearerAuthenticationFilterTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.rpg.lobby.api.security.BearerAuthenticationFilterTest.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.rpg.lobby.application.RejoindreLobbyUseCaseTest.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.rpg.lobby.domain.LobbyTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.rpg.lobby.domain.LobbyTest.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/com/rpg/lobby/api/LobbyPlayersResourceTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/com/rpg/lobby/api/LobbyPlayersResourceTest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/com/rpg/lobby/application/RejoindreLobbyUseCaseTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/com/rpg/lobby/domain/LobbyTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/com/rpg/lobby/domain/LobbyTest.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -18,43 +74,41 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="GitHubPullRequestSearchHistory">{
-  &quot;lastFilter&quot;: {
-    &quot;state&quot;: &quot;OPEN&quot;,
-    &quot;assignee&quot;: &quot;abedsaintjulien&quot;
+  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
+  "lastFilter": {
+    "state": "OPEN",
+    "assignee": "abedsaintjulien"
   }
-}</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/Berrion64/Story-architecture.git&quot;,
-    &quot;accountId&quot;: &quot;4431d773-634e-41d2-9824-2ec3cdd2946d&quot;
+}]]></component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/Berrion64/Story-architecture.git",
+    "accountId": "4431d773-634e-41d2-9824-2ec3cdd2946d"
   }
-}</component>
-  <component name="ProjectColorInfo">{
-  &quot;associatedIndex&quot;: 1,
-  &quot;fromUser&quot;: false
-}</component>
-  <component name="ProjectId" id="3NDZlISwEqkste1jHC5GENj3l5V" />
+}]]></component>
+  <component name="ProjectColorInfo"><![CDATA[{
+  "customColor": "",
+  "associatedIndex": 1
+}]]></component>
+  <component name="ProjectId" id="3NDgDdhohokOp6vpkBLZKIJxZ7U" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Application.Main.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.LobbyPlayersResourceTest.executor&quot;: &quot;Run&quot;,
-    &quot;Maven.lobby-api [test].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.lobby-api [verify].executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;l3&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.Main.executor": "Run",
+    "Maven.lobby-api [test].executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "l4",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "nodejs_package_manager_path": "npm"
   }
-}</component>
+}]]></component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -65,20 +119,15 @@
   </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
-      <changelist id="635ecebc-4375-4f78-a62a-4194136a5dc7" name="Changes" comment="" />
-      <created>1796783748088</created>
+      <changelist id="55d03888-ae8d-4ada-92b3-c8c90cf07e76" name="Changes" comment="" />
+      <created>1796786936893</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1796783748088</updated>
+      <updated>1796786936893</updated>
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
-  </component>
-  <component name="VcsManagerConfiguration">
-    <MESSAGE value="commit 1. ajoute des tests maven" />
-    <MESSAGE value="Initial commit" />
-    <option name="LAST_COMMIT_MESSAGE" value="Initial commit" />
   </component>
 </project>

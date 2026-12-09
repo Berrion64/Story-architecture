@@ -9,9 +9,5 @@
         <module name="lobby-api" />
       </profile>
     </annotationProcessing>
-    <bytecodeTargetLevel>
-      <module name="api-rpg-domaine" target="21" />
-      <module name="projet-epic-hamdan" target="21" />
-    </bytecodeTargetLevel>
   </component>
 </project>

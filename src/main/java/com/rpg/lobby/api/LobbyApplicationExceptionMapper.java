@@ -1,7 +1,7 @@
 package com.rpg.lobby.api;
 
 import com.rpg.lobby.api.dto.ErrorResponse;
-import com.rpg.lobby.application.AlreadyInAnotherLobbyException;
+import com.rpg.lobby.application.ForbiddenActionException;
 import com.rpg.lobby.application.LobbyApplicationException;
 import com.rpg.lobby.application.LobbyNotFoundException;
 import jakarta.ws.rs.core.MediaType;
@@ -16,8 +16,8 @@ public class LobbyApplicationExceptionMapper implements ExceptionMapper<LobbyApp
         if (exception instanceof LobbyNotFoundException) {
             return response(404, "LOBBY_NOT_FOUND", exception.getMessage());
         }
-        if (exception instanceof AlreadyInAnotherLobbyException) {
-            return response(409, "ALREADY_IN_LOBBY", exception.getMessage());
+        if (exception instanceof ForbiddenActionException) {
+            return response(403, "FORBIDDEN", exception.getMessage());
         }
         return response(500, "INTERNAL_ERROR", "Une erreur inattendue est survenue.");
     }

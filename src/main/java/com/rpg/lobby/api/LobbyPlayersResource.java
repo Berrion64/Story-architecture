@@ -1,9 +1,7 @@
 package com.rpg.lobby.api;
 
-import com.rpg.lobby.api.mapper.LobbyResponseMapper;
-import com.rpg.lobby.application.RejoindreLobbyUseCase;
-import com.rpg.lobby.domain.Lobby;
-import jakarta.ws.rs.POST;
+import com.rpg.lobby.application.QuitterLobbyUseCase;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -11,26 +9,25 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
-import jakarta.ws.rs.core.UriBuilder;
-import jakarta.inject.Inject;
 
 @Path("/lobbies/{lobbyId}/players")
 @Produces(MediaType.APPLICATION_JSON)
 public class LobbyPlayersResource {
-    private final RejoindreLobbyUseCase rejoindreLobby;
-    private final LobbyResponseMapper responseMapper;
+    private final QuitterLobbyUseCase quitterLobby;
 
-    @Inject
-    public LobbyPlayersResource(RejoindreLobbyUseCase rejoindreLobby, LobbyResponseMapper responseMapper) {
-        this.rejoindreLobby = rejoindreLobby;
-        this.responseMapper = responseMapper;
+    public LobbyPlayersResource(QuitterLobbyUseCase quitterLobby) {
+        this.quitterLobby = quitterLobby;
     }
 
-    @POST
-    public Response rejoindre(@PathParam("lobbyId") String lobbyId, @Context SecurityContext securityContext) {
-        String playerId = securityContext.getUserPrincipal().getName();
-        Lobby lobby = rejoindreLobby.execute(playerId, lobbyId);
-        var location = UriBuilder.fromPath("/lobbies/{lobbyId}/players/{playerId}").build(lobbyId, playerId);
-        return Response.created(location).entity(responseMapper.toResponse(lobby)).build();
+    @DELETE
+    @Path("/{playerId}")
+    public Response quitter(
+            @PathParam("lobbyId") String lobbyId,
+            @PathParam("playerId") String playerId,
+            @Context SecurityContext securityContext
+    ) {
+        String authenticatedPlayerId = securityContext.getUserPrincipal().getName();
+        quitterLobby.execute(authenticatedPlayerId, lobbyId, playerId);
+        return Response.noContent().build();
     }
 }
