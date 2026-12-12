@@ -1,89 +1,64 @@
-## P2 — Consulter une partie
+## P3 — Minimum de deux joueurs
+
+### Changement demandé par le client
+
+Une partie doit maintenant contenir entre deux et quatre joueurs.
 
 ### Route REST
 
-GET /games/{gameId}
+POST /lobbies/{lobbyId}/game
+
+La route de lancement reste inchangée.
 
 ### Fonctionnalités
 
-- Consultation d'une partie par ses participants.
-- Consultation autorisée pendant et après la partie.
-- Consultation autorisée aux participants éliminés.
-- Affichage du mode et de l'état de la partie.
-- Affichage des informations publiques des héros.
-- Affichage des points de vie actuels et maximum.
-- Détection automatique de la fin de partie.
-- Identification du dernier héros debout comme gagnant.
-- Restauration des points de vie de tous les participants.
-- Interdiction d'appliquer des dégâts après la fin de partie.
+- Refus du lancement lorsque l'hôte est seul.
+- Validation du nombre de participants dans le domaine.
+- Validation du nombre de joueurs avant la création de la partie.
+- Aucun verrouillage du lobby après un refus.
+- Aucun enregistrement de partie après un refus.
+- Possibilité de relancer la partie après l'arrivée d'un deuxième joueur.
+- Conservation des autres règles de lancement.
 
 ### Réponses HTTP
 
 | Statut | Code | Description |
 |--------|------|-------------|
-| 200 | - | Consultation réussie |
+| 201 | - | Partie créée |
 | 401 | NOT_AUTHENTICATED | Joueur non authentifié |
-| 403 | FORBIDDEN | Joueur non participant |
-| 404 | GAME_NOT_FOUND | Partie inexistante |
+| 403 | NOT_HOST | Joueur non hôte |
+| 404 | LOBBY_NOT_FOUND | Lobby inexistant |
+| 409 | NOT_ENOUGH_PLAYERS | Nombre insuffisant de joueurs |
+| 409 | PLAYERS_NOT_READY | Héros non sélectionné |
+| 409 | GAME_ALREADY_STARTED | Partie déjà lancée |
 
-### Exemple de réponse
+### Exemple de réponse d'erreur
 
 ```json
 {
-    "id": "g-1",
-    "lobbyId": "l-1",
-    "mode": "FREE_FOR_ALL",
-    "state": "FINISHED",
-    "winnerHeroId": "h-1",
-    "heroes": [
-        {
-            "id": "h-1",
-            "name": "Thorin",
-            "playerId": "p-1",
-            "level": 2,
-            "hitPoints": {
-                "current": 24,
-                "max": 24
-            }
-        },
-        {
-            "id": "h-2",
-            "name": "Eldrin",
-            "playerId": "p-2",
-            "level": 1,
-            "hitPoints": {
-                "current": 10,
-                "max": 10
-            }
-        }
-    ]
+    "error": "NOT_ENOUGH_PLAYERS",
+    "description": "At least two players are required to start a game"
 }
 ```
 
 ### Architecture
 
-- Domain : gestion des dégâts, élimination et fin de partie.
-- Application : GetGameQuery et GetGameUseCase.
-- API : GameConsultationResource et ExceptionMappers.
-- Infrastructure : réutilisation de GameRepository.
+- Domain : Game et NotEnoughPlayersException.
+- Application : validation dans StartGameUseCase.
+- API : NotEnoughPlayersExceptionMapper.
 
 ### Tests
 
-- HitPointsTest : 6 nouveaux tests.
-- GameParticipantTest : 4 nouveaux tests.
-- GameLifecycleTest : 16 tests.
-- GetGameUseCaseTest : 19 tests.
-- GameConsultationResourceTest : 15 tests.
+- GameTest : 2 nouveaux tests.
+- StartGameUseCaseTest : 5 nouveaux tests.
+- GameResourceTest : 1 nouveau test.
 
-Total P2 : 60 tests ajoutés.
+Total P3 : 8 nouveaux tests.
 
 ### Intégration restante
 
-- Authentification avec le module J2.
-- Intégration des attaques avec H9.
-- Synchronisation des points de vie avec le module Hero.
-- Conservation de l'expérience et synchronisation des niveaux.
-- Disponibilité des héros pour une nouvelle partie.
-- Enregistrement des ressources et des dépendances.
-- Partage du repository entre P1 et P2.
-- Application du minimum de deux joueurs dans P3.
+- Enregistrement du nouveau ExceptionMapper.
+- Intégration avec le véritable module Lobby.
+- Vérification de l'arrivée d'un deuxième joueur après un refus.
+- Vérification de l'authentification J2.
+- Harmonisation de la route de lancement avec L6.
