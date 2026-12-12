@@ -138,6 +138,8 @@ public class Game {
                 index,
                 participant.takeDamage(damage)
         );
+
+        checkGameEnd();
     }
 
     private int findParticipantIndex(String heroId) {
@@ -149,6 +151,29 @@ public class Game {
 
         throw new IllegalArgumentException(
                 "Hero is not a participant: " + heroId
+        );
+    }
+
+    private void checkGameEnd() {
+        List<GameParticipant> remainingHeroes = participants.stream()
+                .filter(participant -> !participant.isEliminated())
+                .toList();
+
+        if (remainingHeroes.size() == 1) {
+            finishGame(remainingHeroes.getFirst());
+        }
+    }
+
+    private void finishGame(GameParticipant winner) {
+        this.winnerHeroId = winner.heroId();
+        this.state = GameState.FINISHED;
+
+        restoreAllHitPoints();
+    }
+
+    private void restoreAllHitPoints() {
+        participants.replaceAll(
+                GameParticipant::restoreHitPoints
         );
     }
 }
