@@ -29,7 +29,11 @@ public class Game {
 
         Objects.requireNonNull(participants);
 
-        if (participants.isEmpty() || participants.size() > 4) {
+        if (participants.size() < 2) {
+            throw new NotEnoughPlayersException();
+        }
+
+        if (participants.size() > 4) {
             throw new IllegalArgumentException(
                     "Invalid number of participants"
             );
