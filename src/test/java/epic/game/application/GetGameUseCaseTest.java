@@ -206,4 +206,101 @@ class GetGameUseCaseTest {
                 new GetGameQuery(GAME_ID.value(), playerId)
         );
     }
+
+    @Test
+    void givenFinishedGame_whenParticipantConsults_thenReturnsFinishedState() {
+        game.applyDamage("h-2", 10);
+        prepareExistingGame();
+
+        GameOutput output = consultAs(FIRST_PLAYER_ID);
+
+        assertThat(output.state()).isEqualTo("FINISHED");
+    }
+
+    @Test
+    void givenFinishedGame_whenParticipantConsults_thenReturnsWinner() {
+        game.applyDamage("h-2", 10);
+        prepareExistingGame();
+
+        GameOutput output = consultAs(FIRST_PLAYER_ID);
+
+        assertThat(output.winnerHeroId()).isEqualTo("h-1");
+    }
+
+    @Test
+    void givenFinishedGame_whenLosingParticipantConsults_thenReturnsGame() {
+        game.applyDamage("h-2", 10);
+        prepareExistingGame();
+
+        GameOutput output = consultAs(SECOND_PLAYER_ID);
+
+        assertThat(output.state()).isEqualTo("FINISHED");
+        assertThat(output.winnerHeroId()).isEqualTo("h-1");
+    }
+
+    @Test
+    void givenFinishedGame_whenNonParticipantConsults_thenThrowsForbiddenException() {
+        game.applyDamage("h-2", 10);
+        prepareExistingGame();
+
+        assertThrows(
+                GameAccessForbiddenException.class,
+                () -> consultAs(UNKNOWN_PLAYER_ID)
+        );
+    }
+
+    @Test
+    void givenInjuredHero_whenParticipantConsults_thenReturnsCurrentHitPoints() {
+        game.applyDamage("h-2", 5);
+        prepareExistingGame();
+
+        GameOutput output = consultAs(FIRST_PLAYER_ID);
+
+        HitPointsOutput hitPoints = output.heroes()
+                .get(1)
+                .hitPoints();
+
+        assertThat(hitPoints.current()).isEqualTo(5);
+        assertThat(hitPoints.max()).isEqualTo(10);
+    }
+
+    @Test
+    void givenEliminatedParticipant_whenConsulting_thenReturnsGame() {
+        game = new Game(
+                GAME_ID,
+                LOBBY_ID,
+                List.of(
+                        new GameParticipant(
+                                "h-1",
+                                "Thorin",
+                                FIRST_PLAYER_ID,
+                                2,
+                                HitPoints.full(24)
+                        ),
+                        new GameParticipant(
+                                "h-2",
+                                "Eldrin",
+                                SECOND_PLAYER_ID,
+                                1,
+                                HitPoints.full(10)
+                        ),
+                        new GameParticipant(
+                                "h-3",
+                                "Borin",
+                                "p-3",
+                                1,
+                                HitPoints.full(12)
+                        )
+                )
+        );
+
+        game.applyDamage("h-2", 10);
+        prepareExistingGame();
+
+        GameOutput output = consultAs(SECOND_PLAYER_ID);
+
+        assertThat(output.state()).isEqualTo("IN_PROGRESS");
+        assertThat(output.heroes().get(1)
+                .hitPoints().current()).isEqualTo(0);
+    }
 }
