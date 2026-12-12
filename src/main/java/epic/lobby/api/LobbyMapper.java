@@ -1,6 +1,7 @@
 package epic.lobby.api;
 
 import epic.lobby.application.LobbyOutput;
+import epic.lobby.application.LobbySummaryOutput;
 import epic.lobby.application.MemberOutput;
 import epic.lobby.application.SelectHeroCommand;
 import epic.lobby.domain.HeroId;
@@ -17,6 +18,10 @@ final class LobbyMapper {
     static LobbyResponse toResponse(LobbyOutput output) {
         return new LobbyResponse(output.id(), output.state(), output.hostId(),
                 output.players().stream().map(LobbyMapper::toResponse).toList(), output.availableSeats());
+    }
+
+    static LobbySummaryResponse toResponse(LobbySummaryOutput summary) {
+        return new LobbySummaryResponse(summary.id(), summary.hostId(), summary.playerCount(), summary.maxPlayers());
     }
 
     private static MemberResponse toResponse(MemberOutput member) {

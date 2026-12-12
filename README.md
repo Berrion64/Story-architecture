@@ -1,6 +1,55 @@
+# Story L2 — Consulter les lobbys
+
+Ajoutée sur la base de la story L5 (même agrégat `Lobby`, même représentation, mêmes erreurs), comme le
+demande la section « Intégration avec l'équipe » ci-dessous (`LobbyRepository` partagé de L1 à L6). Projet en Java 21.
+
+## Besoin
+
+**En tant que** joueur, **je veux** voir les lobbys que je peux rejoindre et le détail d'un lobby, **afin de** choisir où jouer.
+
+## Critères d'acceptation → tests
+
+| Critère (document des stories) | Où | Test |
+|---|---|---|
+| La liste montre les lobbys ouverts qui ont encore de la place, avec l'identifiant de l'hôte et le nombre de joueurs sur 4 | `ListJoinableLobbiesUseCase`, `Lobby.isJoinable` | `ListJoinableLobbiesUseCaseTest.laListeMontreLesLobbysOuvertsAvecLHoteEtLeNombreDeJoueursSur4`, `GetLobbyResourceTest.listerLesLobbys_200AvecLesLobbysQuOnPeutRejoindre` |
+| Un lobby plein, fermé ou dont la partie est lancée n'apparaît pas dans la liste | `Lobby.isJoinable` (seulement `OPEN` et pas plein) | `ListJoinableLobbiesUseCaseTest.unLobbyPleinNApparaitPas`, `unLobbyDontLaPartieEstLanceeNApparaitPas`, `unLobbyEstRejoignableSeulementSIlEstOuvertEtPasPlein` |
+| Le détail montre l'hôte, l'état, et pour chaque membre son pseudonyme et son héros sélectionné | `GetLobbyUseCase`, `LobbyOutputAssembler` | `GetLobbyUseCaseTest.laConsultationMontreLHoteLesMembresLeursHerosEtLesPlacesLibres`, `GetLobbyResourceTest.consulterUnLobby_200AvecHoteMembresHerosEtPlacesLibres` |
+| Le courriel des autres joueurs n'est jamais montré | représentations (aucun champ `email`) | `GetLobbyResourceTest.leCourrielNApparaitJamais` |
+| Lobby inexistant : 404 `LOBBY_NOT_FOUND` | `LobbyRepository.get` | `GetLobbyUseCaseTest.unLobbyInexistantEstIntrouvable`, `GetLobbyResourceTest.consulterUnLobbyInexistant_404` |
+| Sans jeton valide : 401 `NOT_AUTHENTICATED` | `Authentication` | `GetLobbyResourceTest.listerLesLobbysSansJeton_401`, `consulterUnLobbySansJeton_401` |
+
+## Routes
+
+`GET /lobbies` — en-tête `Authorization: Bearer <jeton>`. Renvoyé : `200 OK`
+```json
+[
+  { "id": "l-12", "hostId": "p-7f3a", "playerCount": 2, "maxPlayers": 4 },
+  { "id": "l-15", "hostId": "p-c204", "playerCount": 1, "maxPlayers": 4 }
+]
+```
+
+`GET /lobbies/{lobbyId}` — en-tête `Authorization: Bearer <jeton>`. Renvoyé : `200 OK` et la représentation du lobby
+(même format que L5).
+
+Erreurs : `NOT_AUTHENTICATED` (401) et `LOBBY_NOT_FOUND` (404), déjà définies par L5. Aucune nouvelle erreur.
+
+## Essayer
+
+Données de démonstration : Cara (`jeton-cara`) n'est pas membre de `l-12` (Aria hôte, Bram).
+
+```bash
+curl -i http://localhost:8080/lobbies -H "Authorization: Bearer jeton-cara"
+```
+
+```bash
+curl -i http://localhost:8080/lobbies/l-12 -H "Authorization: Bearer jeton-cara"
+```
+
+---
+
 # Story L5 — Sélectionner un héros
 
-Projet autonome (Java 17, Maven, **Jersey 3 / JAX-RS**, serveur Grizzly) qui réalise la story **L5** du document
+Projet autonome (Java 21, Maven, **Jersey 3 / JAX-RS**, serveur Grizzly) qui réalise la story **L5** du document
 « Stories — Joueur et Lobby (API RPG) », avec l'architecture vue dans « REST, HTTP et Jersey ».
 
 ## 1. Pourquoi cette story (Personne E)

@@ -29,6 +29,12 @@ public class Lobby {
 
     public synchronized int availableSeats() { return MAX_PLAYERS - members.size(); }
 
+    public synchronized int playerCount() { return members.size(); }
+
+    public synchronized boolean isJoinable() {
+        return state == LobbyState.OPEN && members.size() < MAX_PLAYERS;
+    }
+
     public synchronized void selectHero(PlayerId player, LobbyHero hero, ActiveGames activeGames) {
         requireNotStarted();
         int position = positionOf(player);
