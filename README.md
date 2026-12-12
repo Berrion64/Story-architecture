@@ -1,6 +1,58 @@
+# Story L1 — Créer un lobby
+
+Ajoutée sur la base de la story L5 (même agrégat `Lobby`, même représentation, mêmes erreurs), comme le
+demande la section « Intégration avec l'équipe » ci-dessous (`LobbyRepository` partagé de L1 à L6). Projet en Java 21.
+
+## L1 — Créer un lobby
+
+**En tant que** joueur, **je veux** créer un lobby, **afin d'**y réunir les joueurs de mon aventure.
+
+`POST /lobbies` — en-tête `Authorization: Bearer <jeton>`, aucun corps. Le créateur est déterminé par le jeton.
+
+Renvoyé — `201 Created`, en-tête `Location: /lobbies/l-1`
+```json
+{
+  "id": "l-1",
+  "state": "OPEN",
+  "hostId": "p-c204",
+  "players": [ { "playerId": "p-c204", "pseudonym": "Cara", "hero": null } ],
+  "availableSeats": 3
+}
+```
+
+| Critère | Où | Test |
+|---|---|---|
+| Le créateur devient l'hôte et le seul membre, sans héros | `Lobby.open` | `LobbyCreationTest.ouvrirUnLobbyPlaceLeCreateurCommeHoteSansHeros`, `CreateLobbyResourceTest.creerUnLobby_201AvecLocationEtLeCreateurCommeHote` |
+| Le lobby est ouvert, 4 places au total | `LobbyState.OPEN`, `Lobby.MAX_PLAYERS` | `CreateLobbyUseCaseTest.leCreateurDevientLHoteEtLeSeulMembreDuLobbyOuvert` |
+| Le lobby est conservé entre les appels | `LobbyRepository.save` | `CreateLobbyUseCaseTest.leLobbyCreeEstConservePourLesAppelsSuivants` |
+| Identifiant unique attribué par le serveur | `LobbyRepository.nextId` | `CreateLobbyUseCaseTest.chaqueLobbyRecoitUnIdentifiantDifferent`, `LobbyCreationTest.leDepotNeDonneJamaisUnIdentifiantDejaUtilise` |
+| Un joueur déjà dans un lobby ouvert ne peut pas en créer un autre (même règle que `ALREADY_IN_LOBBY` de L3) | `CreateLobbyUseCase.requireNotInAnotherOpenLobby` | `CreateLobbyUseCaseTest.unJoueurDejaDansUnLobbyOuvertNePeutPasEnCreerUnAutre`, `CreateLobbyResourceTest.creerUnLobbyQuandOnEstDejaDansUnLobbyOuvert_409` |
+| Deux créations simultanées par le même joueur ne créent qu'un lobby | `CreateLobbyUseCase.execute` synchronisé | `CreateLobbyUseCaseTest.deuxCreationsSimultaneesParLeMemeJoueurNeCreentQuUnLobby` |
+| Sans jeton valide : 401 | `Authentication` | `CreateLobbyResourceTest.creerUnLobbySansJeton_401` |
+
+## Erreurs ajoutées
+
+| Situation | Code | error | Exception |
+|---|---|---|---|
+| Créer un lobby en étant déjà dans un lobby ouvert | 409 | `ALREADY_IN_LOBBY` | `AlreadyInLobbyException` |
+
+Les autres erreurs (`NOT_AUTHENTICATED`, `LOBBY_NOT_FOUND`, `INTERNAL_ERROR`) sont celles de L5.
+
+Règle validée par le client (document des stories) : un joueur est membre d'au plus un lobby ouvert à la fois.
+
+## Essayer
+
+Données de démonstration : Cara (`jeton-cara`) n'est dans aucun lobby; Aria et Bram sont dans `l-12`.
+
+```bash
+curl -i -X POST http://localhost:8080/lobbies -H "Authorization: Bearer jeton-cara"
+```
+
+---
+
 # Story L5 — Sélectionner un héros
 
-Projet autonome (Java 17, Maven, **Jersey 3 / JAX-RS**, serveur Grizzly) qui réalise la story **L5** du document
+Projet autonome (Java 21, Maven, **Jersey 3 / JAX-RS**, serveur Grizzly) qui réalise la story **L5** du document
 « Stories — Joueur et Lobby (API RPG) », avec l'architecture vue dans « REST, HTTP et Jersey ».
 
 ## 1. Pourquoi cette story (Personne E)

@@ -2,6 +2,7 @@ package epic.lobby.api;
 
 import epic.lobby.application.ActingForAnotherPlayerException;
 import epic.lobby.application.NotAuthenticatedException;
+import epic.lobby.domain.AlreadyInLobbyException;
 import epic.lobby.domain.DomainException;
 import epic.lobby.domain.GameAlreadyStartedException;
 import epic.lobby.domain.HeroInGameException;
@@ -34,6 +35,7 @@ public class DomainExceptionMapper implements ExceptionMapper<DomainException> {
             Map.entry(PlayerNotInLobbyException.class, new ApiError(Status.NOT_FOUND, "PLAYER_NOT_IN_LOBBY")),
             Map.entry(PlayerNotFoundException.class, new ApiError(Status.NOT_FOUND, "PLAYER_NOT_FOUND")),
             Map.entry(HeroInGameException.class, new ApiError(Status.CONFLICT, "HERO_IN_GAME")),
+            Map.entry(AlreadyInLobbyException.class, new ApiError(Status.CONFLICT, "ALREADY_IN_LOBBY")),
             Map.entry(GameAlreadyStartedException.class, new ApiError(Status.CONFLICT, "GAME_ALREADY_STARTED")));
 
     @Override

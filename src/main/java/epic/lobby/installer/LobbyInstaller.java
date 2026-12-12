@@ -5,6 +5,7 @@ import epic.lobby.api.LobbyResource;
 import epic.lobby.api.MalformedJsonExceptionMapper;
 import epic.lobby.api.UnexpectedExceptionMapper;
 import epic.lobby.api.ValidationExceptionMapper;
+import epic.lobby.application.CreateLobbyUseCase;
 import epic.lobby.application.LobbyOutputAssembler;
 import epic.lobby.application.SelectHeroUseCase;
 import epic.lobby.infrastructure.InMemoryStorage;
@@ -20,11 +21,12 @@ public class LobbyInstaller {
 
     public ResourceConfig install(ResourceConfig config) {
         LobbyOutputAssembler assembler = new LobbyOutputAssembler(storage.players());
+        CreateLobbyUseCase createLobby = new CreateLobbyUseCase(storage.lobbies(), assembler);
         SelectHeroUseCase selectHero =
                 new SelectHeroUseCase(storage.lobbies(), storage.heroes(), storage.activeGames(), assembler);
 
         config.register(JacksonFeature.withoutExceptionMappers());
-        config.register(new LobbyResource(storage.authentication(), selectHero));
+        config.register(new LobbyResource(storage.authentication(), createLobby, selectHero));
         config.register(new DomainExceptionMapper());
         config.register(new ValidationExceptionMapper());
         config.register(new MalformedJsonExceptionMapper());

@@ -19,6 +19,10 @@ public class Lobby {
         this.state = state;
     }
 
+    public static Lobby open(LobbyId id, PlayerId host) {
+        return new Lobby(id, List.of(Member.withoutHero(host)), LobbyState.OPEN);
+    }
+
     public LobbyId id() { return id; }
 
     public synchronized LobbyState state() { return state; }
@@ -28,6 +32,10 @@ public class Lobby {
     public synchronized List<Member> members() { return List.copyOf(members); }
 
     public synchronized int availableSeats() { return MAX_PLAYERS - members.size(); }
+
+    public synchronized boolean isOpenWith(PlayerId player) {
+        return state == LobbyState.OPEN && members.stream().anyMatch(member -> member.is(player));
+    }
 
     public synchronized void selectHero(PlayerId player, LobbyHero hero, ActiveGames activeGames) {
         requireNotStarted();
