@@ -5,7 +5,7 @@ import epic.game.application.port.LobbyGateway;
 import epic.game.application.port.LobbyMemberSnapshot;
 import epic.game.application.port.LobbySnapshot;
 import epic.game.domain.*;
-
+import epic.game.domain.NotEnoughPlayersException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -340,5 +340,184 @@ class StartGameUseCaseTest {
         verify(gameRepository, never()).save(any(Game.class));
         verify(lobbyGateway, never()).markGameStarted(anyString());
         verifyNoInteractions(gameIdGenerator);
+    }
+
+    @Test
+    void givenOnlyHostInLobby_whenStartingGame_thenThrowsNotEnoughPlayersException() {
+        LobbySnapshot lobby = new LobbySnapshot(
+                "l-1",
+                "p-1",
+                false,
+                List.of(
+                        new LobbyMemberSnapshot("p-1", "h-1")
+                )
+        );
+
+        when(lobbyGateway.findById("l-1"))
+                .thenReturn(Optional.of(lobby));
+
+        when(gameRepository.findByLobbyId("l-1"))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                NotEnoughPlayersException.class,
+                () -> useCase.execute(
+                        new StartGameCommand("l-1", "p-1")
+                )
+        );
+    }
+
+    @Test
+    void givenOnlyHostInLobby_whenStartIsRefused_thenLobbyRemainsOpen() {
+        LobbySnapshot lobby = new LobbySnapshot(
+                "l-1",
+                "p-1",
+                false,
+                List.of(
+                        new LobbyMemberSnapshot("p-1", "h-1")
+                )
+        );
+
+        when(lobbyGateway.findById("l-1"))
+                .thenReturn(Optional.of(lobby));
+
+        when(gameRepository.findByLobbyId("l-1"))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                NotEnoughPlayersException.class,
+                () -> useCase.execute(
+                        new StartGameCommand("l-1", "p-1")
+                )
+        );
+
+        verify(lobbyGateway, never()).markGameStarted(anyString());
+    }
+
+    @Test
+    void givenOnlyHostInLobby_whenStartIsRefused_thenGameIsNotSaved() {
+        LobbySnapshot lobby = new LobbySnapshot(
+                "l-1",
+                "p-1",
+                false,
+                List.of(
+                        new LobbyMemberSnapshot("p-1", "h-1")
+                )
+        );
+
+        when(lobbyGateway.findById("l-1"))
+                .thenReturn(Optional.of(lobby));
+
+        when(gameRepository.findByLobbyId("l-1"))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                NotEnoughPlayersException.class,
+                () -> useCase.execute(
+                        new StartGameCommand("l-1", "p-1")
+                )
+        );
+
+        verify(gameRepository, never()).save(any(Game.class));
+    }
+
+    @Test
+    void givenOnlyHostInLobby_whenStartIsRefused_thenGameIdIsNotGenerated() {
+        LobbySnapshot lobby = new LobbySnapshot(
+                "l-1",
+                "p-1",
+                false,
+                List.of(
+                        new LobbyMemberSnapshot("p-1", "h-1")
+                )
+        );
+
+        when(lobbyGateway.findById("l-1"))
+                .thenReturn(Optional.of(lobby));
+
+        when(gameRepository.findByLobbyId("l-1"))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                NotEnoughPlayersException.class,
+                () -> useCase.execute(
+                        new StartGameCommand("l-1", "p-1")
+                )
+        );
+
+        verifyNoInteractions(gameIdGenerator);
+    }
+
+    @Test
+    void givenSecondPlayerJoinsAfterRefusal_whenStartingAgain_thenCreatesGame() {
+        LobbySnapshot singlePlayerLobby = new LobbySnapshot(
+                "l-1",
+                "p-1",
+                false,
+                List.of(
+                        new LobbyMemberSnapshot("p-1", "h-1")
+                )
+        );
+
+        LobbySnapshot twoPlayerLobby = new LobbySnapshot(
+                "l-1",
+                "p-1",
+                false,
+                List.of(
+                        new LobbyMemberSnapshot("p-1", "h-1"),
+                        new LobbyMemberSnapshot("p-2", "h-2")
+                )
+        );
+
+        when(lobbyGateway.findById(LOBBY_ID))
+                .thenReturn(Optional.of(singlePlayerLobby))
+                .thenReturn(Optional.of(twoPlayerLobby));
+
+        when(gameRepository.findByLobbyId("l-1"))
+                .thenReturn(Optional.empty());
+
+        StartGameCommand command = new StartGameCommand(
+                "l-1",
+                "p-1"
+        );
+
+        assertThrows(
+                NotEnoughPlayersException.class,
+                () -> useCase.execute(command)
+        );
+
+        verify(lobbyGateway, never()).markGameStarted(anyString());
+
+        when(heroGateway.findById("h-1"))
+                .thenReturn(Optional.of(
+                        new GameParticipant(
+                                "h-1",
+                                "Thorin",
+                                "p-1",
+                                2,
+                                HitPoints.full(24)
+                        )
+                ));
+
+        when(heroGateway.findById("h-2"))
+                .thenReturn(Optional.of(
+                        new GameParticipant(
+                                "h-2",
+                                "Eldrin",
+                                "p-2",
+                                1,
+                                HitPoints.full(10)
+                        )
+                ));
+
+        when(gameIdGenerator.generate())
+                .thenReturn(new GameId("g-1"));
+
+        Game game = useCase.execute(command);
+
+        assertThat(game.participants()).hasSize(2);
+
+        verify(lobbyGateway).markGameStarted("l-1");
+        verify(gameRepository).save(game);
     }
 }
