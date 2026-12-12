@@ -6,7 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-
+import java.util.Optional;
 import static com.google.common.truth.Truth.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -201,5 +201,93 @@ class InMemoryEquipmentRepositoryTest {
 
         assertThat(repository.findAll())
                 .containsExactlyElementsIn(anotherRepository.findAll());
+    }
+
+    @Test
+    void givenExistingWeaponId_whenFindingById_thenReturnsWeapon() {
+        EquipmentId id = new EquipmentId("longsword");
+
+        Optional<Equipment> result = repository.findById(id);
+
+        assertThat(result.isPresent()).isTrue();
+        assertThat(result.orElseThrow()).isEqualTo(
+                new Weapon(
+                        id,
+                        "Épée longue",
+                        "1d8",
+                        Ability.STRENGTH
+                )
+        );
+    }
+
+    @Test
+    void givenExistingLightArmorId_whenFindingById_thenReturnsLightArmor() {
+        EquipmentId id = new EquipmentId("leather-armor");
+
+        Optional<Equipment> result = repository.findById(id);
+
+        assertThat(result.isPresent()).isTrue();
+        assertThat(result.orElseThrow()).isEqualTo(
+                new Armor(
+                        id,
+                        "Armure de cuir",
+                        ArmorCategory.LIGHT,
+                        11,
+                        Ability.DEXTERITY
+                )
+        );
+    }
+
+    @Test
+    void givenExistingHeavyArmorId_whenFindingById_thenReturnsHeavyArmor() {
+        EquipmentId id = new EquipmentId("chain-mail");
+
+        Optional<Equipment> result = repository.findById(id);
+
+        assertThat(result.isPresent()).isTrue();
+        assertThat(result.orElseThrow()).isEqualTo(
+                new Armor(
+                        id,
+                        "Armure de mailles",
+                        ArmorCategory.HEAVY,
+                        16,
+                        null
+                )
+        );
+    }
+
+    @Test
+    void givenExistingPotionId_whenFindingById_thenReturnsPotion() {
+        EquipmentId id = new EquipmentId("healing-potion");
+
+        Optional<Equipment> result = repository.findById(id);
+
+        assertThat(result.isPresent()).isTrue();
+        assertThat(result.orElseThrow()).isEqualTo(
+                new Potion(
+                        id,
+                        "Potion de soin",
+                        "2d4 + 2"
+                )
+        );
+    }
+
+    @Test
+    void givenUnknownEquipmentId_whenFindingById_thenReturnsEmpty() {
+        EquipmentId id = new EquipmentId("unknown-equipment");
+
+        Optional<Equipment> result = repository.findById(id);
+
+        assertThat(result.isEmpty()).isTrue();
+    }
+
+    @Test
+    void givenCatalog_whenFindingEachEquipmentById_thenReturnsExpectedEquipment() {
+        for (Equipment equipment : repository.findAll()) {
+            Optional<Equipment> result = repository.findById(equipment.id());
+
+            assertThat(result.isPresent()).isTrue();
+            assertThat(result.orElseThrow()).isEqualTo(equipment);
+        }
     }
 }
