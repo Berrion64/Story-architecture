@@ -24,6 +24,19 @@ public record HitPoints(int current, int max) {
         return current == 0;
     }
 
+    public HitPoints takeDamage(int damage) {
+        if (damage < 0) {
+            throw new IllegalArgumentException(
+                    "Damage cannot be negative"
+            );
+        }
+
+        return new HitPoints(
+                Math.max(0, current - damage),
+                max
+        );
+    }
+
     public HitPoints restore() {
         return full(max);
     }

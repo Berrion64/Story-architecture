@@ -1,5 +1,6 @@
 package epic.game.domain;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -41,9 +42,11 @@ public class Game {
         this.state = GameState.IN_PROGRESS;
         this.winnerHeroId = null;
 
-        this.participants = participants.stream()
-                .map(GameParticipant::restoreHitPoints)
-                .toList();
+        this.participants = new ArrayList<>(
+                participants.stream()
+                        .map(GameParticipant::restoreHitPoints)
+                        .toList()
+        );
     }
 
     private void validateUniqueParticipants(
@@ -93,22 +96,59 @@ public class Game {
     }
 
     public List<GameParticipant> participants() {
-        return participants;
+        return List.copyOf(participants);
     }
 
     public boolean containsPlayer(String playerId) {
         return participants.stream()
                 .anyMatch(participant ->
-                        participant.playerId().equals(playerId));
+                        participant.playerId().equals(playerId)
+                );
     }
 
     public boolean containsHero(String heroId) {
         return participants.stream()
                 .anyMatch(participant ->
-                        participant.heroId().equals(heroId));
+                        participant.heroId().equals(heroId)
+                );
     }
 
     public boolean isFinished() {
         return state == GameState.FINISHED;
+    }
+
+    public void applyDamage(String heroId, int damage) {
+        if (isFinished()) {
+            throw new IllegalStateException(
+                    "Game is already finished"
+            );
+        }
+
+        int index = findParticipantIndex(heroId);
+
+        GameParticipant participant = participants.get(index);
+
+        if (participant.isEliminated()) {
+            throw new IllegalStateException(
+                    "Hero is already eliminated"
+            );
+        }
+
+        participants.set(
+                index,
+                participant.takeDamage(damage)
+        );
+    }
+
+    private int findParticipantIndex(String heroId) {
+        for (int index = 0; index < participants.size(); index++) {
+            if (participants.get(index).heroId().equals(heroId)) {
+                return index;
+            }
+        }
+
+        throw new IllegalArgumentException(
+                "Hero is not a participant: " + heroId
+        );
     }
 }
