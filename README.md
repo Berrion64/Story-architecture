@@ -1,74 +1,88 @@
-# API RPG — Stories
-
-## Description
-
-Projet réalisé dans le cadre du cours 420-310-MV — Architecture de logiciel.
-
-L'objectif est de développer et de tester les fonctionnalités d'une API REST pour un jeu de rôle.
-
-## Technologies utilisées
-
-- Java 21
-- Maven
-- Jersey
-- Grizzly
-- JUnit 5
-- Truth
-- Mockito
-- Git et GitHub
-
-## Architecture
-
-Le projet respecte les principes de Clean Architecture, Domain-Driven Design (DDD) et Clean Code.
-
-Les fonctionnalités sont organisées en quatre couches :
-
-- `domain` : objets et règles du domaine.
-- `application` : cas d'utilisation.
-- `infrastructure` : implémentation des repositories.
-- `api` : ressources REST et transformation des réponses.
-
 ## Stories
 
-| Story | Description | État |
+| Story | Description | Statut |
 |---|---|---|
-| E1 | Catalogue des équipements | Implémentée, authentification en attente |
-| E2 | Détail d'un équipement | À réaliser |
-| P1 | Lancer une partie | À réaliser |
-| P2 | Consulter une partie | À réaliser |
-| P3 | Minimum 2 joueurs | À réaliser |
+| E1 | Catalogue des équipements | Implémentée, authentification à intégrer |
+| E2 | Détail d'un équipement | Implémentée, authentification à intégrer |
+| P1 | Lancer une partie | À faire |
+| P2 | Consulter une partie | À faire |
+| P3 | Minimum 2 joueurs | À faire |
 
-## Démarrage de l'application
+## Routes API
 
-1. Ouvrir le projet dans IntelliJ IDEA.
-2. Configurer le JDK 21.
-3. Charger les dépendances Maven.
-4. Exécuter la classe `epic.Main`.
+| Méthode | Route | Description | Statut HTTP |
+|---|---|---|---|
+| GET | /equipment | Consulter le catalogue | 200 |
+| GET | /equipment/{equipmentId} | Consulter un équipement | 200, 404 |
 
-Adresse du serveur : `http://localhost:8080`
+### Consulter le catalogue
 
-## Routes API disponibles
+```http
+GET /equipment
+```
 
-| Méthode | Route | Description |
-|---|---|---|
-| GET | `/equipment` | Consulter le catalogue des équipements |
+### Consulter un équipement
 
+```http
+GET /equipment/longsword
+```
+
+Réponse HTTP 200 :
+
+```json
+{
+    "id": "longsword",
+    "name": "Épée longue",
+    "type": "WEAPON",
+    "damageDie": "1d8",
+    "ability": "STRENGTH"
+}
+```
+
+### Équipement inexistant
+
+Réponse HTTP 404 :
+
+```json
+{
+    "error": "EQUIPMENT_NOT_FOUND",
+    "description": "Equipment not found: unknown-equipment"
+}
+```
 ## Tests
 
-Les tests sont exécutés avec Maven.
+Les tests utilisent JUnit 5, Truth, Mockito et JerseyTest.
 
-Dans IntelliJ, utiliser Maven → Lifecycle → clean, puis test.
+| Couche | Nombre de tests |
+|---|---:|
+| Domain | 20 |
+| Infrastructure | 19 |
+| Application | 15 |
+| API - ResponseMapper | 4 |
+| API - JerseyTest | 20 |
+| Total | 78 |
 
-La story E1 comprend 56 tests automatisés couvrant le domaine, l'infrastructure, l'application et l'API REST.
+Exécution des tests :
 
-## Limitation actuelle
+```bash
+mvn clean test
+```
 
-L'authentification J2 n'est pas disponible. La protection des routes par un jeton Bearer reste à intégrer.
+## Limites actuelles
+
+L'authentification de la story J2 n'est pas encore intégrée.
+
+Les routes de consultation des équipements fonctionnent
+actuellement sans jeton Bearer.
+
+La validation du jeton et les réponses HTTP 401
+NOT_AUTHENTICATED restent à intégrer.
 
 ## Gestion des branches
 
-- `main` : version stable.
-- `dev` : intégration des fonctionnalités.
-- `feature/*` : développement des stories.
+- main : branche principale d'intégration.
+- feature/* : branches de développement des stories.
 
-Les modifications sont intégrées dans `dev` à l'aide de Pull Requests.
+Chaque story est développée dans une branche dédiée.
+Les modifications sont intégrées dans main par Pull Request.
+Les commits suivent la convention Conventional Commits.
