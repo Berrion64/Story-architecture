@@ -2,8 +2,10 @@ package epic.equipment;
 
 import epic.equipment.api.EquipmentResource;
 import epic.equipment.api.EquipmentResponseMapper;
+import epic.equipment.api.EquipmentNotFoundExceptionMapper;
 import epic.equipment.application.EquipmentOutputMapper;
 import epic.equipment.application.GetEquipmentCatalogUseCase;
+import epic.equipment.application.GetEquipmentByIdUseCase;
 import epic.equipment.domain.EquipmentRepository;
 import epic.equipment.infrastructure.InMemoryEquipmentRepository;
 
@@ -19,16 +21,24 @@ public class EquipmentInstaller {
                 new EquipmentOutputMapper();
 
         GetEquipmentCatalogUseCase getEquipmentCatalogUseCase =
-                new GetEquipmentCatalogUseCase(
-                        repository,
-                        outputMapper
-                );
+                new GetEquipmentCatalogUseCase(repository, outputMapper);
+
+        GetEquipmentByIdUseCase getEquipmentByIdUseCase =
+                new GetEquipmentByIdUseCase(repository, outputMapper);
+
+        EquipmentResponseMapper responseMapper =
+                new EquipmentResponseMapper();
 
         resourceConfig.register(
                 new EquipmentResource(
                         getEquipmentCatalogUseCase,
-                        new EquipmentResponseMapper()
+                        getEquipmentByIdUseCase,
+                        responseMapper
                 )
+        );
+
+        resourceConfig.register(
+                EquipmentNotFoundExceptionMapper.class
         );
     }
 }
