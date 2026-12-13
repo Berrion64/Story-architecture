@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>epic</groupId>
-    <artifactId>story-e1</artifactId>
+    <artifactId>projet-epic</artifactId>
     <version>1.0.0</version>
     <packaging>jar</packaging>
 
@@ -46,6 +46,12 @@
         <dependency>
             <groupId>org.glassfish.jersey.ext</groupId>
             <artifactId>jersey-bean-validation</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.password4j</groupId>
+            <artifactId>password4j</artifactId>
+            <version>1.8.2</version>
         </dependency>
 
         <dependency>

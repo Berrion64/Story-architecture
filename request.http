@@ -1,0 +1,71 @@
+@baseUrl = http://localhost:8080
+
+### J1 - Créer un joueur Aria
+POST {{baseUrl}}/players
+Content-Type: application/json
+
+{
+  "pseudonym": "Aria",
+  "email": "aria@mail.com",
+  "password": "dragon-2026"
+}
+
+### J1 - Créer un deuxième joueur Bram
+POST {{baseUrl}}/players
+Content-Type: application/json
+
+{
+  "pseudonym": "Bram",
+  "email": "bram@mail.com",
+  "password": "secret-2026"
+}
+
+### J2 - Connexion
+POST {{baseUrl}}/sessions
+Content-Type: application/json
+
+{
+  "email": "aria@mail.com",
+  "password": "dragon-2026"
+}
+
+> {%
+    client.global.set("token", response.body.token);
+    client.global.set("playerId", response.body.playerId);
+%}
+
+### J3 - Consulter son profil
+GET {{baseUrl}}/players/{{playerId}}
+Authorization: Bearer {{token}}
+
+### J3 - Consulter son profil sans authentification
+GET {{baseUrl}}/players/{{playerId}}
+
+### H1 - Créer un héros
+POST {{baseUrl}}/players/{{playerId}}/heroes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Thorin",
+  "species": "DWARF",
+  "heroClass": "WARRIOR",
+  "strength": 14,
+  "dexterity": 10,
+  "constitution": 14,
+  "intelligence": 10,
+  "wisdom": 10,
+  "charisma": 10
+}
+
+> {%
+    client.global.set("heroId", response.body.id);
+%}
+
+### H2 - Lister ses héros
+GET {{baseUrl}}/players/{{playerId}}/heroes
+Authorization: Bearer {{token}}
+
+### H3 - Consulter un héros
+GET {{baseUrl}}/players/{{playerId}}/heroes/{{heroId}}
+Authorization: Bearer {{token}}
