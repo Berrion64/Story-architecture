@@ -58,8 +58,8 @@ La restructuration définitive par fonctionnalité métier sera effectuée aprè
 
 | Partie | État |
 |---|---|
-| A | Intégration en cours |
-| B | En attente d'intégration |
+| A | Intégrée et testée |
+| B | Intégrée et testée |
 | C | En attente d'intégration |
 | D | En attente d'intégration |
 | E | En attente d'intégration |

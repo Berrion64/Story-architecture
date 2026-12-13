@@ -1,26 +1,49 @@
 package epic.config;
 
+import epic.application.player.session.BearerTokenAuthenticator;
+import epic.application.player.session.TokenService;
 import epic.domain.hero.repository.HeroRepository;
 import epic.domain.player.repository.PlayerRepository;
 import epic.infrastructure.persistence.memory.hero.InMemoryHeroRepository;
 import epic.infrastructure.persistence.memory.player.InMemoryPlayerRepository;
+import epic.infrastructure.security.Argon2PasswordHasher;
+import epic.infrastructure.security.HmacJwtTokenService;
 import epic.installer.PlayerHeroInstaller;
+import epic.lobby.infrastructure.AuthenticationAdapter;
+import epic.lobby.infrastructure.HeroCatalogAdapter;
+import epic.lobby.infrastructure.PlayerDirectoryAdapter;
+import epic.lobby.infrastructure.InMemoryLobbyRepository;
+import epic.lobby.infrastructure.InMemoryActiveGames;
+import epic.lobby.installer.LobbyInstaller;
 import org.glassfish.jersey.server.ResourceConfig;
 
 public class ApplicationContext {
 
     public static ResourceConfig createResourceConfig() {
-        ResourceConfig resourceConfig = new ResourceConfig();
+        ResourceConfig config = new ResourceConfig();
 
-        PlayerRepository playerRepository = new InMemoryPlayerRepository();
-        HeroRepository heroRepository = new InMemoryHeroRepository();
+        PlayerRepository players = new InMemoryPlayerRepository();
+        HeroRepository heroes = new InMemoryHeroRepository();
+        TokenService tokenService = new HmacJwtTokenService();
 
         new PlayerHeroInstaller().register(
-                resourceConfig,
-                playerRepository,
-                heroRepository
+                config,
+                players,
+                heroes,
+                new Argon2PasswordHasher(),
+                tokenService
         );
 
-        return resourceConfig;
+        new LobbyInstaller(
+                new InMemoryLobbyRepository(),
+                new HeroCatalogAdapter(heroes),
+                new PlayerDirectoryAdapter(players),
+                new InMemoryActiveGames(),
+                new AuthenticationAdapter(
+                        new BearerTokenAuthenticator(tokenService)
+                )
+        ).install(config);
+
+        return config;
     }
 }
