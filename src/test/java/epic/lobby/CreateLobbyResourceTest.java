@@ -57,7 +57,7 @@ class CreateLobbyResourceTest extends JerseyTest {
         assertTrue(reponse.getLocation().getPath().endsWith("/lobbies/" + lobby.get("id")));
         assertEquals("OPEN", lobby.get("state"));
         assertEquals("p-c204", lobby.get("hostId"));
-        assertEquals(3, lobby.get("availableSeats"));
+        assertEquals(3, ((Number) lobby.get("availableSeats")).intValue());
         List<?> joueurs = (List<?>) lobby.get("players");
         assertEquals(1, joueurs.size());
         Map<?, ?> hote = (Map<?, ?>) joueurs.get(0);

@@ -1,5 +1,6 @@
 package epic.config;
 
+import epic.equipment.EquipmentInstaller;
 import epic.application.player.session.BearerTokenAuthenticator;
 import epic.application.player.session.TokenService;
 import epic.domain.hero.repository.HeroRepository;
@@ -43,6 +44,8 @@ public class ApplicationContext {
                         new BearerTokenAuthenticator(tokenService)
                 )
         ).install(config);
+
+        new EquipmentInstaller().install(config);
 
         return config;
     }

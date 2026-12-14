@@ -60,8 +60,8 @@ La restructuration définitive par fonctionnalité métier sera effectuée aprè
 |---|---|
 | A | Intégrée et testée |
 | B | Intégrée et testée |
-| C | En attente d'intégration |
-| D | En attente d'intégration |
+| C | Intégrée et testée |
+| D | Intégrée et testée |
 | E | En attente d'intégration |
 
 ## 6. Stories
@@ -74,7 +74,7 @@ La restructuration définitive par fonctionnalité métier sera effectuée aprè
 | H1 | Créer un héros | Présente dans A |
 | H2 | Lister ses héros | Présente dans A |
 | H3 | Consulter un héros | Présente dans A |
-| E1 | Catalogue des équipements | Implémentée |
+| E1 | Catalogue des équipements | Intégrée et testée |
 | E2 | Détail d'un équipement | En attente d'intégration |
 | P1 | Lancer une partie | En attente d'intégration |
 | P2 | Consulter une partie | En attente d'intégration |
@@ -133,9 +133,55 @@ La story E1 permet de consulter le catalogue.
 |---|---|---|
 | GET | `/equipment` | Consulter le catalogue |
 
-L'intégration de l'authentification du module Joueurs avec les routes d'équipement reste à valider.
+Le catalogue des équipements est accessible aux joueurs authentifiés par un jeton Bearer. Les requêtes sans jeton ou avec un jeton invalide sont refusées.
 
-## 9. Démarrage de l'application
+## 9. Module Combat
+
+- Calcul de l'ordre d'initiative.
+- Gestion des tours et des rounds.
+- Attaques physiques et coups critiques.
+- Actions de défense.
+- Gestion des dégâts et des points de vie.
+- Gestion des participants hors combat.
+- Détermination de l'équipe gagnante.
+- Limitation à une action principale par tour.
+- Connexion au modèle de héros du module A.
+
+## 10. Module Bestiaire, Rencontres et Magie
+
+### Bestiaire
+
+- Gobelin.
+- Orc.
+- Troll.
+- Comportements de sélection des cibles.
+- Caractéristiques et attaques propres aux créatures.
+
+### Rencontres
+
+- Patrouille de gobelins.
+- Campement d'orcs.
+- Antre du troll.
+- Gestion des rencontres remportées.
+
+### Magie
+
+- Projectile magique.
+- Boule de feu.
+- Soin.
+- Bénédiction.
+- Gestion des points de magie.
+
+### Effets temporaires
+
+- Empoisonnement.
+- Étourdissement.
+- Renforcement de la défense.
+
+Ces fonctionnalités sont intégrées au domaine métier.
+Leur exposition complète par les routes REST reste à finaliser.
+
+## 11. Démarrage de l'application
 
 1. Ouvrir le projet dans IntelliJ IDEA.
 2. Configurer le JDK 21.
@@ -144,7 +190,7 @@ L'intégration de l'authentification du module Joueurs avec les routes d'équipe
 
 Adresse du serveur : `http://localhost:8080`
 
-## 10. Tests
+## 12. Tests
 
 Les tests sont exécutés avec Maven.
 
@@ -171,10 +217,20 @@ Les tests couvrent notamment :
 - Les ressources REST.
 - L'authentification.
 - Le catalogue des équipements.
+- Le moteur de combat.
+- L'ordre d'initiative.
+- Les attaques et les défenses.
+- Les tours et les rounds.
+- Le bestiaire et les rencontres.
+- Les sorts et les effets temporaires.
+- L'évolution des points de vie et de magie.
+- La progression des héros.
+- Les opérations d'inventaire.
+- Le journal des événements.
 
 Le nombre total de tests sera actualisé après chaque intégration.
 
-## 11. Gestion des branches
+## 13. Gestion des branches
 
 | Branche | Responsabilité |
 |---|---|
@@ -189,7 +245,7 @@ La branche main reçoit uniquement la version validée du projet.
 
 Les commits suivent la convention Conventional Commits.
 
-## 12. Historique des branches de la personne A
+## 14. Historique des branches de la personne A
 
 - feature/player-entity
 - feature/player-repository
@@ -206,18 +262,18 @@ Les commits suivent la convention Conventional Commits.
 
 Ces branches ont été regroupées dans AyoubMerged.
 
-## 13. Travaux d'intégration restants
+## 15. Travaux d'intégration restants
 
-- Connecter les Installers à la configuration générale.
-- Partager les instances des repositories entre les modules.
-- Harmoniser les identifiants des joueurs et des héros.
-- Unifier les mécanismes d'authentification.
+- Intégrer la partie E.
 - Harmoniser les réponses d'erreur HTTP.
-- Connecter les héros au moteur de combat.
-- Connecter les équipements à l'inventaire.
-- Synchroniser les points de vie, les points de magie, les niveaux et l'expérience.
-- Intégrer les parties B, C, D et E.
+- Unifier le catalogue des équipements et l'inventaire.
+- Harmoniser les règles d'équipement des héros.
+- Finaliser la gestion de la progression.
+- Finaliser le journal des événements.
+- Connecter les combats aux groupes et aux parties.
+- Exposer les fonctionnalités métier par les routes REST.
 - Restructurer les packages selon l'architecture de Restalo.
 - Intégrer les stories restantes.
 - Valider l'ensemble des tests.
 - Fusionner dev vers main.
+

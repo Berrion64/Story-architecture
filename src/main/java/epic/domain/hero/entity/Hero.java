@@ -21,8 +21,8 @@ public final class Hero {
     private final Species species;
     private final HeroClass heroClass;
     private final Abilities abilities;
-    private final HitPoints hitPoints;
-    private final MagicPoints magicPoints;
+    private HitPoints hitPoints;
+    private MagicPoints magicPoints;
     private final InitialEquipment initialEquipment;
 
     public Hero(
@@ -88,16 +88,92 @@ public final class Hero {
         return magicPoints;
     }
 
+    private int level = 1;
+    private int experience = 0;
+
     public InitialEquipment getInitialEquipment() {
         return initialEquipment;
     }
 
+    public void takeDamage(int amount) {
+        hitPoints = hitPoints.takeDamage(amount);
+    }
+
+    public void heal(int amount) {
+        hitPoints = hitPoints.heal(amount);
+    }
+
+    public boolean spendMagic(int amount) {
+        if (!magicPoints.canSpend(amount)) {
+            return false;
+        }
+
+        magicPoints = magicPoints.spend(amount);
+        return true;
+    }
+
+    public void rest() {
+        hitPoints = hitPoints.restore();
+        magicPoints = magicPoints.restore();
+    }
+
+    public boolean isIncapacitated() {
+        return hitPoints.isDepleted();
+    }
+
     public int getLevel() {
-        return 1;
+        return level;
     }
 
     public int getExperience() {
-        return 0;
+        return experience;
+    }
+
+    public int gainExperience(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Invalid experience");
+        }
+
+        if (amount == 0 || level >= 5) {
+            return 0;
+        }
+
+        experience = Math.addExact(experience, amount);
+        int levelsGained = 0;
+
+        while (level < 5 && experience >= experienceThreshold(level + 1)) {
+            levelUp();
+            levelsGained++;
+        }
+
+        return levelsGained;
+    }
+
+    public static int experienceThreshold(int targetLevel) {
+        return switch (targetLevel) {
+            case 1 -> 0;
+            case 2 -> 300;
+            case 3 -> 900;
+            case 4 -> 2700;
+            case 5 -> 6500;
+            default -> throw new IllegalArgumentException("Invalid level");
+        };
+    }
+
+    private void levelUp() {
+        level++;
+
+        int hitPointsGain = Math.max(
+                1,
+                heroClass.baseHitPoints() / 2
+                        + 1
+                        + getModifier(Ability.CONSTITUTION)
+        );
+
+        hitPoints = new HitPoints(
+                hitPoints.current() + hitPointsGain,
+                hitPoints.max() + hitPointsGain
+        );
     }
 
     @Override

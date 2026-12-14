@@ -60,7 +60,7 @@ class LobbyResourceTest extends JerseyTest {
         assertEquals("l-12", lobby.get("id"));
         assertEquals("OPEN", lobby.get("state"));
         assertEquals("p-7f3a", lobby.get("hostId"));
-        assertEquals(2, lobby.get("availableSeats"));
+        assertEquals(2, ((Number) lobby.get("availableSeats")).intValue());
         List<?> joueurs = (List<?>) lobby.get("players");
         assertEquals(Map.of("playerId", "p-7f3a", "pseudonym", "Aria", "hero", Map.of("id", "h-3", "name", "Thorin")),
                 joueurs.get(0));

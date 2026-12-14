@@ -34,4 +34,37 @@ class HeroFactoryTest {
         assertEquals("longsword", hero.getInitialEquipment().weaponId());
         System.out.println("[HeroFactoryTest]    -> OK: arme initiale = " + hero.getInitialEquipment().weaponId());
     }
+
+    @Test
+    void shouldCreateWarriorWithInitialEquipment() {
+        var hero = new HeroFactory().create(
+                PlayerId.generate(),
+                new HeroName("Thorin"),
+                Species.DWARF,
+                HeroClass.WARRIOR,
+                new BaseAbilities(15, 12, 14, 10, 10, 8)
+        );
+
+        assertEquals(15, hero.getHitPoints().max());
+        assertEquals(15, hero.getHitPoints().current());
+        assertEquals("longsword", hero.getInitialEquipment().weaponId());
+        assertEquals("chain-mail",
+                hero.getInitialEquipment().armorId().orElseThrow());
+    }
+
+    @Test
+    void shouldCreateMageWithInitialMagicAndEquipment() {
+        var hero = new HeroFactory().create(
+                PlayerId.generate(),
+                new HeroName("Eldrin"),
+                Species.ELF,
+                HeroClass.MAGE,
+                new BaseAbilities(8, 14, 10, 16, 12, 10)
+        );
+
+        assertEquals(10, hero.getMagicPoints().current());
+        assertEquals(10, hero.getMagicPoints().max());
+        assertEquals("staff", hero.getInitialEquipment().weaponId());
+        assertTrue(hero.getInitialEquipment().armorId().isEmpty());
+    }
 }

@@ -19,4 +19,26 @@ class AbilityScoreTest {
         assertEquals(5, new AbilityScore(20).modifier());
         System.out.println("[AbilityScoreTest]    -> OK: score 20 => modificateur +5");
     }
+
+    @Test
+    void shouldCalculatePositiveAndNeutralModifiers() {
+        assertEquals(0, new AbilityScore(10).modifier());
+        assertEquals(2, new AbilityScore(14).modifier());
+        assertEquals(3, new AbilityScore(16).modifier());
+    }
+
+    @Test
+    void shouldAcceptFinalScoreBoundaries() {
+        assertEquals(2, new AbilityScore(2).value());
+        assertEquals(20, new AbilityScore(20).value());
+    }
+
+    @Test
+    void shouldRejectInvalidFinalScores() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new AbilityScore(1));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new AbilityScore(21));
+    }
 }
