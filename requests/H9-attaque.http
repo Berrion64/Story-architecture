@@ -1,0 +1,34 @@
+### H9 — le jeu de démonstration crée h-1 (Thorin) et h-2 (Eldrin)
+@baseUrl = http://localhost:8080/api
+@attackerId = h-1
+@targetId = h-2
+
+### Attaquer un héros de la même partie active
+POST {{baseUrl}}/heroes/{{attackerId}}/attacks
+Content-Type: application/json
+
+{
+  "targetHeroId": "{{targetId}}"
+}
+
+### Cas d'erreur : cible absente (attendu : 400)
+POST {{baseUrl}}/heroes/{{attackerId}}/attacks
+Content-Type: application/json
+
+{}
+
+### Cas d'erreur : héros qui s'attaque lui-même (attendu : 422)
+POST {{baseUrl}}/heroes/{{attackerId}}/attacks
+Content-Type: application/json
+
+{
+  "targetHeroId": "{{attackerId}}"
+}
+
+### Cas d'erreur : cible inexistante (attendu : 404)
+POST {{baseUrl}}/heroes/{{attackerId}}/attacks
+Content-Type: application/json
+
+{
+  "targetHeroId": "h-inexistant"
+}

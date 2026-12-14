@@ -1,33 +1,27 @@
 package epic;
 
-import epic.config.ApplicationContext;
+import epic.infrastructure.DesAleatoires;
+import epic.infrastructure.DonneesDemo;
+import epic.infrastructure.Stockage;
+import epic.installer.EpicInstaller;
+import org.glassfish.grizzly.http.server.HttpServer;
+import org.glassfish.jersey.grizzly2.httpserver.GrizzlyHttpServerFactory;
+import org.glassfish.jersey.server.ResourceConfig;
 
 import java.net.URI;
+import java.time.Clock;
 
-import org.glassfish.jersey.grizzly2.httpserver.GrizzlyHttpServerFactory;
+public final class Main {
+    private static final URI ADRESSE = URI.create("http://localhost:8080/api/");
 
-public class Main {
+    private Main() {}
 
-    private static final String DEFAULT_PORT = "8080";
-
-    public static void main(String[] args) {
-        URI baseUri = URI.create(
-                "http://0.0.0.0:" + port() + "/"
-        );
-
-        GrizzlyHttpServerFactory.createHttpServer(
-                baseUri,
-                ApplicationContext.createResourceConfig()
-        );
-
-        System.out.printf("Epic started at %s%n", baseUri);
-    }
-
-    private static String port() {
-        String port = System.getenv("PORT");
-
-        return port == null || port.isBlank()
-                ? DEFAULT_PORT
-                : port;
+    public static void main(String[] args) throws InterruptedException {
+        Stockage stockage = DonneesDemo.peupler(Stockage.enMemoire(Clock.systemUTC()));
+        ResourceConfig config = new EpicInstaller(stockage, new DesAleatoires()).installer(new ResourceConfig());
+        HttpServer serveur = GrizzlyHttpServerFactory.createHttpServer(ADRESSE, config);
+        Runtime.getRuntime().addShutdownHook(new Thread(serveur::shutdownNow));
+        System.out.println("API démarrée sur " + ADRESSE + " (Ctrl+C pour arrêter)");
+        Thread.currentThread().join();
     }
 }

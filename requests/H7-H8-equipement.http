@@ -1,0 +1,46 @@
+### Variables communes
+@baseUrl = http://localhost:8080/api
+@heroId = h-1
+# Remplacer ces valeurs par les id réels des objets retournés par le GET d'inventaire ci-dessous.
+@weaponObjectId = obj-4735a356-cf0b-414f-b305-667e6f4753e1
+@armorObjectId = obj-271435bc-1582-4676-86db-123fec323d4f
+
+### Préparer H7/H8 — lire l'inventaire du héros (les id d'objets sont générés)
+GET {{baseUrl}}/heros/{{heroId}}/inventaire
+Accept: application/json
+
+### H7 — équiper une arme déjà présente dans l'inventaire
+PUT {{baseUrl}}/heroes/{{heroId}}/weapon
+Content-Type: application/json
+
+{
+  "equipmentId": "{{weaponObjectId}}"
+}
+
+### H7 — équiper une armure déjà présente dans l'inventaire
+PUT {{baseUrl}}/heroes/{{heroId}}/armor
+Content-Type: application/json
+
+{
+  "equipmentId": "{{armorObjectId}}"
+}
+
+### H8 — retirer l'arme (elle reste dans l'inventaire)
+DELETE {{baseUrl}}/heroes/{{heroId}}/weapon
+
+### H8 — retirer l'armure (elle reste dans l'inventaire)
+DELETE {{baseUrl}}/heroes/{{heroId}}/armor
+
+### H7 — cas d'erreur : identifiant d'objet absent de l'inventaire (attendu : 404 dans l'implémentation actuelle)
+PUT {{baseUrl}}/heroes/{{heroId}}/weapon
+Content-Type: application/json
+
+{
+  "equipmentId": "obj-inexistant"
+}
+
+### H7 — cas d'erreur : champ absent (attendu : 400)
+PUT {{baseUrl}}/heroes/{{heroId}}/weapon
+Content-Type: application/json
+
+{}

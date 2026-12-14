@@ -1,74 +1,26 @@
-# API RPG — Stories
+# Epic API RPG — fusion H7, H8 et H9
 
-## Description
+Projet Maven Java 17 réunissant les fonctionnalités des trois modules de l’archive :
 
-Projet réalisé dans le cadre du cours 420-310-MV — Architecture de logiciel.
+- **H7** : équiper une arme ou une armure (`PUT /heroes/{heroId}/weapon`, `PUT /heroes/{heroId}/armor`).
+- **H8** : retirer l’arme ou l’armure sans la supprimer de l’inventaire (`DELETE /heroes/{heroId}/weapon`, `DELETE /heroes/{heroId}/armor`).
+- **H9** : attaquer un héros de la même partie (`POST /heroes/{heroId}/attacks`).
 
-L'objectif est de développer et de tester les fonctionnalités d'une API REST pour un jeu de rôle.
+Les ressources H7/H8 sont maintenant enregistrées dans `EpicInstaller` en plus de la ressource H9. Les méthodes de déséquipement nécessaires à H8 ont été ajoutées à `Heros` et `Inventaire`.
 
-## Technologies utilisées
+## Lancer
 
-- Java 21
-- Maven
-- Jersey
-- Grizzly
-- JUnit 5
-- Truth
-- Mockito
-- Git et GitHub
+```bash
+mvn clean test
+mvn exec:java
+```
 
-## Architecture
+Serveur : `http://localhost:8080/api/`.
 
-Le projet respecte les principes de Clean Architecture, Domain-Driven Design (DDD) et Clean Code.
+## Requêtes HTTP
 
-Les fonctionnalités sont organisées en quatre couches :
+Voir `requests/H7-H8-equipement.http` et `requests/H9-attaque.http`. Les notes et l’ordre d’exécution sont dans `requests/README-TESTS-HTTP.md`.
 
-- `domain` : objets et règles du domaine.
-- `application` : cas d'utilisation.
-- `infrastructure` : implémentation des repositories.
-- `api` : ressources REST et transformation des réponses.
+## Limites connues
 
-## Stories
-
-| Story | Description | État |
-|---|---|---|
-| E1 | Catalogue des équipements | Implémentée, authentification en attente |
-| E2 | Détail d'un équipement | À réaliser |
-| P1 | Lancer une partie | À réaliser |
-| P2 | Consulter une partie | À réaliser |
-| P3 | Minimum 2 joueurs | À réaliser |
-
-## Démarrage de l'application
-
-1. Ouvrir le projet dans IntelliJ IDEA.
-2. Configurer le JDK 21.
-3. Charger les dépendances Maven.
-4. Exécuter la classe `epic.Main`.
-
-Adresse du serveur : `http://localhost:8080`
-
-## Routes API disponibles
-
-| Méthode | Route | Description |
-|---|---|---|
-| GET | `/equipment` | Consulter le catalogue des équipements |
-
-## Tests
-
-Les tests sont exécutés avec Maven.
-
-Dans IntelliJ, utiliser Maven → Lifecycle → clean, puis test.
-
-La story E1 comprend 56 tests automatisés couvrant le domaine, l'infrastructure, l'application et l'API REST.
-
-## Limitation actuelle
-
-L'authentification J2 n'est pas disponible. La protection des routes par un jeton Bearer reste à intégrer.
-
-## Gestion des branches
-
-- `main` : version stable.
-- `dev` : intégration des fonctionnalités.
-- `feature/*` : développement des stories.
-
-Les modifications sont intégrées dans `dev` à l'aide de Pull Requests.
+Le module source ne contient pas le module d’authentification/Joueur mentionné par les stories. Le contrôle `Authorization: Bearer` n’est donc pas implémenté ici. Les données de démonstration et plusieurs routes historiques restent en français (`/heros/...`) ; les nouvelles routes H7/H8/H9 suivent les chemins anglais demandés dans les stories.
