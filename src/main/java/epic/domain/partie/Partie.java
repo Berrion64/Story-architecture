@@ -20,6 +20,7 @@ public class Partie {
     private String combatActifId;
     private Combat combat;
     private boolean terminee;
+    private String rencontreActuelleId;
 
     public Partie(String id, List<String> groupe) {
         this.id = Exiger.texte(id, "id");
@@ -48,6 +49,7 @@ public class Partie {
         );
 
         combat = null;
+        this.rencontreActuelleId = null;
     }
 
     public void terminerCombat() {
@@ -112,6 +114,7 @@ public class Partie {
 
         this.combat = combat;
         this.combatActifId = null;
+        this.rencontreActuelleId = null;
     }
 
     private void verifierDemarragePossible() {
@@ -152,5 +155,22 @@ public class Partie {
                     "Le combat doit contenir au moins une créature."
             );
         }
+    }
+
+    public Optional<String> getRencontreActuelleId() {
+        return Optional.ofNullable(rencontreActuelleId);
+    }
+
+    public void associerCombat(
+            String rencontreId,
+            Combat combat
+    ) {
+        String identifiant = Exiger.texte(
+                rencontreId, "rencontreId"
+        );
+
+        associerCombat(combat);
+
+        this.rencontreActuelleId = identifiant;
     }
 }

@@ -9,7 +9,10 @@ import epic.api.journal.JournalResource;
 import epic.api.recompense.RecompensesResource;
 import epic.api.partie.PartieResource;
 import epic.application.partie.ConsulterPartie;
-
+import epic.api.rencontre.RencontreResource;
+import epic.application.rencontre.ConsulterRencontres;
+import epic.application.rencontre.DemarrerRencontre;
+import combat.domain.des.LanceurDeDes;
 import epic.application.inventaire.ActionsHorsCombat;
 import epic.application.inventaire.ConsulterInventaire;
 import epic.application.inventaire.EquiperObjet;
@@ -145,6 +148,34 @@ public class EpicInstaller {
                         new ConsulterPartie(
                                 stockage.depots(),
                                 heroes
+                        )
+                )
+        );
+
+        return config;
+    }
+    public ResourceConfig installerRencontres(
+            ResourceConfig config
+    ) {
+        java.util.Objects.requireNonNull(heroes);
+
+        LanceurDeDes desCombat =
+                (nb, faces, bonus) ->
+                        des.roll(nb, faces, bonus).total();
+
+        config.register(
+                new RencontreResource(
+                        new ConsulterRencontres(
+                                stockage.depots(),
+                                stockage.depots(),
+                                heroes
+                        ),
+                        new DemarrerRencontre(
+                                stockage.depots(),
+                                stockage.depots(),
+                                heroes,
+                                desCombat,
+                                stockage.journal()
                         )
                 )
         );

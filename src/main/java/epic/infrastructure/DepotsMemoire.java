@@ -27,6 +27,7 @@ public class DepotsMemoire implements DepotHeros, DepotParties, RencontresRempor
         return p;
     }
 
+    @Override
     public void enregistrerRencontreRemportee(String partieId, Rencontre rencontre) {
         rencontres.put(cle(partieId, rencontre.id()), rencontre);
     }

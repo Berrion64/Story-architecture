@@ -28,6 +28,18 @@ public class ErreurJeuMapper implements ExceptionMapper<ErreurJeu> {
             Map.entry(CodeErreur.RECOMPENSE_DEJA_RECUPEREE, Status.CONFLICT),
             Map.entry(CodeErreur.EQUIPEMENT_INCOMPATIBLE, UNPROCESSABLE),
             Map.entry(CodeErreur.MAGIE_INSUFFISANTE, UNPROCESSABLE),
+            Map.entry(
+                    CodeErreur.RENCONTRE_INTROUVABLE,
+                    Status.NOT_FOUND
+            ),
+            Map.entry(
+                    CodeErreur.RENCONTRE_DEJA_REMPORTEE,
+                    Status.CONFLICT
+            ),
+            Map.entry(
+                    CodeErreur.COMBAT_DEJA_EN_COURS,
+                    Status.CONFLICT
+            ),
             Map.entry(CodeErreur.HEROS_HORS_GROUPE, UNPROCESSABLE)));
 
     public static Response.StatusType statutDe(CodeErreur code) {

@@ -56,4 +56,12 @@ public final class GestionRencontres {
             throw new IllegalArgumentException("L'identifiant de rencontre est obligatoire.");
         }
     }
+
+    public List<String> getIdentifiants() {
+        return List.of(
+                PATROUILLE_GOBELINE,
+                CAMPEMENT_ORC,
+                ANTRE_DU_TROLL
+        );
+    }
 }
