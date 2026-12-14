@@ -14,11 +14,21 @@ public class CreateLobbyUseCase {
         this.assembler = assembler;
     }
 
-    public synchronized LobbyOutput execute(PlayerId host) {
-        requireNotInAnotherOpenLobby(host);
-        Lobby lobby = Lobby.open(lobbies.nextId(), host);
-        lobbies.save(lobby);
-        return assembler.from(lobby);
+    public LobbyOutput execute(PlayerId host) {
+        synchronized (lobbies) {
+            requireNotInAnotherOpenLobby(host);
+
+            Lobby lobby = Lobby.open(
+                    lobbies.nextId(),
+                    host
+            );
+
+            LobbyOutput output = assembler.from(lobby);
+
+            lobbies.save(lobby);
+
+            return output;
+        }
     }
 
     private void requireNotInAnotherOpenLobby(PlayerId player) {

@@ -4,7 +4,7 @@ import combat.domain.*;
 import rpg.effet.EffetTemporaire;
 import rpg.sort.CibleSort;
 import epic.domain.hero.ability.BaseAbilities;
-import epic.domain.hero.creation.HeroFactory;
+import epic.domain.heros.Objet;
 import epic.domain.hero.entity.Hero;
 import epic.domain.hero.heroClass.HeroClass;
 import epic.domain.hero.identity.HeroName;
@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public final class TestIntegrationHeros {
     @Test
     void testerIntegrationHerosEtPotion() {
-        Hero herosDomaine = new HeroFactory().create(
+        Hero herosDomaine = HeroFactoryTestHelper.creerFactory().create(
                 PlayerId.generate(),
                 new HeroName("Arthas"),
                 Species.HUMAN,
@@ -36,7 +36,8 @@ public final class TestIntegrationHeros {
 
         herosDomaine.takeDamage(3);
         int pvAvantPotion = participant.getPointsDeVieActuels();
-        ObjetInventaire potion = GestionInventaire.ajouter(participant, "potion_soin");
+        Objet potion = GestionInventaire.ajouter(
+                participant, "potion_soin");
         Participant fauxMonstre = new Participant() {
             public String getId() { return "creature-test"; }
             public String getNom() { return "Créature de test"; }
@@ -50,18 +51,18 @@ public final class TestIntegrationHeros {
         Combat combat = new Combat(java.util.List.of(participant, fauxMonstre));
         combat.initialiserOrdreInitiative(new CalculateurInitiative((nb, faces, bonus) -> bonus >= 0 ? 20 : 1));
         ResultatAction resultat = combat.executerActionPrincipale(participant.getId(),
-                new ActionCombat(ActionType.POTION, potion.getId()));
+                new ActionCombat(ActionType.POTION, potion.id()));
         verifier(resultat.estReussie(), "La potion devrait fonctionner sur le véritable héros .");
         assertTrue(participant.getPointsDeVieActuels() > pvAvantPotion);
         assertEquals(herosDomaine.getHitPoints().max(),
                 participant.getPointsDeVieActuels());
-        verifier(participant.getInventaire().stream().noneMatch(o -> o.getId().equals(potion.getId())), "La potion consommée doit être retirée.");
+        verifier(participant.getInventaire().stream().noneMatch(o -> o.id().equals(potion.id())), "La potion consommée doit être retirée.");
 
     }
 
     @Test
     void testerIntegrationHerosEtSort() {
-        Hero mageDomaine = new HeroFactory().create(
+        Hero mageDomaine = HeroFactoryTestHelper.creerFactory().create(
                 PlayerId.generate(),
                 new HeroName("Merlin"),
                 Species.ELF,

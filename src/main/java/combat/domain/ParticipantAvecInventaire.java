@@ -1,33 +1,28 @@
 package combat.domain;
 
+import epic.domain.heros.Objet;
+
 import java.util.List;
 
-
 public interface ParticipantAvecInventaire extends Participant {
+
     String getClassePersonnage();
-    List<ObjetInventaire> getInventaire();
 
-    default void ajouterObjetInventaire(ObjetInventaire objet) {
-        getInventaire().add(objet);
-    }
+    List<Objet> getInventaire();
 
-    default boolean retirerObjetInventaire(ObjetInventaire objet) {
-        return getInventaire().remove(objet);
-    }
+    void ajouterObjetInventaire(Objet objet);
 
-    @Override
-    default int getClasseArmure() {
-        String idArmure = getArmureEquipeeId();
-        if (idArmure == null) return 10;
-        return getInventaire().stream()
-                .filter(o -> o.getId().equals(idArmure) && o.getType() == TypeObjet.ARMURE)
-                .mapToInt(ObjetInventaire::getClasseArmure)
-                .findFirst().orElse(10);
-    }
+    boolean retirerObjetInventaire(Objet objet);
+
     String getArmeEquipeeId();
+
     void setArmeEquipeeId(String id);
+
     String getArmureEquipeeId();
+
     void setArmureEquipeeId(String id);
+
     int getPointsDeVieMax();
+
     void recevoirSoins(int soins);
 }

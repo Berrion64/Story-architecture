@@ -1,7 +1,8 @@
 package epic.domain.hero.heroClass;
 
 import epic.domain.hero.ability.Ability;
-
+import epic.domain.heros.CategorieEquipement;
+import epic.domain.heros.Equipable;
 import java.util.Optional;
 import java.util.Set;
 
@@ -67,5 +68,23 @@ public enum HeroClass {
 
     public boolean allowsArmor(String category) {
         return category != null && allowedArmorCategories.contains(category);
+    }
+
+    public boolean allowsEquipment(Equipable equipment) {
+        boolean melee = equipment.categories()
+                .contains(CategorieEquipement.ARME_DE_MELEE);
+
+        return equipment.categories().stream()
+                .anyMatch(category -> switch (category) {
+                    case ARME_DE_MELEE -> allowsWeapon(null, true);
+                    case EPEE -> allowsWeapon("SWORD", melee);
+                    case HACHE -> allowsWeapon("AXE", melee);
+                    case MASSE -> allowsWeapon("MACE", melee);
+                    case DAGUE -> allowsWeapon("DAGGER", melee);
+                    case BATON -> allowsWeapon("STAFF", melee);
+                    case ARC -> allowsWeapon("BOW", melee);
+                    case ARMURE_LEGERE -> allowsArmor("LIGHT");
+                    case ARMURE_LOURDE -> allowsArmor("HEAVY");
+                });
     }
 }

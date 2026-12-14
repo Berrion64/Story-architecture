@@ -11,6 +11,9 @@ import rpg.sort.ProjectileMagique;
 import rpg.sort.BouleDeFeu;
 import rpg.sort.Soin;
 import rpg.sort.Benediction;
+import epic.domain.heros.Arme;
+import epic.domain.heros.Objet;
+import epic.domain.heros.PotionSoin;
 
 
 public class Combat {
@@ -455,12 +458,27 @@ public class Combat {
                     return executerAttaqueDegatsFixes(cible, systemeAttaque, bonusAttaque, degatsFixes);
                 }
 
-                if (actif instanceof HerosParticipant heros && heros.getArmeEquipeeId() != null) {
-                    ObjetInventaire arme = GestionInventaire.trouver(heros, heros.getArmeEquipeeId());
-                    int modificateurArme = heros.getModificateurArmeEquipee();
-                    int bonusAttaqueHeros = modificateurArme + heros.getBonusMaitrise();
-                    return executerAttaque(cible, systemeAttaque, bonusAttaqueHeros,
-                            arme.getNbDes(), arme.getFacesDes(), modificateurArme);
+                if (actif instanceof HerosParticipant heros
+                        && heros.getHeros().armeEquipee().isPresent()) {
+
+                    Arme arme = heros.getHeros()
+                            .armeEquipee()
+                            .orElseThrow();
+
+                    int modificateurArme =
+                            heros.getModificateurArmeEquipee();
+
+                    int bonusAttaqueHeros =
+                            modificateurArme + heros.getBonusMaitrise();
+
+                    return executerAttaque(
+                            cible,
+                            systemeAttaque,
+                            bonusAttaqueHeros,
+                            arme.degats().nb(),
+                            arme.degats().faces(),
+                            modificateurArme + arme.degats().bonus()
+                    );
                 }
 
                 return executerAttaque(cible, systemeAttaque, bonusAttaque, nbDesDegats, facesDegats, bonusDegats);
@@ -485,54 +503,105 @@ public class Combat {
     }
 
 
-    private ResultatAction executerPotion(Participant participant, ActionCombat action) {
+    private ResultatAction executerPotion(
+            Participant participant,
+            ActionCombat action
+    ) {
         verifierActionPossible(participant);
-        if (!(participant instanceof ParticipantAvecInventaire)) {
-            throw new IllegalArgumentException("Ce participant ne prend pas en charge l'inventaire.");
-        }
-        ParticipantAvecInventaire heros = (ParticipantAvecInventaire) participant;
-        ObjetInventaire potion = GestionInventaire.trouver(heros, action.getCibleId());
-        if (potion.getType() != TypeObjet.POTION) {
-            return new ResultatAction(false, "« " + potion.getNom() + " » n'est pas une potion.", 0);
+
+        if (!(participant instanceof ParticipantAvecInventaire heros)) {
+            throw new IllegalArgumentException(
+                    "Ce participant ne prend pas en charge l'inventaire."
+            );
         }
 
-        int totalSoin = Math.max(0, lanceurDeDes.roll(
-                potion.getNbDes(), potion.getFacesDes(), potion.getBonusSoin()));
+        Objet objet = GestionInventaire.trouver(
+                heros,
+                action.getCibleId()
+        );
+
+        if (!(objet instanceof PotionSoin potion)) {
+            return new ResultatAction(
+                    false,
+                    "« " + objet.nom() + " » n'est pas une potion.",
+                    0
+            );
+        }
+
+        int totalSoin = Math.max(
+                0,
+                lanceurDeDes.roll(
+                        potion.soin().nb(),
+                        potion.soin().faces(),
+                        potion.soin().bonus()
+                )
+        );
+
         int pvAvant = heros.getPointsDeVieActuels();
+
         heros.recevoirSoins(totalSoin);
-        int pvSoignes = Math.max(0, heros.getPointsDeVieActuels() - pvAvant);
+
+        int pvSoignes = Math.max(
+                0,
+                heros.getPointsDeVieActuels() - pvAvant
+        );
+
         GestionInventaire.retirer(heros, potion);
 
         actionPrincipaleUtilisee = true;
-        String message = participant.getNom() + " utilise " + potion.getNom() + " et récupère " + pvSoignes + " PV.";
+
+        String message = participant.getNom()
+                + " utilise " + potion.nom()
+                + " et récupère " + pvSoignes + " PV.";
+
         logEvenement(message);
+
         return new ResultatAction(true, message, pvSoignes);
     }
 
-    private ResultatAction changerArme(Participant participant, ActionCombat action) {
+    private ResultatAction changerArme(
+            Participant participant,
+            ActionCombat action
+    ) {
         verifierActionPossible(participant);
-        if (!(participant instanceof ParticipantAvecInventaire)) {
-            throw new IllegalArgumentException("Ce participant ne prend pas en charge l'inventaire.");
-        }
-        ParticipantAvecInventaire heros = (ParticipantAvecInventaire) participant;
-        ObjetInventaire arme = GestionInventaire.trouver(heros, action.getCibleId());
-        if (arme.getType() != TypeObjet.ARME) {
-            return new ResultatAction(false, "« " + arme.getNom() + " » n'est pas une arme.", 0);
-        }
-        GestionInventaire.verifierClasse(heros, arme);
 
-        heros.setArmeEquipeeId(arme.getId());
-        nbDesDegats = arme.getNbDes();
-        facesDegats = arme.getFacesDes();
-        if (systemeAttaque == null) {
-            systemeAttaque = new SystemeAttaque(new DesAleatoires());
-            lanceurDeDes = systemeAttaque.getLanceurDeDes();
+        if (!(participant instanceof ParticipantAvecInventaire heros)) {
+            throw new IllegalArgumentException(
+                    "Ce participant ne prend pas en charge l'inventaire."
+            );
         }
+
+        Objet objet = GestionInventaire.trouver(
+                heros,
+                action.getCibleId()
+        );
+
+        if (!(objet instanceof Arme arme)) {
+            return new ResultatAction(
+                    false,
+                    "« " + objet.nom() + " » n'est pas une arme.",
+                    0
+            );
+        }
+
+        heros.setArmeEquipeeId(arme.id());
+
+        nbDesDegats = arme.degats().nb();
+        facesDegats = arme.degats().faces();
+
+        if (systemeAttaque == null) {
+            systemeAttaque = new SystemeAttaque(lanceurDeDes);
+        }
+
         attaqueConfiguree = true;
         degatsFixesConfigures = false;
         actionPrincipaleUtilisee = true;
-        String message = participant.getNom() + " équipe " + arme.getNom() + ".";
+
+        String message = participant.getNom()
+                + " équipe " + arme.nom() + ".";
+
         logEvenement(message);
+
         return new ResultatAction(true, message, 0);
     }
 

@@ -1,64 +1,85 @@
 package combat.domain;
 
+import epic.domain.heros.Armure;
+import epic.domain.heros.Inventaire;
+import epic.domain.heros.Objet;
+import epic.infrastructure.CatalogueMemoire;
+
 import java.util.List;
 
 public final class GestionInventaire {
-    public static final int MAX_INVENTAIRE = 10;
+
+    public static final int MAX_INVENTAIRE =
+            Inventaire.CAPACITE_MAX;
+
+    private static final CatalogueMemoire catalogue =
+            CatalogueMemoire.parDefaut();
+
     private GestionInventaire() {}
 
-    public static ObjetInventaire ajouter(ParticipantAvecInventaire p, String cle) {
-        verifierParticipant(p);
-        if (p.getInventaire().size() >= MAX_INVENTAIRE) {
-            throw new IllegalStateException("Inventaire plein (maximum " + MAX_INVENTAIRE + ").");
-        }
-        ObjetInventaire objet = CatalogueObjets.creerObjet(cle);
-        p.ajouterObjetInventaire(objet);
+    public static Objet ajouter(
+            ParticipantAvecInventaire participant,
+            String cle
+    ) {
+        Objet objet = catalogue.creer(cle);
+        participant.ajouterObjetInventaire(objet);
         return objet;
     }
 
-    public static List<ObjetInventaire> consulter(ParticipantAvecInventaire p) {
-        verifierParticipant(p);
-        return List.copyOf(p.getInventaire());
+    public static List<Objet> consulter(
+            ParticipantAvecInventaire participant
+    ) {
+        return List.copyOf(participant.getInventaire());
     }
 
-    public static ObjetInventaire retirer(ParticipantAvecInventaire p, String objetId) {
-        verifierParticipant(p);
-        ObjetInventaire objet = trouver(p, objetId);
-        retirer(p, objet);
+    public static Objet retirer(
+            ParticipantAvecInventaire participant,
+            String objetId
+    ) {
+        Objet objet = trouver(participant, objetId);
+        retirer(participant, objet);
         return objet;
     }
 
-    public static ObjetInventaire equiperArmure(ParticipantAvecInventaire p, String objetId) {
-        verifierParticipant(p);
-        ObjetInventaire armure = trouver(p, objetId);
-        if (armure.getType() != TypeObjet.ARMURE) {
-            throw new IllegalArgumentException("« " + armure.getNom() + " » n'est pas une armure.");
+    public static Objet equiperArmure(
+            ParticipantAvecInventaire participant,
+            String objetId
+    ) {
+        Objet objet = trouver(participant, objetId);
+
+        if (!(objet instanceof Armure armure)) {
+            throw new IllegalArgumentException(
+                    "L'objet doit être une armure."
+            );
         }
-        verifierClasse(p, armure);
-        p.setArmureEquipeeId(armure.getId());
+
+        participant.setArmureEquipeeId(armure.id());
+
         return armure;
     }
 
-    static ObjetInventaire trouver(ParticipantAvecInventaire p, String id) {
-        if (id == null || id.isBlank()) throw new IllegalArgumentException("L'identifiant de l'objet est obligatoire.");
-        return p.getInventaire().stream().filter(o -> o.getId().equals(id)).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Objet absent de l'inventaire : " + id));
-    }
-
-    static void retirer(ParticipantAvecInventaire p, ObjetInventaire objet) {
-        p.retirerObjetInventaire(objet);
-        if (objet.getId().equals(p.getArmeEquipeeId())) p.setArmeEquipeeId(null);
-        if (objet.getId().equals(p.getArmureEquipeeId())) p.setArmureEquipeeId(null);
-    }
-
-    static void verifierClasse(ParticipantAvecInventaire p, ObjetInventaire objet) {
-        if (!objet.getClassesAutorisees().isEmpty()
-                && !objet.getClassesAutorisees().contains(p.getClassePersonnage())) {
-            throw new IllegalArgumentException(p.getClassePersonnage() + " ne peut pas utiliser « " + objet.getNom() + " ».");
+    static Objet trouver(
+            ParticipantAvecInventaire participant,
+            String id
+    ) {
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException(
+                    "L'identifiant de l'objet est obligatoire."
+            );
         }
+
+        return participant.getInventaire().stream()
+                .filter(objet -> objet.id().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Objet absent de l'inventaire : " + id
+                ));
     }
 
-    private static void verifierParticipant(ParticipantAvecInventaire p) {
-        if (p == null || p.getInventaire() == null) throw new IllegalArgumentException("Le participant et son inventaire sont obligatoires.");
+    static void retirer(
+            ParticipantAvecInventaire participant,
+            Objet objet
+    ) {
+        participant.retirerObjetInventaire(objet);
     }
 }

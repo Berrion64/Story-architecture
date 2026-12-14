@@ -6,6 +6,8 @@ import epic.lobby.application.SelectHeroCommand;
 import epic.lobby.domain.HeroId;
 import epic.lobby.domain.LobbyId;
 import epic.lobby.domain.PlayerId;
+import epic.lobby.application.LobbySummaryOutput;
+import epic.lobby.application.StartedGameOutput;
 
 final class LobbyMapper {
     private LobbyMapper() {}
@@ -22,5 +24,32 @@ final class LobbyMapper {
     private static MemberResponse toResponse(MemberOutput member) {
         HeroResponse hero = member.hero() == null ? null : new HeroResponse(member.hero().id(), member.hero().name());
         return new MemberResponse(member.playerId(), member.pseudonym(), hero);
+    }
+
+    static LobbySummaryResponse toSummaryResponse(
+            LobbySummaryOutput output
+    ) {
+        return new LobbySummaryResponse(
+                output.id(),
+                output.hostId(),
+                output.playerCount(),
+                output.maxPlayers()
+        );
+    }
+
+    static StartedGameResponse toGameResponse(
+            StartedGameOutput output
+    ) {
+        return new StartedGameResponse(
+                output.id(),
+                output.lobbyId(),
+                output.heroes().stream()
+                        .map(hero -> new StartedGameResponse.Hero(
+                                hero.id(),
+                                hero.name(),
+                                hero.playerId()
+                        ))
+                        .toList()
+        );
     }
 }

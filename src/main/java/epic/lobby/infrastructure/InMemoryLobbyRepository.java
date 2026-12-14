@@ -4,7 +4,8 @@ import epic.lobby.domain.Lobby;
 import epic.lobby.domain.LobbyId;
 import epic.lobby.domain.LobbyRepository;
 import epic.lobby.domain.PlayerId;
-
+import java.util.List;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -37,4 +38,20 @@ public class InMemoryLobbyRepository implements LobbyRepository {
     public void save(Lobby lobby) {
         lobbies.put(lobby.id(), lobby);
     }
+
+    @Override
+    public void delete(LobbyId id) {
+        lobbies.remove(id);
+    }
+
+    @Override
+    public List<Lobby> findJoinableLobbies() {
+        return lobbies.values().stream()
+                .filter(Lobby::isJoinable)
+                .sorted(Comparator.comparing(
+                        lobby -> lobby.id().value()
+                ))
+                .toList();
+    }
+
 }

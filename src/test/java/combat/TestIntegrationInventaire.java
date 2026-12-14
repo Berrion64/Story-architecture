@@ -1,150 +1,123 @@
 package combat;
 
 import combat.domain.*;
-
-import java.util.ArrayList;
-import java.util.List;
-
+import epic.domain.hero.ability.BaseAbilities;
+import epic.domain.hero.entity.Hero;
+import epic.domain.hero.heroClass.HeroClass;
+import epic.domain.hero.identity.HeroName;
+import epic.domain.hero.species.Species;
+import epic.domain.player.identity.PlayerId;
+import epic.domain.heros.Objet;
+import epic.domain.heros.InventairePleinException;
 import org.junit.jupiter.api.Test;
+
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-
 public class TestIntegrationInventaire {
+
+    private Hero creerHero() {
+        return HeroFactoryTestHelper.creerFactory().create(
+                PlayerId.generate(),
+                new HeroName("Aria"),
+                Species.HUMAN,
+                HeroClass.WARRIOR,
+                new BaseAbilities(14, 14, 14, 10, 10, 10)
+        );
+    }
+
     @Test
     void testerPotionConsommeeEtSoinsAppliques() {
-        HerosInventaire heros = new HerosInventaire("h1", "Héros", 10, 10);
-        ObjetInventaire potion = GestionInventaire.ajouter(heros, "potion_soin");
-        ParticipantTest monstre = new ParticipantTest("m1", "Monstre", 0, EquipeCombat.CREATURES);
-        Combat combat = creerCombat(heros, monstre);
+        Hero hero = creerHero();
+        HerosParticipant participant = new HerosParticipant(hero);
 
-        ResultatAction resultat = combat.executerActionPrincipale("h1", new ActionCombat(ActionType.POTION, potion.getId()));
-        verifier(resultat.estReussie(), "La potion aurait dû être utilisée.");
-        verifier(heros.getPointsDeVieActuels() > 10, "La potion aurait dû rendre des PV.");
-        verifier(heros.getInventaire().isEmpty(), "La potion devrait être retirée de l'inventaire.");
-        verifier(combat.getEvenements().stream().anyMatch(e -> e.contains("utilise Potion de soin")), "L'événement devrait être journalisé.");
+        hero.takeDamage(5);
+
+        int pvAvant = hero.getHitPoints().current();
+
+        Objet potion = GestionInventaire.ajouter(
+                participant, "potion_soin");
+
+        Combat combat = creerCombat(participant);
+
+        ResultatAction resultat = combat.executerActionPrincipale(
+                participant.getId(),
+                new ActionCombat(ActionType.POTION, potion.id())
+        );
+
+        assertTrue(resultat.estReussie());
+        assertTrue(hero.getHitPoints().current() > pvAvant);
+        assertEquals(2, hero.nombreObjets());
+
+        assertTrue(hero.objets().stream()
+                .noneMatch(o -> o.id().equals(potion.id())));
+
+        assertTrue(combat.getEvenements().stream()
+                .anyMatch(e -> e.contains("utilise Potion de soin")));
     }
 
     @Test
     void testerChangementArme() {
-        HerosInventaire heros = new HerosInventaire("h2", "Héros", 20, 10);
-        ObjetInventaire epee = GestionInventaire.ajouter(heros, "epee_longue");
-        ParticipantTest monstre = new ParticipantTest("m2", "Monstre", 0, EquipeCombat.CREATURES);
-        Combat combat = creerCombat(heros, monstre);
+        Hero hero = creerHero();
+        HerosParticipant participant = new HerosParticipant(hero);
 
-        ResultatAction resultat = combat.executerActionPrincipale("h2", new ActionCombat(ActionType.CHANGER_ARME, epee.getId()));
-        verifier(resultat.estReussie(), "Le changement d'arme aurait dû réussir.");
-        verifier(epee.getId().equals(heros.getArmeEquipeeId()), "L'épée devrait être équipée.");
-        verifier(combat.getEvenements().stream().anyMatch(e -> e.contains("équipe Épée longue")), "Le changement devrait être journalisé.");
+        Objet hache = GestionInventaire.ajouter(
+                participant, "hache");
+
+        Combat combat = creerCombat(participant);
+
+        ResultatAction resultat = combat.executerActionPrincipale(
+                participant.getId(),
+                new ActionCombat(ActionType.CHANGER_ARME, hache.id())
+        );
+
+        assertTrue(resultat.estReussie());
+        assertEquals(hache.id(), participant.getArmeEquipeeId());
+        assertEquals(hache.id(), hero.armeEquipee().orElseThrow().id());
+
+        assertTrue(combat.getEvenements().stream()
+                .anyMatch(e -> e.contains("équipe Hache")));
     }
 
     @Test
     void testerLimiteInventaire() {
-        HerosInventaire heros =
-                new HerosInventaire("h3", "Héros", 20, 10);
+        Hero hero = creerHero();
+        HerosParticipant participant = new HerosParticipant(hero);
 
-        for (int i = 0; i < GestionInventaire.MAX_INVENTAIRE; i++) {
-            GestionInventaire.ajouter(heros, "potion_soin");
+        while (hero.nombreObjets() < GestionInventaire.MAX_INVENTAIRE) {
+            GestionInventaire.ajouter(participant, "potion_soin");
         }
 
-        assertEquals(10, heros.getInventaire().size());
+        assertEquals(10, hero.nombreObjets());
 
-        assertThrows(IllegalStateException.class,
-                () -> GestionInventaire.ajouter(heros, "dague"));
+        assertThrows(
+                InventairePleinException.class,
+                () -> GestionInventaire.ajouter(participant, "dague")
+        );
 
-        assertEquals(10, heros.getInventaire().size());
+        assertEquals(10, hero.nombreObjets());
     }
 
-    private static Combat creerCombat(Participant heros, Participant monstre) {
-        Combat combat = new Combat(List.of(heros, monstre));
-        combat.initialiserOrdreInitiative(new CalculateurInitiative((nb, faces, bonus) -> bonus >= 10 ? 20 : 1));
+    private Combat creerCombat(HerosParticipant participant) {
+        Participant monstre = new ParticipantTest(
+                "m1", "Monstre", 0, EquipeCombat.CREATURES
+        );
+
+        Combat combat = new Combat(
+                List.of(participant, monstre),
+                "partie-test",
+                null,
+                (nb, faces, bonus) -> nb * 2 + bonus
+        );
+
+        combat.initialiserOrdreInitiative(
+                new CalculateurInitiative(
+                        (nb, faces, bonus) -> bonus > 0 ? 20 : 1
+                )
+        );
+
         return combat;
-    }
-
-    private static void verifier(boolean condition, String message) {
-        assertTrue(condition, message);
-    }
-
-    private static class HerosInventaire implements ParticipantAvecInventaire {
-        private final String id;
-        private final String nom;
-        private final List<ObjetInventaire> inventaire = new ArrayList<>();
-        private int pv;
-        private final int pvMax = 20;
-        private String armeEquipeeId;
-        private String armureEquipeeId;
-
-        HerosInventaire(String id, String nom, int pvInitial, int bonusInitiative) {
-            this.id = id;
-            this.nom = nom;
-            this.pv = pvInitial;
-            this.bonusInitiative = bonusInitiative;
-        }
-
-        private final int bonusInitiative;
-
-        public String getId() {
-            return id;
-        }
-
-        public String getNom() {
-            return nom;
-        }
-
-        public int getPointsDeVieActuels() {
-            return pv;
-        }
-
-        public int getClasseArmure() {
-            return 10;
-        }
-
-        public int getBonusInitiative() {
-            return bonusInitiative;
-        }
-
-        public EquipeCombat getEquipe() {
-            return EquipeCombat.HEROS;
-        }
-
-        public boolean estCapableDeCombattre() {
-            return pv > 0;
-        }
-
-        public void recevoirDegats(int degats) {
-            pv = Math.max(0, pv - Math.max(0, degats));
-        }
-
-        public String getClassePersonnage() {
-            return "Guerrier";
-        }
-
-        public List<ObjetInventaire> getInventaire() {
-            return inventaire;
-        }
-
-        public String getArmeEquipeeId() {
-            return armeEquipeeId;
-        }
-
-        public void setArmeEquipeeId(String id) {
-            armeEquipeeId = id;
-        }
-
-        public String getArmureEquipeeId() {
-            return armureEquipeeId;
-        }
-
-        public void setArmureEquipeeId(String id) {
-            armureEquipeeId = id;
-        }
-
-        public int getPointsDeVieMax() {
-            return pvMax;
-        }
-
-        public void recevoirSoins(int soins) {
-            pv = Math.min(pvMax, pv + Math.max(0, soins));
-        }
     }
 }

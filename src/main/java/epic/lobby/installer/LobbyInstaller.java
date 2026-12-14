@@ -16,6 +16,14 @@ import epic.lobby.domain.PlayerDirectory;
 import epic.lobby.infrastructure.InMemoryStorage;
 import org.glassfish.jersey.jackson.JacksonFeature;
 import org.glassfish.jersey.server.ResourceConfig;
+import epic.lobby.application.JoinLobbyUseCase;
+import epic.lobby.application.LeaveLobbyUseCase;
+import epic.lobby.application.ListLobbiesUseCase;
+import epic.lobby.application.GetLobbyUseCase;
+import epic.lobby.application.GameCreator;
+import epic.lobby.application.StartGameUseCase;
+import epic.lobby.infrastructure.GameCreatorAdapter;
+import epic.infrastructure.DepotsMemoire;
 
 public class LobbyInstaller {
 
@@ -24,6 +32,7 @@ public class LobbyInstaller {
     private final PlayerDirectory players;
     private final ActiveGames activeGames;
     private final Authentication authentication;
+    private final GameCreator games;
 
     public LobbyInstaller(InMemoryStorage storage) {
         this(
@@ -31,7 +40,8 @@ public class LobbyInstaller {
                 storage.heroes(),
                 storage.players(),
                 storage.activeGames(),
-                storage.authentication()
+                storage.authentication(),
+                new GameCreatorAdapter(new DepotsMemoire())
         );
     }
 
@@ -40,13 +50,15 @@ public class LobbyInstaller {
             HeroCatalog heroes,
             PlayerDirectory players,
             ActiveGames activeGames,
-            Authentication authentication
+            Authentication authentication,
+            GameCreator games
     ) {
         this.lobbies = lobbies;
         this.heroes = heroes;
         this.players = players;
         this.activeGames = activeGames;
         this.authentication = authentication;
+        this.games = games;
     }
 
     public ResourceConfig install(ResourceConfig config) {
@@ -58,13 +70,48 @@ public class LobbyInstaller {
 
         SelectHeroUseCase selectHero =
                 new SelectHeroUseCase(
-                        lobbies, heroes, activeGames, assembler
+                        lobbies,
+                        heroes,
+                        activeGames,
+                        assembler
+                );
+
+        JoinLobbyUseCase joinLobby =
+                new JoinLobbyUseCase(
+                        lobbies,
+                        players,
+                        assembler
+                );
+
+        LeaveLobbyUseCase leaveLobby =
+                new LeaveLobbyUseCase(lobbies);
+
+        ListLobbiesUseCase listLobbies =
+                new ListLobbiesUseCase(lobbies);
+
+        GetLobbyUseCase getLobby =
+                new GetLobbyUseCase(lobbies, assembler);
+
+        StartGameUseCase startGame =
+                new StartGameUseCase(
+                        lobbies,
+                        activeGames,
+                        games
                 );
 
         config.register(JacksonFeature.withoutExceptionMappers());
+
         config.register(new LobbyResource(
-                authentication, createLobby, selectHero
+                authentication,
+                createLobby,
+                selectHero,
+                joinLobby,
+                leaveLobby,
+                listLobbies,
+                getLobby,
+                startGame
         ));
+
         config.register(new DomainExceptionMapper());
         config.register(new ValidationExceptionMapper());
         config.register(new MalformedJsonExceptionMapper());

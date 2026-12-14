@@ -10,6 +10,14 @@ import epic.domain.hero.resource.HitPoints;
 import epic.domain.hero.resource.MagicPoints;
 import epic.domain.hero.species.Species;
 import epic.domain.player.identity.PlayerId;
+import epic.domain.heros.Arme;
+import epic.domain.heros.Armure;
+import epic.domain.heros.Equipable;
+import epic.domain.heros.Inventaire;
+import epic.domain.heros.Objet;
+import epic.domain.heros.EquipementIncompatibleException;
+import java.util.List;
+import java.util.Optional;
 
 import java.util.Objects;
 
@@ -24,6 +32,7 @@ public final class Hero {
     private HitPoints hitPoints;
     private MagicPoints magicPoints;
     private final InitialEquipment initialEquipment;
+    private final Inventaire inventaire = new Inventaire();
 
     public Hero(
             HeroId id,
@@ -174,6 +183,69 @@ public final class Hero {
                 hitPoints.current() + hitPointsGain,
                 hitPoints.max() + hitPointsGain
         );
+    }
+
+    public void ajouterObjet(Objet objet) {
+        inventaire.ajouter(objet);
+    }
+
+    public Objet trouverObjet(String objetId) {
+        return inventaire.trouver(objetId);
+    }
+
+    public Objet retirerObjet(String objetId) {
+        return inventaire.retirer(objetId);
+    }
+
+    public void equiper(Equipable equipable) {
+        Objet objet = inventaire.trouver(equipable.id());
+
+        if (!(objet instanceof Equipable objetPossede)) {
+            throw new IllegalArgumentException(
+                    "L'objet ne peut pas être équipé."
+            );
+        }
+
+        if (!heroClass.allowsEquipment(objetPossede)) {
+            throw new EquipementIncompatibleException(
+                    heroClass,
+                    objetPossede.nom()
+            );
+        }
+
+        objetPossede.equiperSur(inventaire);
+    }
+
+    public void desequiperArme() {
+        inventaire.desequiperArme();
+    }
+
+    public void desequiperArmure() {
+        inventaire.desequiperArmure();
+    }
+
+    public Optional<Arme> armeEquipee() {
+        return inventaire.armeEquipee();
+    }
+
+    public Optional<Armure> armureEquipee() {
+        return inventaire.armureEquipee();
+    }
+
+    public List<Objet> objets() {
+        return inventaire.objets();
+    }
+
+    public int nombreObjets() {
+        return inventaire.taille();
+    }
+
+    public int classeArmureBase() {
+        int modificateurDexterite = getModifier(Ability.DEXTERITY);
+
+        return armureEquipee()
+                .map(armure -> armure.calculerCA(modificateurDexterite))
+                .orElse(Armure.CA_SANS_ARMURE + modificateurDexterite);
     }
 
     @Override

@@ -2,7 +2,6 @@ package combat;
 
 import combat.domain.*;
 import epic.domain.hero.ability.BaseAbilities;
-import epic.domain.hero.creation.HeroFactory;
 import epic.domain.hero.entity.Hero;
 import epic.domain.hero.heroClass.HeroClass;
 import epic.domain.hero.identity.HeroName;
@@ -23,7 +22,7 @@ public final class TestIntegrationEffetsJournalRencontres {
 
     @Test
     void testerEtourdissementEtPoison() {
-        Hero herosDomaine = new HeroFactory().create(
+        Hero herosDomaine = HeroFactoryTestHelper.creerFactory().create(
                 PlayerId.generate(),
                 new HeroName("Ariane"),
                 Species.HUMAN,
@@ -73,7 +72,7 @@ public final class TestIntegrationEffetsJournalRencontres {
 
     @Test
     void testerDesInjectesDansLesSorts() {
-        Hero mageDomaine = new HeroFactory().create(
+        Hero mageDomaine = HeroFactoryTestHelper.creerFactory().create(
                 PlayerId.generate(),
                 new HeroName("MerlinTest"),
                 Species.HUMAN,

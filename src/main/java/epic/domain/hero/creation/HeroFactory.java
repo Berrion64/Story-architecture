@@ -10,9 +10,21 @@ import epic.domain.hero.identity.HeroName;
 import epic.domain.hero.resource.HitPoints;
 import epic.domain.hero.resource.MagicPoints;
 import epic.domain.hero.species.Species;
+import epic.domain.heros.EquipementInitial;
 import epic.domain.player.identity.PlayerId;
 
 public final class HeroFactory {
+
+    private final EquipementInitial equipementInitial;
+
+    public HeroFactory() {
+        this.equipementInitial = null;
+    }
+
+    public HeroFactory(EquipementInitial equipementInitial) {
+        this.equipementInitial =
+                java.util.Objects.requireNonNull(equipementInitial);
+    }
 
     public Hero create(
             PlayerId owner,
@@ -22,17 +34,29 @@ public final class HeroFactory {
             BaseAbilities base
     ) {
         Abilities abilities = species.applyTo(base);
-        // TODO(E) : Résoudre les identifiants du matériel initial dans le catalogue et équiper le héros via l’inventaire partagé.
-        return new Hero(
+
+        Hero hero = new Hero(
                 HeroId.generate(),
                 owner,
                 name,
                 species,
                 type,
                 abilities,
-                HitPoints.full(type.baseHitPoints(), abilities.getModifier(Ability.CONSTITUTION)),
+                HitPoints.full(
+                        type.baseHitPoints(),
+                        abilities.getModifier(Ability.CONSTITUTION)
+                ),
                 MagicPoints.full(type.initialMagic()),
-                new InitialEquipment(type.initialWeaponId(), type.initialArmorId())
+                new InitialEquipment(
+                        type.initialWeaponId(),
+                        type.initialArmorId()
+                )
         );
+
+        if (equipementInitial != null) {
+            equipementInitial.attribuer(hero);
+        }
+
+        return hero;
     }
 }

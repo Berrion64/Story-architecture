@@ -21,12 +21,23 @@ public class SelectHeroUseCase {
     }
 
     public LobbyOutput execute(SelectHeroCommand command) {
-        Lobby lobby = lobbies.get(command.lobbyId());
-        requireActingForSelf(command);
-        LobbyHero hero = heroes.get(command.heroId());
-        lobby.selectHero(command.player(), hero, activeGames);
-        lobbies.save(lobby);
-        return assembler.from(lobby);
+        synchronized (lobbies) {
+            Lobby lobby = lobbies.get(command.lobbyId());
+
+            requireActingForSelf(command);
+
+            LobbyHero hero = heroes.get(command.heroId());
+
+            lobby.selectHero(
+                    command.player(),
+                    hero,
+                    activeGames
+            );
+
+            lobbies.save(lobby);
+
+            return assembler.from(lobby);
+        }
     }
 
     private static void requireActingForSelf(SelectHeroCommand command) {

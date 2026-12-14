@@ -1,5 +1,6 @@
 package epic.lobby.api;
 
+import epic.lobby.domain.LobbyClosedException;
 import epic.lobby.application.ActingForAnotherPlayerException;
 import epic.lobby.application.NotAuthenticatedException;
 import epic.lobby.domain.AlreadyInLobbyException;
@@ -17,6 +18,10 @@ import epic.lobby.domain.PlayerNotInLobbyException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 import jakarta.ws.rs.ext.ExceptionMapper;
+import epic.lobby.domain.AlreadyMemberException;
+import epic.lobby.domain.LobbyFullException;
+import epic.lobby.domain.NotHostException;
+import epic.lobby.domain.PlayersNotReadyException;
 
 import java.util.Map;
 
@@ -36,6 +41,27 @@ public class DomainExceptionMapper implements ExceptionMapper<DomainException> {
             Map.entry(PlayerNotFoundException.class, new ApiError(Status.NOT_FOUND, "PLAYER_NOT_FOUND")),
             Map.entry(HeroInGameException.class, new ApiError(Status.CONFLICT, "HERO_IN_GAME")),
             Map.entry(AlreadyInLobbyException.class, new ApiError(Status.CONFLICT, "ALREADY_IN_LOBBY")),
+            Map.entry(
+                    LobbyClosedException.class,
+                    new ApiError(Status.CONFLICT, "LOBBY_CLOSED")
+            ),
+            Map.entry(
+                    NotHostException.class,
+                    new ApiError(Status.FORBIDDEN, "NOT_HOST")
+            ),
+            Map.entry(
+                    PlayersNotReadyException.class,
+                    new ApiError(Status.CONFLICT, "PLAYERS_NOT_READY")
+            ),
+
+            Map.entry(
+                    AlreadyMemberException.class,
+                    new ApiError(Status.CONFLICT, "ALREADY_MEMBER")
+            ),
+            Map.entry(
+                    LobbyFullException.class,
+                    new ApiError(Status.CONFLICT, "LOBBY_FULL")
+            ),
             Map.entry(GameAlreadyStartedException.class, new ApiError(Status.CONFLICT, "GAME_ALREADY_STARTED")));
 
     @Override

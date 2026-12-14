@@ -1,5 +1,6 @@
 package epic.api.hero.response;
 
+import java.util.List;
 import java.util.Map;
 
 public record HeroResponse(
@@ -14,9 +15,14 @@ public record HeroResponse(
         Points hitPoints,
         Points magicPoints,
         String initialWeaponId,
-        String initialArmorId
+        String initialArmorId,
+        Equipment weapon,
+        Equipment armor,
+        List<Equipment> inventory
 ) {
     public record Score(int value, int modifier) {}
 
     public record Points(int current, int max) {}
+
+    public record Equipment(String id, String name) {}
 }

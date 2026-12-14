@@ -8,7 +8,7 @@ public class Lobby {
 
     private final LobbyId id;
     private final List<Member> members;
-    private final LobbyState state;
+    private LobbyState state;
 
     public Lobby(LobbyId id, List<Member> members, LobbyState state) {
         if (id == null || state == null) {
@@ -27,7 +27,13 @@ public class Lobby {
 
     public synchronized LobbyState state() { return state; }
 
-    public synchronized PlayerId hostId() { return members.get(0).playerId(); }
+    public synchronized PlayerId hostId() {
+        if (state == LobbyState.CLOSED) {
+            throw new LobbyClosedException();
+        }
+
+        return members.get(0).playerId();
+    }
 
     public synchronized List<Member> members() { return List.copyOf(members); }
 
@@ -48,6 +54,10 @@ public class Lobby {
     private void requireNotStarted() {
         if (state == LobbyState.STARTED) {
             throw new GameAlreadyStartedException();
+        }
+
+        if (state == LobbyState.CLOSED) {
+            throw new LobbyClosedException();
         }
     }
 
@@ -80,5 +90,72 @@ public class Lobby {
             throw new InvalidLobbyException("un lobby accueille au plus " + MAX_PLAYERS + " joueurs");
         }
         return members;
+    }
+
+    public synchronized boolean containsMember(PlayerId player) {
+        return members.stream()
+                .anyMatch(member -> member.is(player));
+    }
+
+    public synchronized void join(PlayerId player) {
+        requireNotStarted();
+
+        if (containsMember(player)) {
+            throw new AlreadyMemberException(player);
+        }
+
+        if (members.size() >= MAX_PLAYERS) {
+            throw new LobbyFullException();
+        }
+
+        members.add(Member.withoutHero(player));
+    }
+
+    public synchronized void leave(PlayerId player) {
+        requireNotStarted();
+
+        int position = positionOf(player);
+
+        members.remove(position);
+
+        if (members.isEmpty()) {
+            state = LobbyState.CLOSED;
+        }
+    }
+
+    public synchronized boolean isClosed() {
+        return state == LobbyState.CLOSED;
+    }
+
+    public synchronized boolean isJoinable() {
+        return state == LobbyState.OPEN
+                && members.size() < MAX_PLAYERS;
+    }
+
+    public synchronized List<LobbyHero> prepareStart(
+            PlayerId caller,
+            ActiveGames activeGames
+    ) {
+        requireNotStarted();
+
+        if (!hostId().equals(caller)) {
+            throw new NotHostException();
+        }
+
+        List<LobbyHero> selectedHeroes = members.stream()
+                .map(member -> member.hero()
+                        .orElseThrow(PlayersNotReadyException::new))
+                .toList();
+
+        selectedHeroes.forEach(
+                hero -> requireAvailable(hero, activeGames)
+        );
+
+        return selectedHeroes;
+    }
+
+    public synchronized void markStarted() {
+        requireNotStarted();
+        state = LobbyState.STARTED;
     }
 }
