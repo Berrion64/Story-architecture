@@ -1,0 +1,320 @@
+package epic.hero.api;
+
+import static com.google.common.truth.Truth.assertThat;
+import static epic.hero.api.fixtures.CreateHeroRequestBuilder.CHOSEN_MAXIMUM;
+import static epic.hero.api.fixtures.CreateHeroRequestBuilder.CHOSEN_MINIMUM;
+import static epic.hero.api.fixtures.CreateHeroRequestBuilder.aHeroRequest;
+import static epic.hero.api.fixtures.PlayerFixture.ARIA_ID;
+import static epic.hero.api.fixtures.PlayerFixture.ARIA_TOKEN;
+import static epic.hero.api.fixtures.PlayerFixture.BRAM_TOKEN;
+import static epic.hero.api.fixtures.PlayerFixture.UNKNOWN_TOKEN;
+
+import epic.hero.infrastructure.DemoData;
+import epic.hero.infrastructure.InMemoryStorage;
+import epic.hero.installer.HeroInstaller;
+import jakarta.ws.rs.client.Entity;
+import jakarta.ws.rs.core.Application;
+import jakarta.ws.rs.core.HttpHeaders;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import org.glassfish.jersey.server.ResourceConfig;
+import org.glassfish.jersey.test.JerseyTest;
+import org.glassfish.jersey.test.TestProperties;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class HeroResourceTest extends JerseyTest {
+
+    @Override
+    protected Application configure() {
+        forceSet(TestProperties.CONTAINER_PORT, "0");
+        return new HeroInstaller(DemoData.seed(InMemoryStorage.empty())).install(new ResourceConfig());
+    }
+
+    @BeforeEach
+    void startServer() throws Exception {
+        super.setUp();
+    }
+
+    @AfterEach
+    void stopServer() throws Exception {
+        super.tearDown();
+    }
+
+    @Test
+    void createHero_validRequest_returns201WithLocation() {
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().build());
+
+        assertThat(response.getStatus()).isEqualTo(201);
+        assertThat(response.getLocation()).isNotNull();
+    }
+
+    @Test
+    void createHero_validRequest_locationPointsToTheCreatedHero() {
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().build());
+
+        HeroResponse hero = response.readEntity(HeroResponse.class);
+
+        assertThat(response.getLocation().getPath()).endsWith("/heroes/" + hero.id());
+    }
+
+    @Test
+    void createHero_validRequest_returnsTheSheetOfTheNewHero() {
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().build());
+
+        HeroResponse hero = response.readEntity(HeroResponse.class);
+
+        assertThat(hero.id()).isNotEmpty();
+        assertThat(hero.playerId()).isEqualTo(ARIA_ID);
+        assertThat(hero.name()).isEqualTo("Borin");
+        assertThat(hero.species()).isEqualTo("DWARF");
+        assertThat(hero.heroClass()).isEqualTo("WARRIOR");
+        assertThat(hero.level()).isEqualTo(1);
+        assertThat(hero.experience()).isEqualTo(0);
+    }
+
+    @Test
+    void createHero_validRequest_addsTheSpeciesBonusesAndShowsTheModifiers() {
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().build());
+
+        HeroResponse hero = response.readEntity(HeroResponse.class);
+
+        assertThat(hero.abilities().strength()).isEqualTo(new HeroResponse.Ability(16, 3));
+        assertThat(hero.abilities().dexterity()).isEqualTo(new HeroResponse.Ability(12, 1));
+        assertThat(hero.abilities().constitution()).isEqualTo(new HeroResponse.Ability(16, 3));
+        assertThat(hero.abilities().intelligence()).isEqualTo(new HeroResponse.Ability(8, -1));
+        assertThat(hero.abilities().wisdom()).isEqualTo(new HeroResponse.Ability(10, 0));
+        assertThat(hero.abilities().charisma()).isEqualTo(new HeroResponse.Ability(10, 0));
+    }
+
+    @Test
+    void createHero_validRequest_startsAtFullHitPoints() {
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().build());
+
+        HeroResponse hero = response.readEntity(HeroResponse.class);
+
+        assertThat(hero.hitPoints()).isEqualTo(new HeroResponse.HitPoints(15, 15));
+    }
+
+    @Test
+    void createHero_warrior_isEquippedAndHasTheStarterItemsInItsInventory() {
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().build());
+
+        HeroResponse hero = response.readEntity(HeroResponse.class);
+
+        HeroResponse.Equipment longsword = new HeroResponse.Equipment("longsword", "Épée longue");
+        HeroResponse.Equipment chainMail = new HeroResponse.Equipment("chain-mail", "Armure de mailles");
+        assertThat(hero.weapon()).isEqualTo(longsword);
+        assertThat(hero.armor()).isEqualTo(chainMail);
+        assertThat(hero.inventory()).containsExactly(longsword, chainMail).inOrder();
+    }
+
+    @Test
+    void createHero_ranger_receivesABowAndLeatherArmor() {
+        CreateHeroRequest request = aHeroRequest().ofSpecies("ELF").ofClass("RANGER").build();
+
+        HeroResponse hero = postHero(ARIA_TOKEN, request).readEntity(HeroResponse.class);
+
+        assertThat(hero.weapon()).isEqualTo(new HeroResponse.Equipment("bow", "Arc"));
+        assertThat(hero.armor()).isEqualTo(new HeroResponse.Equipment("leather-armor", "Armure de cuir"));
+    }
+
+    @Test
+    void createHero_orcWithIntelligenceAtChosenMinimum_endsWithTwo() {
+        CreateHeroRequest request = aHeroRequest().ofSpecies("ORC").withIntelligence(CHOSEN_MINIMUM).build();
+
+        HeroResponse hero = postHero(ARIA_TOKEN, request).readEntity(HeroResponse.class);
+
+        assertThat(hero.abilities().intelligence().score()).isEqualTo(CHOSEN_MINIMUM - 1);
+    }
+
+    @Test
+    void createHero_aPlayerCanCreateSeveralHeroes() {
+        Response first = postHero(ARIA_TOKEN, aHeroRequest().withName("Borin").build());
+        Response second = postHero(ARIA_TOKEN, aHeroRequest().withName("Dwalin").build());
+
+        assertThat(first.getStatus()).isEqualTo(201);
+        assertThat(second.getStatus()).isEqualTo(201);
+    }
+
+    @Test
+    void createHero_acceptsTheDocumentedJson() throws IOException {
+        Response response = postRaw(ARIA_TOKEN, readJson("borin.json"));
+
+        assertThat(response.getStatus()).isEqualTo(201);
+    }
+
+    @Test
+    void createHero_withoutToken_returns401() {
+        Response response = target("/heroes").request(MediaType.APPLICATION_JSON)
+                .post(Entity.json(aHeroRequest().build()));
+
+        assertError(response, 401, "NOT_AUTHENTICATED");
+    }
+
+    @Test
+    void createHero_unknownToken_returns401() {
+        Response response = postHero(UNKNOWN_TOKEN, aHeroRequest().build());
+
+        assertError(response, 401, "NOT_AUTHENTICATED");
+    }
+
+    @Test
+    void createHero_withoutName_returns400() {
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().withName(null).build());
+
+        assertError(response, 400, "INVALID_REQUEST");
+    }
+
+    @Test
+    void createHero_withoutSpecies_returns400() {
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().ofSpecies(null).build());
+
+        assertError(response, 400, "INVALID_REQUEST");
+    }
+
+    @Test
+    void createHero_withoutAbilities_returns400() {
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().withoutAbilities().build());
+
+        assertError(response, 400, "INVALID_REQUEST");
+    }
+
+    @Test
+    void createHero_withoutOneAbilityScore_returns400() {
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().withStrength(null).build());
+
+        assertError(response, 400, "INVALID_REQUEST");
+    }
+
+    @Test
+    void createHero_unknownSpecies_returns400() {
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().ofSpecies("GOBLIN").build());
+
+        assertError(response, 400, "INVALID_REQUEST");
+    }
+
+    @Test
+    void createHero_unknownClass_returns400() {
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().ofClass("MAGE").build());
+
+        assertError(response, 400, "INVALID_REQUEST");
+    }
+
+    @Test
+    void createHero_malformedJson_returns400() {
+        Response response = postRaw(ARIA_TOKEN, "{\"name\": ");
+
+        assertError(response, 400, "INVALID_REQUEST");
+    }
+
+    @Test
+    void createHero_emptyBody_returns400() {
+        Response response = postRaw(ARIA_TOKEN, "");
+
+        assertError(response, 400, "INVALID_REQUEST");
+    }
+
+    @Test
+    void createHero_blankName_returns422() {
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().withName("   ").build());
+
+        assertError(response, 422, "INVALID_HERO_NAME");
+    }
+
+    @Test
+    void createHero_nameWithDigits_returns422() {
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().withName("Borin2").build());
+
+        assertError(response, 422, "INVALID_HERO_NAME");
+    }
+
+    @Test
+    void createHero_chosenScoreBelowMinimum_returns422() {
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().withStrength(CHOSEN_MINIMUM - 1).build());
+
+        assertError(response, 422, "INVALID_ABILITY_SCORE");
+    }
+
+    @Test
+    void createHero_chosenScoreAboveMaximum_returns422() {
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().withStrength(CHOSEN_MAXIMUM + 1).build());
+
+        assertError(response, 422, "INVALID_ABILITY_SCORE");
+    }
+
+    @Test
+    void createHero_nameTakenByAnotherPlayer_returns409() {
+        Response response = postHero(BRAM_TOKEN, aHeroRequest().withName("Thorin").build());
+
+        assertError(response, 409, "HERO_NAME_TAKEN");
+    }
+
+    @Test
+    void createHero_nameTakenByTheSamePlayer_returns409() {
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().withName("Thorin").build());
+
+        assertError(response, 409, "HERO_NAME_TAKEN");
+    }
+
+    @Test
+    void createHero_nameTakenInAnotherCase_returns409() {
+        Response response = postHero(BRAM_TOKEN, aHeroRequest().withName("tHORIN").build());
+
+        assertError(response, 409, "HERO_NAME_TAKEN");
+    }
+
+    @Test
+    void createHero_afterARefusedRequest_theNameIsStillFree() {
+        postHero(ARIA_TOKEN, aHeroRequest().withStrength(CHOSEN_MAXIMUM + 1).build());
+
+        Response response = postHero(ARIA_TOKEN, aHeroRequest().build());
+
+        assertThat(response.getStatus()).isEqualTo(201);
+    }
+
+    @Test
+    void createHero_nameOfAHeroCreatedThroughTheApi_isTakenToo() {
+        postHero(ARIA_TOKEN, aHeroRequest().build());
+
+        Response response = postHero(BRAM_TOKEN, aHeroRequest().build());
+
+        assertError(response, 409, "HERO_NAME_TAKEN");
+    }
+
+    @Test
+    void unknownRoute_returns404() {
+        Response response = target("/unknown").request(MediaType.APPLICATION_JSON).get();
+
+        assertThat(response.getStatus()).isEqualTo(404);
+    }
+
+    private Response postHero(String token, CreateHeroRequest request) {
+        return target("/heroes").request(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.AUTHORIZATION, token)
+                .post(Entity.json(request));
+    }
+
+    private Response postRaw(String token, String json) {
+        return target("/heroes").request(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.AUTHORIZATION, token)
+                .post(Entity.entity(json, MediaType.APPLICATION_JSON));
+    }
+
+    private void assertError(Response response, int status, String code) {
+        assertThat(response.getStatus()).isEqualTo(status);
+        ErrorResponse error = response.readEntity(ErrorResponse.class);
+        assertThat(error.error()).isEqualTo(code);
+        assertThat(error.description()).isNotEmpty();
+    }
+
+    private String readJson(String file) throws IOException {
+        try (InputStream in = getClass().getResourceAsStream("/json/" + file)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+}

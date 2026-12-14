@@ -1,0 +1,36 @@
+package epic.hero.infrastructure;
+
+import epic.hero.domain.Hero;
+import epic.hero.domain.HeroId;
+import epic.hero.domain.HeroNameTakenException;
+import epic.hero.domain.HeroRepository;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public class InMemoryHeroRepository implements HeroRepository {
+    private final Map<HeroId, Hero> heroes = new LinkedHashMap<>();
+    private long sequence;
+
+    @Override
+    public synchronized HeroId nextId() {
+        HeroId candidate;
+        do {
+            candidate = new HeroId("h-" + ++sequence);
+        } while (heroes.containsKey(candidate));
+        return candidate;
+    }
+
+    @Override
+    public synchronized void save(Hero hero) {
+        if (isNameTakenByAnotherHero(hero)) {
+            throw new HeroNameTakenException(hero.name());
+        }
+        heroes.put(hero.id(), hero);
+    }
+
+    private boolean isNameTakenByAnotherHero(Hero hero) {
+        return heroes.values().stream()
+                .filter(existing -> !existing.equals(hero))
+                .anyMatch(existing -> hero.name().isSameAs(existing.name()));
+    }
+}

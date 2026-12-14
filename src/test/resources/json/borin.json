@@ -1,0 +1,13 @@
+{
+  "name": "Borin",
+  "species": "DWARF",
+  "heroClass": "WARRIOR",
+  "abilities": {
+    "strength": 15,
+    "dexterity": 12,
+    "constitution": 14,
+    "intelligence": 8,
+    "wisdom": 10,
+    "charisma": 10
+  }
+}
