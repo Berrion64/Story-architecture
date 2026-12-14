@@ -13,4 +13,11 @@ public record HitPoints(int current, int max) {
         int max = Math.max(1, base + constitutionModifier);
         return new HitPoints(max, max);
     }
+
+    public HitPoints increaseBy(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Hit points increase cannot be negative");
+        }
+        return new HitPoints(current + amount, max + amount);
+    }
 }

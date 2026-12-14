@@ -11,17 +11,30 @@ import java.util.*;
 public final class InMemoryHeroRepository implements HeroRepository {
 
     private final Map<HeroId, Hero> heroes = new LinkedHashMap<>();
-    private final Set<String> names = new HashSet<>();
+    private final Map<String, HeroId> heroIdsByName = new HashMap<>();
 
     @Override
     public synchronized void add(Hero hero) {
         if (heroes.containsKey(hero.getId())) {
             throw new IllegalArgumentException("Duplicate hero ID");
         }
-        if (!names.add(hero.getName().uniquenessKey())) {
+        String nameKey = hero.getName().uniquenessKey();
+        if (heroIdsByName.containsKey(nameKey)) {
             throw new DuplicateHeroNameException();
         }
         heroes.put(hero.getId(), hero);
+        heroIdsByName.put(nameKey, hero.getId());
+    }
+
+    @Override
+    public synchronized void save(Hero hero) {
+        String nameKey = hero.getName().uniquenessKey();
+        HeroId existingOwner = heroIdsByName.get(nameKey);
+        if (existingOwner != null && !existingOwner.equals(hero.getId())) {
+            throw new DuplicateHeroNameException();
+        }
+        heroes.put(hero.getId(), hero);
+        heroIdsByName.put(nameKey, hero.getId());
     }
 
     @Override
