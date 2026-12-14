@@ -1,5 +1,7 @@
 package epic.domain.heros;
 
+import epic.domain.hero.heroClass.HeroClass;
+
 public enum ClasseHeros {
     GUERRIER("Guerrier", 12),
     RODEUR("Rôdeur", 10),
@@ -14,6 +16,15 @@ public enum ClasseHeros {
     ClasseHeros(String nom, int pvBase) {
         this.nom = nom;
         this.pvBase = pvBase;
+    }
+
+    public static ClasseHeros depuis(HeroClass heroClass) {
+        return switch (heroClass) {
+            case WARRIOR -> GUERRIER;
+            case RANGER -> RODEUR;
+            case MAGE -> MAGE;
+            case CLERIC -> CLERC;
+        };
     }
 
     public String getNom() { return nom; }

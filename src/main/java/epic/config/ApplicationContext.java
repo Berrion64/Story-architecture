@@ -69,6 +69,8 @@ public class ApplicationContext {
         epicInstaller.installerRepos(config);
         epicInstaller.installerParties(config);
         epicInstaller.installerRencontres(config);
+        epicInstaller.installerRecompenses(config);
+        epicInstaller.installerJournal(config);
 
         return config;
     }

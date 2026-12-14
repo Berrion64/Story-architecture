@@ -2,11 +2,13 @@ package epic.installer;
 
 import epic.api.error.PlayerHeroErrorMappers;
 import epic.api.hero.resource.HeroResource;
+import epic.api.hero.resource.MyHeroesResource;
 import epic.api.player.resource.PlayerResource;
 import epic.api.security.AuthenticationFilter;
 import epic.api.session.resource.SessionResource;
 import epic.application.hero.consultation.details.GetHero;
 import epic.application.hero.consultation.list.ListHeroes;
+import epic.application.hero.consultation.sheet.GetHeroSheet;
 import epic.application.hero.creation.CreateHero;
 import epic.application.player.consultation.GetPlayerProfile;
 import epic.application.player.creation.CreatePlayer;
@@ -83,21 +85,30 @@ public final class PlayerHeroInstaller {
                 )
         );
 
-        config.register(new HeroResource(
-                new CreateHero(
-                        players,
-                        heroes,
-                        new HeroFactory(
-                                new EquipementInitial(
-                                        catalogue,
-                                        new Equipement(
-                                                RestrictionsClasse.parDefaut()
-                                        )
+        CreateHero createHero = new CreateHero(
+                players,
+                heroes,
+                new HeroFactory(
+                        new EquipementInitial(
+                                catalogue,
+                                new Equipement(
+                                        RestrictionsClasse.parDefaut()
                                 )
                         )
-                ),
-                new ListHeroes(players, heroes),
+                )
+        );
+        ListHeroes listHeroes = new ListHeroes(players, heroes);
+
+        config.register(new HeroResource(
+                createHero,
+                listHeroes,
                 new GetHero(heroes)
+        ));
+
+        config.register(new MyHeroesResource(
+                createHero,
+                listHeroes,
+                new GetHeroSheet(heroes)
         ));
 
         config.register(PlayerHeroErrorMappers.Invalid.class);
@@ -111,5 +122,8 @@ public final class PlayerHeroInstaller {
         config.register(PlayerHeroErrorMappers.DuplicatePseudonym.class);
         config.register(PlayerHeroErrorMappers.DuplicateEmail.class);
         config.register(PlayerHeroErrorMappers.PasswordTooShort.class);
+        config.register(PlayerHeroErrorMappers.InvalidHeroName.class);
+        config.register(PlayerHeroErrorMappers.InvalidAbilityScore.class);
+        config.register(PlayerHeroErrorMappers.HeroNotFound.class);
     }
 }

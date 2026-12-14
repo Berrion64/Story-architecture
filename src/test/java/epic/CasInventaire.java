@@ -9,7 +9,7 @@ import epic.application.inventaire.JeterObjet;
 import epic.application.inventaire.ObjetOutput;
 import epic.application.inventaire.PotionOutput;
 import epic.application.inventaire.UtiliserPotion;
-import epic.domain.heros.DepotHeros;
+import epic.domain.hero.repository.HeroRepository;
 import epic.domain.heros.Equipement;
 import epic.domain.heros.Potions;
 
@@ -19,11 +19,11 @@ final class CasInventaire {
     private final UtiliserPotion utiliserPotion;
     private final JeterObjet jeter;
 
-    CasInventaire(DepotHeros heros, ActionsHorsCombat horsCombat, Equipement equipement, Potions potions) {
-        this.consulter = new ConsulterInventaire(heros);
-        this.equiper = new EquiperObjet(heros, horsCombat, equipement);
-        this.utiliserPotion = new UtiliserPotion(heros, horsCombat, potions);
-        this.jeter = new JeterObjet(heros, horsCombat);
+    CasInventaire(HeroRepository heroes, ActionsHorsCombat horsCombat, Equipement equipement, Potions potions) {
+        this.consulter = new ConsulterInventaire(heroes);
+        this.equiper = new EquiperObjet(heroes, horsCombat, equipement);
+        this.utiliserPotion = new UtiliserPotion(heroes, horsCombat, potions);
+        this.jeter = new JeterObjet(heroes, horsCombat);
     }
 
     InventaireOutput consulter(String herosId) {

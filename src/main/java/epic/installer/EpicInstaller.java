@@ -28,8 +28,9 @@ import epic.domain.heros.Equipement;
 import epic.domain.heros.Potions;
 import epic.domain.heros.RestrictionsClasse;
 import epic.domain.progression.ServiceProgression;
-import epic.domain.progression.TableNiveaux;
 import epic.domain.recompense.EnregistrementRecompenses;
+import epic.domain.recompense.TableRecompenses;
+import epic.infrastructure.RencontresRemporteesParCombat;
 import epic.infrastructure.DepotsMemoire;
 import epic.infrastructure.Stockage;
 import org.glassfish.jersey.jackson.JacksonFeature;
@@ -45,13 +46,7 @@ public class EpicInstaller {
     private final Des des;
     private final HeroRepository heroes;
 
-    public EpicInstaller(Stockage stockage, Des des) {
-        this(stockage, des, null);
-    }
-
     public ResourceConfig installerRepos(ResourceConfig config) {
-        java.util.Objects.requireNonNull(heroes);
-
         config.register(repos());
 
         return config;
@@ -76,18 +71,16 @@ public class EpicInstaller {
             Des des,
             HeroRepository heroes
     ) {
-        this.stockage = stockage;
-        this.des = des;
-        this.heroes = heroes;
+        this.stockage = java.util.Objects.requireNonNull(stockage);
+        this.des = java.util.Objects.requireNonNull(des);
+        this.heroes = java.util.Objects.requireNonNull(heroes);
     }
 
     public ResourceConfig installer(ResourceConfig config) {
         config.register(JacksonFeature.withoutExceptionMappers());
-        if (heroes != null) {
-            config.register(inventaire());
-        }
-        config.register(new JournalResource(new ConsulterJournal(stockage.depots(), stockage.journal())));
-        config.register(recompenses());
+        config.register(inventaire());
+        installerJournal(config);
+        installerRecompenses(config);
         config.register(new ErreurJeuMapper());
         config.register(new ValidationMapper());
         config.register(new JsonInvalideMapper());
@@ -130,14 +123,39 @@ public class EpicInstaller {
         );
     }
 
-    private RecompensesResource recompenses() {
+    public ResourceConfig installerJournal(ResourceConfig config) {
+        java.util.Objects.requireNonNull(heroes);
+
+        config.register(new JournalResource(
+                new ConsulterJournal(stockage.depots(), stockage.journal()),
+                new AutorisationPartie(stockage.depots(), heroes)
+        ));
+
+        return config;
+    }
+
+    public ResourceConfig installerRecompenses(ResourceConfig config) {
+        java.util.Objects.requireNonNull(heroes);
+
         DepotsMemoire depots = stockage.depots();
-        EnregistrementRecompenses enregistrement = new EnregistrementRecompenses(stockage.catalogue(), stockage.registre());
-        ServiceProgression progression = new ServiceProgression(TableNiveaux.parDefaut());
-        return new RecompensesResource(
-                new RecupererRecompenses(depots, depots, depots, enregistrement, progression, stockage.journal()),
+        EnregistrementRecompenses enregistrement =
+                new EnregistrementRecompenses(stockage.catalogue(), stockage.registre());
+
+        config.register(new RecompensesResource(
+                new RecupererRecompenses(
+                        depots,
+                        heroes,
+                        new RencontresRemporteesParCombat(depots, depots, TableRecompenses.parDefaut()),
+                        enregistrement,
+                        new ServiceProgression(),
+                        stockage.journal()
+                ),
                 new ConsulterButin(depots, stockage.registre()),
-                new AttribuerButin(depots, depots, stockage.registre(), stockage.journal()));
+                new AttribuerButin(depots, heroes, stockage.registre(), stockage.journal()),
+                new AutorisationPartie(depots, heroes)
+        ));
+
+        return config;
     }
 
     public ResourceConfig installerParties(ResourceConfig config) {

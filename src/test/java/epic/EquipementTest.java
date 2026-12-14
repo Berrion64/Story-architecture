@@ -2,11 +2,11 @@ package epic;
 
 import epic.domain.erreur.CodeErreur;
 import epic.domain.erreur.ErreurJeu;
-import epic.domain.heros.Caracteristique;
+import epic.domain.hero.ability.Ability;
 import epic.domain.heros.CatalogueObjets;
-import epic.domain.heros.ClasseHeros;
+import epic.domain.hero.heroClass.HeroClass;
 import epic.domain.heros.Equipement;
-import epic.domain.heros.Heros;
+import epic.domain.hero.entity.Hero;
 import epic.domain.heros.Objet;
 import epic.domain.heros.RestrictionsClasse;
 import epic.infrastructure.CatalogueMemoire;
@@ -26,14 +26,14 @@ class EquipementTest {
     private final CatalogueObjets catalogue = CatalogueMemoire.parDefaut();
     private final Equipement equipement = new Equipement(RestrictionsClasse.parDefaut());
 
-    private Objet donner(Heros heros, String cle) {
+    private Objet donner(Hero heros, String cle) {
         Objet objet = catalogue.creer(cle);
         heros.ajouterObjet(objet);
         return objet;
     }
 
-    private Set<String> equipementsUtilisablesPar(ClasseHeros classe) {
-        Heros heros = HerosMock.creer(classe);
+    private Set<String> equipementsUtilisablesPar(HeroClass classe) {
+        Hero heros = HeroMock.creer(classe);
         Set<String> utilisables = new TreeSet<>();
         for (String cle : TOUS_LES_EQUIPEMENTS) {
             Objet objet = donner(heros, cle);
@@ -44,7 +44,7 @@ class EquipementTest {
         return utilisables;
     }
 
-    private boolean peutEquiper(Heros heros, Objet objet) {
+    private boolean peutEquiper(Hero heros, Objet objet) {
         try {
             equipement.equiper(heros, objet.id());
             return true;
@@ -56,25 +56,25 @@ class EquipementTest {
 
     @Test void guerrier_armesDeMeleeEtArmuresLegeresEtLourdes() {
         assertEquals(Set.of("epee_longue", "hache", "masse", "dague", "baton", "armure_cuir", "armure_mailles"),
-                equipementsUtilisablesPar(ClasseHeros.GUERRIER));
+                equipementsUtilisablesPar(HeroClass.WARRIOR));
     }
 
     @Test void rodeur_arcsDaguesEpeesEtArmuresLegeres() {
         assertEquals(Set.of("arc", "dague", "epee_longue", "armure_cuir"),
-                equipementsUtilisablesPar(ClasseHeros.RODEUR));
+                equipementsUtilisablesPar(HeroClass.RANGER));
     }
 
     @Test void mage_baton_dagueEtAucuneArmure() {
-        assertEquals(Set.of("baton", "dague"), equipementsUtilisablesPar(ClasseHeros.MAGE));
+        assertEquals(Set.of("baton", "dague"), equipementsUtilisablesPar(HeroClass.MAGE));
     }
 
     @Test void clerc_massesBatonsEtArmuresLegeresEtLourdes() {
         assertEquals(Set.of("masse", "baton", "armure_cuir", "armure_mailles"),
-                equipementsUtilisablesPar(ClasseHeros.CLERC));
+                equipementsUtilisablesPar(HeroClass.CLERIC));
     }
 
     @Test void equipementIncompatible_estRefuse_etLEquipementActuelNeChangePas() {
-        Heros mage = HerosMock.creer(ClasseHeros.MAGE);
+        Hero mage = HeroMock.creer(HeroClass.MAGE);
         Objet baton = donner(mage, "baton");
         Objet epee = donner(mage, "epee_longue");
         Objet mailles = donner(mage, "armure_mailles");
@@ -88,7 +88,7 @@ class EquipementTest {
     }
 
     @Test void changerDArme_remplaceLArmePrecedente() {
-        Heros guerrier = HerosMock.guerrier();
+        Hero guerrier = HeroMock.guerrier();
         Objet epee = donner(guerrier, "epee_longue");
         Objet hache = donner(guerrier, "hache");
 
@@ -99,7 +99,7 @@ class EquipementTest {
     }
 
     @Test void changerDArmure_remplaceLArmurePrecedente() {
-        Heros guerrier = HerosMock.guerrier();
+        Hero guerrier = HeroMock.guerrier();
         Objet cuir = donner(guerrier, "armure_cuir");
         Objet mailles = donner(guerrier, "armure_mailles");
 
@@ -110,34 +110,35 @@ class EquipementTest {
     }
 
     @Test void equiperUnObjetAbsent_estRefuse() {
-        Heros guerrier = HerosMock.guerrier();
+        Hero guerrier = HeroMock.guerrier();
 
         assertEquals(CodeErreur.OBJET_INTROUVABLE, Erreurs.codeDe(() -> equipement.equiperArme(guerrier, "inconnu")));
     }
 
     @Test void equiperUneArmureCommeUneArme_estUneErreurDeType() {
-        Heros guerrier = HerosMock.guerrier();
+        Hero guerrier = HeroMock.guerrier();
         Objet cuir = donner(guerrier, "armure_cuir");
 
         assertEquals(CodeErreur.TYPE_OBJET_INVALIDE, Erreurs.codeDe(() -> equipement.equiperArme(guerrier, cuir.id())));
     }
 
     @Test void equiperUneArmeCommeUneArmure_estUneErreurDeType() {
-        Heros guerrier = HerosMock.guerrier();
+        Hero guerrier = HeroMock.guerrier();
         Objet epee = donner(guerrier, "epee_longue");
 
-        assertEquals(CodeErreur.TYPE_OBJET_INVALIDE, Erreurs.codeDe(() -> equipement.equiperArmure(guerrier, epee.id())));
+        assertEquals(CodeErreur.TYPE_OBJET_INVALIDE,
+                Erreurs.codeDe(() -> equipement.equiperArmure(guerrier, epee.id())));
     }
 
     @Test void uneInstanceDePotionNEstPasEquipable() {
-        Heros guerrier = HerosMock.guerrier();
+        Hero guerrier = HeroMock.guerrier();
         Objet potion = donner(guerrier, "potion_soin");
 
         assertEquals(CodeErreur.TYPE_OBJET_INVALIDE, Erreurs.codeDe(() -> equipement.equiper(guerrier, potion.id())));
     }
 
     @Test void equiperSelonLaNature_placeLArmeOuLArmureAuBonEndroit() {
-        Heros guerrier = HerosMock.guerrier();
+        Hero guerrier = HeroMock.guerrier();
         Objet epee = donner(guerrier, "epee_longue");
         Objet cuir = donner(guerrier, "armure_cuir");
 
@@ -148,8 +149,8 @@ class EquipementTest {
         assertEquals(cuir.id(), equipement.getArmureEquipee(guerrier).orElseThrow().id());
     }
 
-    private Heros guerrierAvecDexterite(int dexterite) {
-        return HerosMock.avecCaracteristique(ClasseHeros.GUERRIER, Caracteristique.DEXTERITE, dexterite);
+    private Hero guerrierAvecDexterite(int dexterite) {
+        return HeroMock.avecCaracteristique(HeroClass.WARRIOR, Ability.DEXTERITY, dexterite);
     }
 
     @Test void caSansArmure_10PlusModificateurDeDexterite() {
@@ -159,16 +160,16 @@ class EquipementTest {
     }
 
     @Test void caArmureDeCuir_11PlusModificateurDeDexterite() {
-        Heros guerrier = guerrierAvecDexterite(14);
+        Hero guerrier = guerrierAvecDexterite(14);
         equipement.equiperArmure(guerrier, donner(guerrier, "armure_cuir").id());
 
         assertEquals(13, equipement.getCABase(guerrier));
     }
 
     @Test void caArmureDeMailles_16SansBonusDeDexterite() {
-        Heros dexterite18 = guerrierAvecDexterite(18);
+        Hero dexterite18 = guerrierAvecDexterite(18);
         equipement.equiperArmure(dexterite18, donner(dexterite18, "armure_mailles").id());
-        Heros dexterite8 = guerrierAvecDexterite(8);
+        Hero dexterite8 = guerrierAvecDexterite(8);
         equipement.equiperArmure(dexterite8, donner(dexterite8, "armure_mailles").id());
 
         assertEquals(16, equipement.getCABase(dexterite18));
@@ -176,7 +177,7 @@ class EquipementTest {
     }
 
     @Test void retirerLArmureRedonneLaCASansArmure() {
-        Heros guerrier = guerrierAvecDexterite(12);
+        Hero guerrier = guerrierAvecDexterite(12);
         Objet mailles = donner(guerrier, "armure_mailles");
         equipement.equiperArmure(guerrier, mailles.id());
 

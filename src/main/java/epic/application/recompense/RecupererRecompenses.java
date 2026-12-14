@@ -1,7 +1,8 @@
 package epic.application.recompense;
 
-import epic.domain.heros.DepotHeros;
-import epic.domain.heros.Heros;
+import epic.application.inventaire.RechercheHero;
+import epic.domain.hero.entity.Hero;
+import epic.domain.hero.repository.HeroRepository;
 import epic.domain.journal.Journal;
 import epic.domain.partie.DepotParties;
 import epic.domain.partie.Partie;
@@ -18,17 +19,17 @@ import java.util.List;
 
 public class RecupererRecompenses {
     private final DepotParties parties;
-    private final DepotHeros herosDepot;
+    private final RechercheHero rechercheHero;
     private final RencontresRemportees rencontres;
     private final EnregistrementRecompenses enregistrement;
     private final ServiceProgression progression;
     private final Journal journal;
 
-    public RecupererRecompenses(DepotParties parties, DepotHeros herosDepot, RencontresRemportees rencontres,
+    public RecupererRecompenses(DepotParties parties, HeroRepository heroes, RencontresRemportees rencontres,
                                 EnregistrementRecompenses enregistrement, ServiceProgression progression,
                                 Journal journal) {
         this.parties = parties;
-        this.herosDepot = herosDepot;
+        this.rechercheHero = new RechercheHero(heroes);
         this.rencontres = rencontres;
         this.enregistrement = enregistrement;
         this.progression = progression;
@@ -38,7 +39,7 @@ public class RecupererRecompenses {
     public RecompensesOutput executer(RecupererRecompensesCommande commande) {
         Partie partie = parties.obtenirPartie(commande.partieId());
         Rencontre rencontre = trouverRencontreRemportee(commande);
-        List<Heros> participants = herosDepot.obtenirGroupe(partie.getGroupe());
+        List<Hero> participants = partie.getGroupe().stream().map(rechercheHero::obtenir).toList();
         List<ButinEnAttente> butin = enregistrement.enregistrer(partie.getId(), rencontre);
         List<ResultatXp> experience = progression.distribuerXp(participants, rencontre.xpTotal());
         journaliser(partie.getId(), rencontre, experience, butin);

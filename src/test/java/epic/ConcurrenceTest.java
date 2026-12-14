@@ -3,8 +3,8 @@ package epic;
 import epic.application.recompense.ButinOutput;
 import epic.domain.erreur.CodeErreur;
 import epic.domain.erreur.ErreurJeu;
-import epic.domain.heros.ClasseHeros;
-import epic.domain.heros.Heros;
+import epic.domain.hero.heroClass.HeroClass;
+import epic.domain.hero.entity.Hero;
 import epic.domain.heros.Inventaire;
 import org.junit.jupiter.api.Test;
 
@@ -52,7 +52,7 @@ class ConcurrenceTest {
     }
 
     @Test void desRecuperationsSimultanees_neDistribuentLXpQuUneFois() throws InterruptedException {
-        Heros guerrier = jeu.heros(ClasseHeros.GUERRIER);
+        Hero guerrier = jeu.hero(HeroClass.WARRIOR);
         jeu.partie("p1", guerrier);
         jeu.rencontreRemportee("p1", "r1", 100, "potion_soin");
 
@@ -60,12 +60,12 @@ class ConcurrenceTest {
 
         assertEquals(1, bilan.get("OK"));
         assertEquals(REQUETES - 1, bilan.get(CodeErreur.RECOMPENSE_DEJA_RECUPEREE.name()));
-        assertEquals(100, guerrier.getXp());
+        assertEquals(100, guerrier.getExperience());
         assertEquals(1, jeu.consulterButin("p1").size());
     }
 
     @Test void desAjoutsSimultanes_neDepassentJamaisLaCapacite() throws InterruptedException {
-        Heros guerrier = jeu.heros(ClasseHeros.GUERRIER);
+        Hero guerrier = jeu.hero(HeroClass.WARRIOR);
 
         Map<String, Integer> bilan = enParallele(i -> jeu.donner(guerrier, "dague"));
 
@@ -75,14 +75,14 @@ class ConcurrenceTest {
     }
 
     @Test void unMemeButinAttribueSimultanementADesHerosDifferents_nEstDonneQuUneFois() throws InterruptedException {
-        List<Heros> groupe = List.of(jeu.heros(ClasseHeros.GUERRIER), jeu.heros(ClasseHeros.CLERC));
-        jeu.partie("p1", groupe.toArray(Heros[]::new));
+        List<Hero> groupe = List.of(jeu.hero(HeroClass.WARRIOR), jeu.hero(HeroClass.CLERIC));
+        jeu.partie("p1", groupe.toArray(Hero[]::new));
         jeu.rencontreRemportee("p1", "r1", 0, "potion_soin");
         jeu.recuperer("p1", "r1");
         ButinOutput potion = jeu.consulterButin("p1").get(0);
 
         Map<String, Integer> bilan = enParallele(i ->
-                jeu.attribuer("p1", potion.id(), groupe.get(i % groupe.size()).getId()));
+                jeu.attribuer("p1", potion.id(), groupe.get(i % groupe.size()).getId().toString()));
 
         int objetsRecus = groupe.stream().mapToInt(heros -> heros.nombreObjets()).sum();
         assertEquals(1, objetsRecus);

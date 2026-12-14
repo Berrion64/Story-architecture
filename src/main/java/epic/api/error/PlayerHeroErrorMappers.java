@@ -1,9 +1,12 @@
 package epic.api.error;
 
+import epic.application.hero.consultation.HeroNotFoundException;
 import epic.application.player.consultation.PlayerNotFoundException;
 import epic.application.player.session.ForbiddenActionException;
 import epic.application.player.session.InvalidCredentialsException;
 import epic.application.player.session.NotAuthenticatedException;
+import epic.domain.hero.ability.InvalidAbilityScoreException;
+import epic.domain.hero.identity.InvalidHeroNameException;
 import epic.domain.hero.repository.DuplicateHeroNameException;
 import epic.domain.player.repository.DuplicateEmailException;
 import epic.domain.player.repository.DuplicatePseudonymException;
@@ -114,6 +117,33 @@ public final class PlayerHeroErrorMappers {
         public Response toResponse(PasswordTooShortException exception) {
             return Response.status(422)
                     .entity(new ErrorResponse("PASSWORD_TOO_SHORT", exception.getMessage()))
+                    .build();
+        }
+    }
+
+    public static final class InvalidHeroName implements ExceptionMapper<InvalidHeroNameException> {
+        @Override
+        public Response toResponse(InvalidHeroNameException exception) {
+            return Response.status(422)
+                    .entity(new ErrorResponse("INVALID_HERO_NAME", exception.getMessage()))
+                    .build();
+        }
+    }
+
+    public static final class InvalidAbilityScore implements ExceptionMapper<InvalidAbilityScoreException> {
+        @Override
+        public Response toResponse(InvalidAbilityScoreException exception) {
+            return Response.status(422)
+                    .entity(new ErrorResponse("INVALID_ABILITY_SCORE", exception.getMessage()))
+                    .build();
+        }
+    }
+
+    public static final class HeroNotFound implements ExceptionMapper<HeroNotFoundException> {
+        @Override
+        public Response toResponse(HeroNotFoundException exception) {
+            return Response.status(404)
+                    .entity(new ErrorResponse("HERO_NOT_FOUND", exception.getMessage()))
                     .build();
         }
     }

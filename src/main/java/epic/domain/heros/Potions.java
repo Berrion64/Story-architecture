@@ -12,33 +12,7 @@ public class Potions {
         this.des = des;
     }
 
-    public ResultatPotion utiliserPotionSoin(Heros heros, String objetId) {
-        PotionSoin potion = trouverPotion(heros, objetId);
-        exigerHerosEnEtatDAgir(heros);
-        int jet = potion.tirerSoin(des);
-        int pvRendus = heros.soigner(jet);
-        heros.retirerObjet(potion.id());
-        return new ResultatPotion(jet, pvRendus, heros.getPvActuels());
-    }
-
-    private static PotionSoin trouverPotion(Heros heros, String objetId) {
-        Objet objet = heros.trouverObjet(objetId);
-        if (!(objet instanceof PotionSoin potion)) {
-            throw new TypeObjetInvalideException(objet.nom(), "une potion de soin");
-        }
-        return potion;
-    }
-
-    private static void exigerHerosEnEtatDAgir(Heros heros) {
-        if (heros.estHorsCombat()) {
-            throw new HerosHorsCombatException(heros.getNom(), "utiliser de potion");
-        }
-    }
-
-    public ResultatPotion utiliserPotionSoin(
-            Hero hero,
-            String objetId
-    ) {
+    public ResultatPotion utiliserPotionSoin(Hero hero, String objetId) {
         PotionSoin potion = trouverPotion(hero, objetId);
 
         exigerHerosEnEtatDAgir(hero);
@@ -56,10 +30,7 @@ public class Potions {
         return new ResultatPotion(jet, pvRendus, pvActuels);
     }
 
-    private static PotionSoin trouverPotion(
-            Hero hero,
-            String objetId
-    ) {
+    private static PotionSoin trouverPotion(Hero hero, String objetId) {
         Objet objet = hero.trouverObjet(objetId);
 
         if (!(objet instanceof PotionSoin potion)) {

@@ -12,7 +12,7 @@ public record BaseAbilities(Map<Ability, Integer> scores) {
         }
         for (int score : scores.values()) {
             if (score < 3 || score > 18) {
-                throw new IllegalArgumentException("Base score must be 3 to 18");
+                throw new InvalidAbilityScoreException();
             }
         }
     }

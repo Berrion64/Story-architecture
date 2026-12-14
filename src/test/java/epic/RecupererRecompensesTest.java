@@ -2,8 +2,8 @@ package epic;
 
 import epic.application.recompense.RecompensesOutput;
 import epic.domain.erreur.CodeErreur;
-import epic.domain.heros.ClasseHeros;
-import epic.domain.heros.Heros;
+import epic.domain.hero.heroClass.HeroClass;
+import epic.domain.hero.entity.Hero;
 import epic.domain.partie.Rencontre;
 import epic.domain.progression.ExperienceNegativeException;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,14 +17,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RecupererRecompensesTest {
     private final ScenarioJeu jeu = new ScenarioJeu();
-    private Heros guerrier;
-    private Heros mage;
-    private Heros clerc;
+    private Hero guerrier;
+    private Hero mage;
+    private Hero clerc;
 
     @BeforeEach void preparerUnGroupeDeTrois() {
-        guerrier = jeu.heros(ClasseHeros.GUERRIER);
-        mage = jeu.heros(ClasseHeros.MAGE);
-        clerc = jeu.heros(ClasseHeros.CLERC);
+        guerrier = jeu.hero(HeroClass.WARRIOR);
+        mage = jeu.hero(HeroClass.MAGE);
+        clerc = jeu.hero(HeroClass.CLERIC);
         jeu.partie("p1", guerrier, mage, clerc);
     }
 
@@ -33,31 +33,31 @@ class RecupererRecompensesTest {
 
         RecompensesOutput resultat = jeu.recuperer("p1", "orc");
 
-        assertEquals(33, guerrier.getXp());
-        assertEquals(33, mage.getXp());
-        assertEquals(33, clerc.getXp());
+        assertEquals(33, guerrier.getExperience());
+        assertEquals(33, mage.getExperience());
+        assertEquals(33, clerc.getExperience());
         assertEquals(3, resultat.experience().size());
     }
 
     @Test void unHerosHorsCombatRecoitLaMemePartDeLXp_etResteAZeroPv() {
-        HerosMock.blesser(guerrier, 0);
+        HeroMock.blesser(guerrier, 0);
         jeu.rencontreRemportee("p1", "troll", 300);
 
         jeu.recuperer("p1", "troll");
 
-        assertEquals(100, guerrier.getXp());
-        assertEquals(0, guerrier.getPvActuels());
+        assertEquals(100, guerrier.getExperience());
+        assertEquals(0, guerrier.getHitPoints().current());
     }
 
     @Test void uneRencontreQuiFaitMonterDeNiveau_augmenteLesPvMax() {
-        Heros seul = jeu.heros(ClasseHeros.GUERRIER);
+        Hero seul = jeu.hero(HeroClass.WARRIOR);
         jeu.partie("p2", seul);
         jeu.rencontreRemportee("p2", "troll", 300);
 
         RecompensesOutput resultat = jeu.recuperer("p2", "troll");
 
-        assertEquals(2, seul.getNiveau());
-        assertEquals(22, seul.getPvMax());
+        assertEquals(2, seul.getLevel());
+        assertEquals(22, seul.getHitPoints().max());
         assertEquals(2, resultat.experience().get(0).nouveauNiveau());
     }
 
@@ -69,7 +69,7 @@ class RecupererRecompensesTest {
         assertEquals(2, resultat.butin().size());
         assertEquals("Potion de soin", resultat.butin().get(0).objet().nom());
         assertEquals(2, jeu.consulterButin("p1").size());
-        for (Heros heros : List.of(guerrier, mage, clerc)) {
+        for (Hero heros : List.of(guerrier, mage, clerc)) {
             assertEquals(0, heros.nombreObjets());
         }
     }
@@ -87,12 +87,12 @@ class RecupererRecompensesTest {
         CodeErreur code = Erreurs.codeDe(() -> jeu.recuperer("p1", "orc"));
 
         assertEquals(CodeErreur.RECOMPENSE_DEJA_RECUPEREE, code);
-        assertEquals(100, guerrier.getXp());
+        assertEquals(100, guerrier.getExperience());
         assertEquals(1, jeu.consulterButin("p1").size());
     }
 
     @Test void laMemeRencontreDansUneAutrePartieEstRecuperableIndependamment() {
-        Heros autre = jeu.heros(ClasseHeros.CLERC);
+        Hero autre = jeu.hero(HeroClass.CLERIC);
         jeu.partie("p2", autre);
         jeu.rencontreRemportee("p1", "orc", 100);
         jeu.rencontreRemportee("p2", "orc", 100);
@@ -100,14 +100,14 @@ class RecupererRecompensesTest {
         jeu.recuperer("p1", "orc");
         jeu.recuperer("p2", "orc");
 
-        assertEquals(100, autre.getXp());
+        assertEquals(100, autre.getExperience());
     }
 
     @Test void uneRencontreNonRemportee_nAccordeRien() {
         CodeErreur code = Erreurs.codeDe(() -> jeu.recuperer("p1", "inconnue"));
 
         assertEquals(CodeErreur.RENCONTRE_NON_REMPORTEE, code);
-        assertEquals(0, guerrier.getXp());
+        assertEquals(0, guerrier.getExperience());
     }
 
     @Test void unePartieInconnue_estIntrouvable() {
@@ -119,7 +119,7 @@ class RecupererRecompensesTest {
 
         assertEquals(CodeErreur.OBJET_INTROUVABLE, Erreurs.codeDe(() -> jeu.recuperer("p1", "bizarre")));
         assertEquals(CodeErreur.OBJET_INTROUVABLE, Erreurs.codeDe(() -> jeu.recuperer("p1", "bizarre")));
-        assertEquals(0, guerrier.getXp());
+        assertEquals(0, guerrier.getExperience());
         assertTrue(jeu.consulterButin("p1").isEmpty());
     }
 
@@ -129,7 +129,7 @@ class RecupererRecompensesTest {
     }
 
     @Test void lesRecompensesSontJournalisees_xpNiveauEtButin() {
-        Heros seul = jeu.heros(ClasseHeros.GUERRIER);
+        Hero seul = jeu.hero(HeroClass.WARRIOR);
         jeu.partie("p2", seul);
         jeu.rencontreRemportee("p2", "troll", 300, "hache");
 
@@ -138,8 +138,8 @@ class RecupererRecompensesTest {
         List<String> journal = jeu.messagesDuJournal("p2");
         assertEquals(4, journal.size());
         assertTrue(journal.get(0).contains("récompenses"));
-        assertEquals(seul.getNom() + " gagne 300 XP", journal.get(1));
-        assertEquals(seul.getNom() + " passe au niveau 2 (+8 PV max)", journal.get(2));
+        assertEquals(seul.getName().value() + " gagne 300 XP", journal.get(1));
+        assertEquals(seul.getName().value() + " passe au niveau 2 (+8 PV max)", journal.get(2));
         assertEquals("Butin obtenu : Hache (à attribuer à un héros)", journal.get(3));
     }
 }

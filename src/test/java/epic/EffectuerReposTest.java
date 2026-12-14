@@ -2,9 +2,8 @@ package epic;
 
 import epic.application.repos.EtatReposOutput;
 import epic.domain.erreur.CodeErreur;
-import epic.domain.heros.ClasseHeros;
-import epic.domain.heros.EffetTemporaire;
-import epic.domain.heros.Heros;
+import epic.domain.hero.heroClass.HeroClass;
+import epic.domain.hero.entity.Hero;
 import epic.domain.partie.Partie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,47 +15,38 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EffectuerReposTest {
     private final ScenarioJeu jeu = new ScenarioJeu();
-    private Heros guerrier;
-    private Heros mage;
+    private Hero guerrier;
+    private Hero mage;
     private Partie partie;
 
     @BeforeEach void preparerUnGroupeEprouve() {
-        guerrier = jeu.heros(ClasseHeros.GUERRIER);
-        mage = jeu.heros(ClasseHeros.MAGE);
+        guerrier = jeu.hero(HeroClass.WARRIOR);
+        mage = jeu.hero(HeroClass.MAGE);
         partie = jeu.partie("p1", guerrier, mage);
-        HerosMock.blesser(guerrier, 3);
-        guerrier.ajouterEffet(new EffetTemporaire("Empoisonné", 2, 1));
-        HerosMock.blesser(mage, 0);
-        mage.depenserMagie(9);
-        mage.ajouterEffet(new EffetTemporaire("Étourdi", 1, 0));
+        HeroMock.blesser(guerrier, 3);
+        HeroMock.blesser(mage, 0);
+        mage.spendMagic(9);
     }
 
     @Test void leReposRestaureTousLesPv_ycomprisCeuxDUnHerosHorsCombat() {
         jeu.reposer("p1");
 
-        assertEquals(guerrier.getPvMax(), guerrier.getPvActuels());
-        assertEquals(mage.getPvMax(), mage.getPvActuels());
+        assertEquals(guerrier.getHitPoints().max(), guerrier.getHitPoints().current());
+        assertEquals(mage.getHitPoints().max(), mage.getHitPoints().current());
     }
 
     @Test void leReposRestaureTousLesPointsDeMagie() {
         jeu.reposer("p1");
 
-        assertEquals(10, mage.getMagieActuelle());
-    }
-
-    @Test void leReposRetireLesEffetsTemporaires() {
-        jeu.reposer("p1");
-
-        assertTrue(guerrier.getEffetsActifs().isEmpty());
-        assertTrue(mage.getEffetsActifs().isEmpty());
+        assertEquals(10, mage.getMagicPoints().current());
     }
 
     @Test void leReposRetourneLEtatDeChaqueHeros() {
         List<EtatReposOutput> etats = jeu.reposer("p1");
 
         assertEquals(2, etats.size());
-        assertEquals(guerrier.getId(), etats.get(0).herosId());
-        assertEquals(guerrier.getPvMax(), etats.get(0).pvActuels());
+        assertEquals(guerrier.getId().toString(), etats.get(0).herosId());
+        assertEquals(guerrier.getHitPoints().max(), etats.get(0).pvActuels());
         assertEquals(10, etats.get(1).magieActuelle());
     }
 
@@ -72,9 +62,8 @@ class EffectuerReposTest {
 
         assertEquals(CodeErreur.ACTION_INTERDITE_EN_COMBAT, Erreurs.codeDe(() -> jeu.reposer("p1")));
 
-        assertEquals(3, guerrier.getPvActuels());
-        assertEquals(1, guerrier.getEffetsActifs().size());
-        assertEquals(1, mage.getMagieActuelle());
+        assertEquals(3, guerrier.getHitPoints().current());
+        assertEquals(1, mage.getMagicPoints().current());
         assertTrue(jeu.messagesDuJournal("p1").isEmpty());
     }
 
@@ -89,7 +78,7 @@ class EffectuerReposTest {
         partie.terminer();
 
         assertEquals(CodeErreur.PARTIE_TERMINEE, Erreurs.codeDe(() -> jeu.reposer("p1")));
-        assertEquals(0, mage.getPvActuels());
+        assertEquals(0, mage.getHitPoints().current());
     }
 
     @Test void unePartieInconnue_estIntrouvable() {

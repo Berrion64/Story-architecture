@@ -1,8 +1,10 @@
 package epic.domain.heros;
 
+import epic.domain.hero.entity.Hero;
+
 import java.util.List;
 import java.util.Map;
-import epic.domain.hero.entity.Hero;
+
 import static epic.domain.heros.ClasseHeros.CLERC;
 import static epic.domain.heros.ClasseHeros.GUERRIER;
 import static epic.domain.heros.ClasseHeros.MAGE;
@@ -23,30 +25,13 @@ public class EquipementInitial {
         this.equipement = equipement;
     }
 
-    public void attribuer(Heros heros) {
-        for (String cle : KITS.getOrDefault(heros.getClasse(), List.of())) {
-            Objet objet = catalogue.creer(cle);
-            heros.ajouterObjet(objet);
-            equipement.equiper(heros, objet.id());
-        }
-    }
-
     public void attribuer(Hero hero) {
-        ClasseHeros classe = switch (hero.getHeroClass()) {
-            case WARRIOR -> GUERRIER;
-            case RANGER -> RODEUR;
-            case MAGE -> MAGE;
-            case CLERIC -> CLERC;
-        };
+        ClasseHeros classe = ClasseHeros.depuis(hero.getHeroClass());
 
         for (String cle : KITS.getOrDefault(classe, List.of())) {
             Objet objet = catalogue.creer(cle);
             hero.ajouterObjet(objet);
-
-            if (objet instanceof Equipable equipable) {
-                hero.equiper(equipable);
-            }
+            equipement.equiper(hero, objet.id());
         }
     }
-
 }

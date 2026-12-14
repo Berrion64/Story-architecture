@@ -1,8 +1,7 @@
 package epic.domain.progression;
 
-import epic.domain.heros.Heros;
+import epic.domain.hero.entity.Hero;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class ServiceProgression {
@@ -11,13 +10,7 @@ public class ServiceProgression {
     public record ResultatXp(String herosId, String herosNom, int xpGagne, int ancienNiveau, int nouveauNiveau,
                              List<NiveauGagne> niveauxGagnes) {}
 
-    private final TableNiveaux table;
-
-    public ServiceProgression(TableNiveaux table) {
-        this.table = table;
-    }
-
-    public List<ResultatXp> distribuerXp(List<Heros> participants, int xpTotal) {
+    public List<ResultatXp> distribuerXp(List<Hero> participants, int xpTotal) {
         if (xpTotal < 0) {
             throw new ExperienceNegativeException(xpTotal);
         }
@@ -25,23 +18,15 @@ public class ServiceProgression {
             return List.of();
         }
         int partEgale = xpTotal / participants.size();
-        return participants.stream().map(heros -> accorder(heros, partEgale)).toList();
+        return participants.stream().map(hero -> accorder(hero, partEgale)).toList();
     }
 
-    private ResultatXp accorder(Heros heros, int xp) {
-        int ancienNiveau = heros.getNiveau();
-        heros.gagnerXp(xp);
-        List<NiveauGagne> gains = monterJusquAuNiveauMerite(heros);
-        return new ResultatXp(heros.getId(), heros.getNom(), xp, ancienNiveau, heros.getNiveau(), gains);
-    }
-
-    private List<NiveauGagne> monterJusquAuNiveauMerite(Heros heros) {
-        List<NiveauGagne> gains = new ArrayList<>();
-        int niveauMerite = table.niveauPour(heros.getXp());
-        while (heros.getNiveau() < niveauMerite) {
-            int pvMaxGagnes = heros.monterDeNiveau();
-            gains.add(new NiveauGagne(heros.getNiveau(), pvMaxGagnes));
-        }
-        return gains;
+    private ResultatXp accorder(Hero hero, int xp) {
+        int ancienNiveau = hero.getLevel();
+        List<NiveauGagne> gains = hero.gainLevels(xp).stream()
+                .map(gain -> new NiveauGagne(gain.level(), gain.maxHitPointsGained()))
+                .toList();
+        return new ResultatXp(hero.getId().toString(), hero.getName().value(), xp, ancienNiveau,
+                hero.getLevel(), gains);
     }
 }

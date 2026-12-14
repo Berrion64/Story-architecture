@@ -4,8 +4,6 @@ import epic.application.inventaire.RechercheHero;
 import epic.domain.erreur.ActionInterditeEnCombatException;
 import epic.domain.hero.entity.Hero;
 import epic.domain.hero.repository.HeroRepository;
-import epic.domain.heros.DepotHeros;
-import epic.domain.heros.Heros;
 import epic.domain.journal.Journal;
 import epic.domain.partie.DepotParties;
 import epic.domain.partie.Partie;
@@ -20,20 +18,8 @@ public class EffectuerRepos {
     private static final String ACTION = "se reposer";
 
     private final DepotParties parties;
-    private final DepotHeros herosDepot;
     private final RechercheHero rechercheHero;
     private final Journal journal;
-
-    public EffectuerRepos(
-            DepotParties parties,
-            DepotHeros herosDepot,
-            Journal journal
-    ) {
-        this.parties = parties;
-        this.herosDepot = herosDepot;
-        this.rechercheHero = null;
-        this.journal = journal;
-    }
 
     public EffectuerRepos(
             DepotParties parties,
@@ -41,7 +27,6 @@ public class EffectuerRepos {
             Journal journal
     ) {
         this.parties = parties;
-        this.herosDepot = null;
         this.rechercheHero = new RechercheHero(heroes);
         this.journal = journal;
     }
@@ -51,24 +36,15 @@ public class EffectuerRepos {
 
         exigerReposPossible(partie);
 
-        List<EtatReposOutput> etats;
+        List<Hero> groupe = partie.getGroupe().stream()
+                .map(rechercheHero::obtenir)
+                .toList();
 
-        if (rechercheHero != null) {
-            List<Hero> groupe = partie.getGroupe().stream()
-                    .map(rechercheHero::obtenir)
-                    .toList();
+        List<EtatReposOutput> etats = groupe.stream()
+                .map(this::reposer)
+                .toList();
 
-            etats = groupe.stream()
-                    .map(this::reposer)
-                    .toList();
-
-            retirerEffetsTemporaires(partie);
-        } else {
-            etats = herosDepot.obtenirGroupe(partie.getGroupe())
-                    .stream()
-                    .map(this::reposer)
-                    .toList();
-        }
+        retirerEffetsTemporaires(partie);
 
         journal.logEvenement(
                 partie.getId(),
@@ -86,17 +62,6 @@ public class EffectuerRepos {
         if (partie.estTerminee()) {
             throw new PartieTermineeException(ACTION);
         }
-    }
-
-    private EtatReposOutput reposer(Heros heros) {
-        heros.seReposer();
-
-        return new EtatReposOutput(
-                heros.getId(),
-                heros.getNom(),
-                heros.getPvActuels(),
-                heros.getMagieActuelle()
-        );
     }
 
     private EtatReposOutput reposer(Hero hero) {

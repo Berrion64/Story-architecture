@@ -12,10 +12,10 @@ import epic.application.recompense.RecupererRecompensesCommande;
 import epic.application.repos.EffectuerRepos;
 import epic.application.repos.EtatReposOutput;
 import epic.domain.des.Des;
+import epic.domain.hero.entity.Hero;
+import epic.domain.hero.heroClass.HeroClass;
 import epic.domain.heros.CatalogueObjets;
-import epic.domain.heros.ClasseHeros;
 import epic.domain.heros.Equipement;
-import epic.domain.heros.Heros;
 import epic.domain.heros.Objet;
 import epic.domain.heros.Potions;
 import epic.domain.heros.RestrictionsClasse;
@@ -25,13 +25,13 @@ import epic.domain.journal.Pagination;
 import epic.domain.partie.Partie;
 import epic.domain.partie.Rencontre;
 import epic.domain.progression.ServiceProgression;
-import epic.domain.progression.TableNiveaux;
 import epic.domain.recompense.EnregistrementRecompenses;
 import epic.domain.recompense.RegistreRecompenses;
 import epic.infrastructure.CatalogueMemoire;
 import epic.infrastructure.DepotsMemoire;
 import epic.infrastructure.JournalMemoire;
 import epic.infrastructure.RegistreRecompensesMemoire;
+import epic.infrastructure.persistence.memory.hero.InMemoryHeroRepository;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -41,19 +41,20 @@ import java.util.List;
 
 final class ScenarioJeu {
     final DepotsMemoire depots = new DepotsMemoire();
+    final InMemoryHeroRepository heroes = new InMemoryHeroRepository();
     final Journal journal = new JournalMemoire(Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC));
     final CatalogueObjets catalogue = CatalogueMemoire.parDefaut();
     final Equipement equipement = new Equipement(RestrictionsClasse.parDefaut());
-    final ServiceProgression progression = new ServiceProgression(TableNiveaux.parDefaut());
+    final ServiceProgression progression = new ServiceProgression();
     private final RegistreRecompenses registre = new RegistreRecompensesMemoire();
-    private final RecupererRecompenses recupererRecompenses = new RecupererRecompenses(depots, depots, depots,
+    private final RecupererRecompenses recupererRecompenses = new RecupererRecompenses(depots, heroes, depots,
             new EnregistrementRecompenses(catalogue, registre), progression, journal);
     private final ConsulterButin consulterButin = new ConsulterButin(depots, registre);
-    private final AttribuerButin attribuerButin = new AttribuerButin(depots, depots, registre, journal);
-    private final EffectuerRepos effectuerRepos = new EffectuerRepos(depots, depots, journal);
+    private final AttribuerButin attribuerButin = new AttribuerButin(depots, heroes, registre, journal);
+    private final EffectuerRepos effectuerRepos = new EffectuerRepos(depots, heroes, journal);
 
     CasInventaire inventaire(Des des) {
-        return new CasInventaire(depots, new ActionsHorsCombat(depots, journal), equipement, new Potions(des));
+        return new CasInventaire(heroes, new ActionsHorsCombat(depots, journal), equipement, new Potions(des));
     }
 
     RecompensesOutput recuperer(String partieId, String rencontreId) {
@@ -72,18 +73,20 @@ final class ScenarioJeu {
         return effectuerRepos.executer(partieId);
     }
 
-    Heros heros(ClasseHeros classe) {
-        return depots.sauver(HerosMock.creer(classe));
+    Hero hero(HeroClass classe) {
+        Hero hero = HeroMock.creer(classe);
+        heroes.add(hero);
+        return hero;
     }
 
-    Partie partie(String partieId, Heros... groupe) {
-        List<String> ids = Arrays.stream(groupe).map(Heros::getId).toList();
+    Partie partie(String partieId, Hero... groupe) {
+        List<String> ids = Arrays.stream(groupe).map(hero -> hero.getId().toString()).toList();
         return depots.sauver(new Partie(partieId, ids));
     }
 
-    Objet donner(Heros heros, String cle) {
+    Objet donner(Hero hero, String cle) {
         Objet objet = catalogue.creer(cle);
-        heros.ajouterObjet(objet);
+        hero.ajouterObjet(objet);
         return objet;
     }
 

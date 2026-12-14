@@ -16,12 +16,14 @@ import epic.domain.heros.Equipable;
 import epic.domain.heros.Inventaire;
 import epic.domain.heros.Objet;
 import epic.domain.heros.EquipementIncompatibleException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
-import java.util.Objects;
-
 public final class Hero {
+
+    private static final int MAX_LEVEL = 5;
 
     private final HeroId id;
     private final PlayerId ownerId;
@@ -59,8 +61,6 @@ public final class Hero {
     // TODO(B) : Vérifier le propriétaire du héros lors de sa sélection dans le lobby.
     // TODO(C) : Relier les points de vie à l’état réel du combat et partager getModifier.
     // TODO(D) : Relier les points de magie à l’état réel utilisé par les sorts.
-    // TODO(E) : Remplacer le niveau et l’expérience initiaux constants par l’état de progression partagé.
-    // TODO(E) : Harmoniser Hero avec Heros pour conserver un seul agrégat et un seul inventaire.
     public HeroId getId() {
         return id;
     }
@@ -139,23 +139,24 @@ public final class Hero {
     }
 
     public int gainExperience(int amount) {
+        return gainLevels(amount).size();
+    }
+
+    public List<LevelGain> gainLevels(int amount) {
         if (amount < 0) {
             throw new IllegalArgumentException("Invalid experience");
         }
 
-        if (amount == 0 || level >= 5) {
-            return 0;
-        }
-
         experience = Math.addExact(experience, amount);
-        int levelsGained = 0;
 
-        while (level < 5 && experience >= experienceThreshold(level + 1)) {
-            levelUp();
-            levelsGained++;
+        List<LevelGain> gains = new ArrayList<>();
+
+        while (level < MAX_LEVEL
+                && experience >= experienceThreshold(level + 1)) {
+            gains.add(levelUp());
         }
 
-        return levelsGained;
+        return List.copyOf(gains);
     }
 
     public static int experienceThreshold(int targetLevel) {
@@ -169,20 +170,25 @@ public final class Hero {
         };
     }
 
-    private void levelUp() {
+    private LevelGain levelUp() {
         level++;
 
         int hitPointsGain = Math.max(
                 1,
                 heroClass.baseHitPoints() / 2
-                        + 1
                         + getModifier(Ability.CONSTITUTION)
         );
 
+        int currentHitPoints = hitPoints.isDepleted()
+                ? 0
+                : hitPoints.current() + hitPointsGain;
+
         hitPoints = new HitPoints(
-                hitPoints.current() + hitPointsGain,
+                currentHitPoints,
                 hitPoints.max() + hitPointsGain
         );
+
+        return new LevelGain(level, hitPointsGain);
     }
 
     public void ajouterObjet(Objet objet) {
