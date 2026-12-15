@@ -4,7 +4,10 @@ import epic.config.ApplicationContext;
 
 import jakarta.json.Json;
 import jakarta.json.JsonObject;
+import jakarta.ws.rs.client.Entity;
+import jakarta.ws.rs.client.Invocation;
 import jakarta.ws.rs.core.Application;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -21,6 +24,11 @@ import static com.google.common.truth.Truth.assertThat;
 
 class EquipmentDetailResourceTest extends JerseyTest {
 
+    private static final String EMAIL = "equipment@example.com";
+    private static final String PASSWORD = "TestPassword123!";
+
+    private String token;
+
     @Override
     protected Application configure() {
         return ApplicationContext.createResourceConfig();
@@ -30,6 +38,8 @@ class EquipmentDetailResourceTest extends JerseyTest {
     @Override
     public void setUp() throws Exception {
         super.setUp();
+        createPlayer();
+        token = login();
     }
 
     @AfterEach
@@ -40,19 +50,15 @@ class EquipmentDetailResourceTest extends JerseyTest {
 
     @Test
     void givenExistingEquipmentId_whenGettingEquipment_thenReturns200() {
-        try (Response response = target("equipment/longsword")
-                .request()
-                .get()) {
-
+        try (Response response = authenticatedRequest("longsword").get()) {
             assertThat(response.getStatus()).isEqualTo(200);
         }
     }
 
     @Test
     void givenExistingEquipmentId_whenGettingEquipment_thenReturnsJson() {
-        try (Response response = target("equipment/longsword")
-                .request()
-                .get()) {
+        try (Response response = authenticatedRequest("longsword").get()) {
+            assertThat(response.getStatus()).isEqualTo(200);
 
             assertThat(response.getMediaType()
                     .isCompatible(MediaType.APPLICATION_JSON_TYPE))
@@ -163,9 +169,8 @@ class EquipmentDetailResourceTest extends JerseyTest {
 
     @Test
     void givenUnknownEquipmentId_whenGettingEquipment_thenReturns404() {
-        try (Response response = target("equipment/unknown-equipment")
-                .request()
-                .get()) {
+        try (Response response =
+                     authenticatedRequest("unknown-equipment").get()) {
 
             assertThat(response.getStatus()).isEqualTo(404);
         }
@@ -173,9 +178,8 @@ class EquipmentDetailResourceTest extends JerseyTest {
 
     @Test
     void givenUnknownEquipmentId_whenGettingEquipment_thenReturnsExpectedError() {
-        try (Response response = target("equipment/unknown-equipment")
-                .request()
-                .get()) {
+        try (Response response =
+                     authenticatedRequest("unknown-equipment").get()) {
 
             assertThat(response.getStatus()).isEqualTo(404);
 
@@ -207,19 +211,86 @@ class EquipmentDetailResourceTest extends JerseyTest {
 
     @Test
     void givenExistingEquipmentId_whenDeletingEquipment_thenReturns405() {
-        try (Response response = target("equipment/longsword")
-                .request()
-                .delete()) {
+        try (Response response =
+                     authenticatedRequest("longsword").delete()) {
 
             assertThat(response.getStatus()).isEqualTo(405);
         }
     }
 
-    private JsonObject getEquipment(String equipmentId) {
-        try (Response response = target("equipment/" + equipmentId)
+    @Test
+    void givenNoToken_whenGettingEquipment_thenReturnsUnauthorized() {
+        try (Response response = target("equipment/longsword")
                 .request(MediaType.APPLICATION_JSON)
                 .get()) {
 
+            assertThat(response.getStatus()).isEqualTo(401);
+
+            assertThat(readJson(response).getString("error"))
+                    .isEqualTo("NOT_AUTHENTICATED");
+        }
+    }
+
+    @Test
+    void givenInvalidToken_whenGettingEquipment_thenReturnsUnauthorized() {
+        try (Response response = target("equipment/longsword")
+                .request(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer invalid-token")
+                .get()) {
+
+            assertThat(response.getStatus()).isEqualTo(401);
+
+            assertThat(readJson(response).getString("error"))
+                    .isEqualTo("NOT_AUTHENTICATED");
+        }
+    }
+
+    private void createPlayer() {
+        String body = Json.createObjectBuilder()
+                .add("pseudonym", "EquipmentTester")
+                .add("email", EMAIL)
+                .add("password", PASSWORD)
+                .build()
+                .toString();
+
+        try (Response response = target("players")
+                .request(MediaType.APPLICATION_JSON)
+                .post(Entity.json(body))) {
+
+            assertThat(response.getStatus()).isEqualTo(201);
+        }
+    }
+
+    private String login() {
+        String body = Json.createObjectBuilder()
+                .add("email", EMAIL)
+                .add("password", PASSWORD)
+                .build()
+                .toString();
+
+        try (Response response = target("sessions")
+                .request(MediaType.APPLICATION_JSON)
+                .post(Entity.json(body))) {
+
+            assertThat(response.getStatus()).isEqualTo(201);
+
+            String sessionToken = readJson(response)
+                    .getString("token");
+
+            assertThat(sessionToken).isNotEmpty();
+
+            return sessionToken;
+        }
+    }
+
+    private Invocation.Builder authenticatedRequest(String equipmentId) {
+        return target("equipment/" + equipmentId)
+                .request(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
+    }
+
+    private JsonObject getEquipment(String equipmentId) {
+        try (Response response = authenticatedRequest(equipmentId).get()) {
             assertThat(response.getStatus()).isEqualTo(200);
 
             return readJson(response);

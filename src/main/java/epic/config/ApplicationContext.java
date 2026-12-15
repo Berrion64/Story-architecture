@@ -1,19 +1,77 @@
 package epic.config;
 
 import epic.equipment.EquipmentInstaller;
-
+import epic.application.player.session.BearerTokenAuthenticator;
+import epic.application.player.session.TokenService;
+import epic.domain.hero.repository.HeroRepository;
+import epic.domain.player.repository.PlayerRepository;
+import epic.infrastructure.DesAleatoires;
+import epic.infrastructure.Stockage;
+import epic.infrastructure.persistence.memory.hero.InMemoryHeroRepository;
+import epic.infrastructure.persistence.memory.player.InMemoryPlayerRepository;
+import epic.infrastructure.security.Argon2PasswordHasher;
+import epic.infrastructure.security.HmacJwtTokenService;
+import epic.installer.EpicInstaller;
+import epic.installer.PlayerHeroInstaller;
+import epic.lobby.infrastructure.AuthenticationAdapter;
+import epic.lobby.infrastructure.HeroCatalogAdapter;
+import epic.lobby.infrastructure.PlayerDirectoryAdapter;
+import epic.lobby.infrastructure.InMemoryLobbyRepository;
+import epic.lobby.infrastructure.ActiveGamesAdapter;
+import epic.lobby.installer.LobbyInstaller;
 import org.glassfish.jersey.server.ResourceConfig;
+import epic.lobby.infrastructure.GameCreatorAdapter;
+
+import java.time.Clock;
 
 public class ApplicationContext {
 
     public static ResourceConfig createResourceConfig() {
-        ResourceConfig resourceConfig = new ResourceConfig();
+        ResourceConfig config = new ResourceConfig();
 
-        EquipmentInstaller equipmentInstaller =
-                new EquipmentInstaller();
+        PlayerRepository players = new InMemoryPlayerRepository();
+        HeroRepository heroes = new InMemoryHeroRepository();
+        TokenService tokenService = new HmacJwtTokenService();
 
-        equipmentInstaller.install(resourceConfig);
+        Stockage stockage = Stockage.enMemoire(
+                Clock.systemUTC()
+        );
 
-        return resourceConfig;
+        new PlayerHeroInstaller().register(
+                config,
+                players,
+                heroes,
+                new Argon2PasswordHasher(),
+                tokenService,
+                stockage.catalogue()
+        );
+
+        new LobbyInstaller(
+                new InMemoryLobbyRepository(),
+                new HeroCatalogAdapter(heroes),
+                new PlayerDirectoryAdapter(players),
+                new ActiveGamesAdapter(stockage.depots()),
+                new AuthenticationAdapter(
+                        new BearerTokenAuthenticator(tokenService)
+                ),
+                new GameCreatorAdapter(stockage.depots())
+        ).install(config);
+
+        new EquipmentInstaller().install(config);
+
+        EpicInstaller epicInstaller = new EpicInstaller(
+                stockage,
+                new DesAleatoires(),
+                heroes
+        );
+
+        epicInstaller.installerInventaire(config);
+        epicInstaller.installerRepos(config);
+        epicInstaller.installerParties(config);
+        epicInstaller.installerRencontres(config);
+        epicInstaller.installerRecompenses(config);
+        epicInstaller.installerJournal(config);
+
+        return config;
     }
 }
