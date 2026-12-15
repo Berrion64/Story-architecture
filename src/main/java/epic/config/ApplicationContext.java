@@ -26,6 +26,11 @@ import epic.game.infrastructure.UuidGameIdGenerator;
 import epic.game.infrastructure.HeroGatewayAdapter;
 import epic.game.infrastructure.LobbyGatewayAdapter;
 import epic.lobby.application.StartFreeForAllUseCase;
+import epic.api.partie.PartieResource;
+import epic.application.partie.ConsulterPartie;
+import epic.game.api.GameAccessForbiddenExceptionMapper;
+import epic.game.api.GameNotFoundExceptionMapper;
+import epic.game.api.NotEnoughPlayersExceptionMapper;
 
 import java.time.Clock;
 
@@ -91,10 +96,22 @@ public class ApplicationContext {
 
         epicInstaller.installerInventaire(config);
         epicInstaller.installerRepos(config);
-        epicInstaller.installerParties(config);
+        config.register(
+                new PartieResource(
+                        new ConsulterPartie(
+                                stockage.depots(),
+                                heroes
+                        ),
+                        games
+                )
+        );
+
+        config.register(GameAccessForbiddenExceptionMapper.class);
+        config.register(GameNotFoundExceptionMapper.class);
         epicInstaller.installerRencontres(config);
         epicInstaller.installerRecompenses(config);
         epicInstaller.installerJournal(config);
+        config.register(NotEnoughPlayersExceptionMapper.class);
 
         return config;
     }
