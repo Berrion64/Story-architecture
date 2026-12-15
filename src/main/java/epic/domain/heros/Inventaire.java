@@ -28,6 +28,12 @@ public final class Inventaire {
                 .orElseThrow(() -> new ObjetAbsentException(objetId));
     }
 
+    public synchronized Optional<Objet> premierDeCle(String cle) {
+        return objets.stream()
+                .filter(objet -> objet.cle().equals(cle))
+                .findFirst();
+    }
+
     public synchronized Objet retirer(String objetId) {
         Objet objet = trouver(objetId);
         objets.removeIf(autre -> autre.id().equals(objetId));

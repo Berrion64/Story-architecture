@@ -2,6 +2,11 @@ package epic.domain.hero.entity;
 
 import epic.domain.hero.ability.Abilities;
 import epic.domain.hero.ability.Ability;
+import epic.domain.des.Des;
+import epic.domain.hero.inventory.ItemNotInInventoryException;
+import epic.domain.hero.inventory.ItemNotUsableException;
+import epic.domain.heros.IdentifiantsCatalogue;
+import epic.domain.heros.PotionSoin;
 import epic.domain.hero.creation.InitialEquipment;
 import epic.domain.hero.heroClass.HeroClass;
 import epic.domain.hero.identity.HeroId;
@@ -216,6 +221,21 @@ public final class Hero {
 
     public Objet trouverObjet(String objetId) {
         return inventaire.trouver(objetId);
+    }
+
+    public int drinkPotion(String cle, Des dice) {
+        Objet item = inventaire.premierDeCle(cle)
+                .orElseThrow(() -> new ItemNotInInventoryException(IdentifiantsCatalogue.equipmentIdDe(cle)));
+
+        if (!(item instanceof PotionSoin potion)) {
+            throw new ItemNotUsableException(IdentifiantsCatalogue.equipmentIdDe(cle));
+        }
+
+        int before = hitPoints.current();
+        heal(potion.tirerSoin(dice));
+        inventaire.retirer(potion.id());
+
+        return hitPoints.current() - before;
     }
 
     public Objet retirerObjet(String objetId) {
