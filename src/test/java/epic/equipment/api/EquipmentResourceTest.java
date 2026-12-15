@@ -5,7 +5,10 @@ import epic.config.ApplicationContext;
 import jakarta.json.Json;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
+import jakarta.ws.rs.client.Entity;
+import jakarta.ws.rs.client.Invocation;
 import jakarta.ws.rs.core.Application;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -22,6 +25,10 @@ import static com.google.common.truth.Truth.assertThat;
 
 class EquipmentResourceTest extends JerseyTest {
 
+    private static final String EMAIL = "equipment@example.com";
+    private static final String PASSWORD = "TestPassword123!";
+    private String token;
+
     @Override
     protected Application configure() {
         return ApplicationContext.createResourceConfig();
@@ -31,6 +38,8 @@ class EquipmentResourceTest extends JerseyTest {
     @Override
     public void setUp() throws Exception {
         super.setUp();
+        createPlayer();
+        token = login();
     }
 
     @AfterEach
@@ -41,19 +50,15 @@ class EquipmentResourceTest extends JerseyTest {
 
     @Test
     void givenCatalog_whenGettingEquipment_thenReturnsOk() {
-        try (Response response = target("equipment")
-                .request()
-                .get()) {
-
+        try (Response response = authenticatedRequest().get()) {
             assertThat(response.getStatus()).isEqualTo(200);
         }
     }
 
     @Test
     void givenCatalog_whenGettingEquipment_thenReturnsJson() {
-        try (Response response = target("equipment")
-                .request()
-                .get()) {
+        try (Response response = authenticatedRequest().get()) {
+            assertThat(response.getStatus()).isEqualTo(200);
 
             assertThat(response.getMediaType()
                     .isCompatible(MediaType.APPLICATION_JSON_TYPE))
@@ -159,18 +164,84 @@ class EquipmentResourceTest extends JerseyTest {
 
     @Test
     void givenCatalog_whenDeletingEquipmentCollection_thenReturnsMethodNotAllowed() {
-        try (Response response = target("equipment")
-                .request()
-                .delete()) {
-
+        try (Response response = authenticatedRequest().delete()) {
             assertThat(response.getStatus()).isEqualTo(405);
         }
     }
 
-    private JsonArray getCatalog() {
+    @Test
+    void givenNoToken_whenGettingEquipment_thenReturnsUnauthorized() {
         try (Response response = target("equipment")
                 .request(MediaType.APPLICATION_JSON)
                 .get()) {
+
+            assertThat(response.getStatus()).isEqualTo(401);
+        }
+    }
+
+    @Test
+    void givenInvalidToken_whenGettingEquipment_thenReturnsUnauthorized() {
+        try (Response response = target("equipment")
+                .request(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer invalid-token")
+                .get()) {
+
+            assertThat(response.getStatus()).isEqualTo(401);
+        }
+    }
+
+    private void createPlayer() {
+        String body = Json.createObjectBuilder()
+                .add("pseudonym", "EquipmentTester")
+                .add("email", EMAIL)
+                .add("password", PASSWORD)
+                .build()
+                .toString();
+
+        try (Response response = target("players")
+                .request(MediaType.APPLICATION_JSON)
+                .post(Entity.json(body))) {
+
+            assertThat(response.getStatus()).isEqualTo(201);
+        }
+    }
+
+    private String login() {
+        String body = Json.createObjectBuilder()
+                .add("email", EMAIL)
+                .add("password", PASSWORD)
+                .build()
+                .toString();
+
+        try (Response response = target("sessions")
+                .request(MediaType.APPLICATION_JSON)
+                .post(Entity.json(body))) {
+
+            assertThat(response.getStatus()).isEqualTo(201);
+
+            String content = response.readEntity(String.class);
+
+            try (var reader = Json.createReader(
+                    new StringReader(content))) {
+
+                String sessionToken = reader.readObject()
+                        .getString("token");
+
+                assertThat(sessionToken).isNotEmpty();
+
+                return sessionToken;
+            }
+        }
+    }
+
+    private Invocation.Builder authenticatedRequest() {
+        return target("equipment")
+                .request(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
+    }
+
+    private JsonArray getCatalog() {
+        try (Response response = authenticatedRequest().get()) {
 
             assertThat(response.getStatus()).isEqualTo(200);
 
