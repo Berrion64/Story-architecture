@@ -11,7 +11,7 @@ import epic.game.domain.NotHostException;
 import epic.game.domain.LobbyNotFoundException;
 import epic.game.domain.PlayersNotReadyException;
 import epic.game.domain.GameAlreadyStartedException;
-
+import epic.game.domain.NotEnoughPlayersException;
 import jakarta.json.Json;
 import jakarta.json.JsonObject;
 import jakarta.ws.rs.client.Entity;
@@ -60,6 +60,7 @@ class GameResourceTest extends JerseyTest {
                 .register(LobbyNotFoundExceptionMapper.class)
                 .register(PlayersNotReadyExceptionMapper.class)
                 .register(GameAlreadyStartedExceptionMapper.class)
+                .register(NotEnoughPlayersExceptionMapper.class)
                 .register((ContainerRequestFilter) request -> {
                     String playerId = request.getHeaderString(
                             "X-Test-Player-Id"
@@ -260,6 +261,17 @@ class GameResourceTest extends JerseyTest {
             assertThat(response.getStatus()).isEqualTo(405);
 
             verifyNoInteractions(startGameUseCase);
+        }
+    }
+
+    @Test
+    void givenNotEnoughPlayers_whenStartingGame_thenReturns409() {
+        when(startGameUseCase.execute(
+                new StartGameCommand(LOBBY_ID, PLAYER_ID)
+        )).thenThrow(new NotEnoughPlayersException());
+
+        try (Response response = startGame()) {
+            assertError(response, 409, "NOT_ENOUGH_PLAYERS");
         }
     }
 

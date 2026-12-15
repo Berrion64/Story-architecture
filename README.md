@@ -81,9 +81,8 @@ La restructuration définitive par fonctionnalité métier sera effectuée aprè
 | E1 | Catalogue des équipements | `GET /equipment` | Intégrée et testée |
 | E2 | Détail d'un équipement | `GET /equipment/{equipmentId}` | Implémentée et testée |
 | P1 | Lancer une partie | `POST /lobbies/{lobbyId}/game?mode=FREE_FOR_ALL` | Implémentée et testée |
-| P2 | Consulter une partie | `GET /games/{gameId}` | Implémentée, tests Maven réussis |
-| P3 | Minimum de deux joueurs | `POST /lobbies/{lobbyId}/game?mode=FREE_FOR_ALL` | En attente d'intégration |
-Les autres stories seront ajoutées après vérification des fonctionnalités déjà présentes dans les parties du projet final.
+| P2 | Consulter une partie | `GET /games/{gameId}` | Implémentée et testée |
+| P3 | Minimum de deux joueurs | `POST /lobbies/{lobbyId}/game?mode=FREE_FOR_ALL` | Implémentée et testée |Les autres stories seront ajoutées après vérification des fonctionnalités déjà présentes dans les parties du projet final.
 
 ### 6.1 Stories de la personne E intégrées
 

@@ -12,7 +12,7 @@ import epic.game.domain.GameRepository;
 import epic.game.domain.LobbyNotFoundException;
 import epic.game.domain.NotHostException;
 import epic.game.domain.PlayersNotReadyException;
-
+import epic.game.domain.NotEnoughPlayersException;
 import java.util.List;
 
 public class StartGameUseCase {
@@ -34,11 +34,18 @@ public class StartGameUseCase {
         this.gameIdGenerator = gameIdGenerator;
     }
 
+    private void validateEnoughPlayers(LobbySnapshot lobby) {
+        if (lobby.playerCount() < 2) {
+            throw new NotEnoughPlayersException();
+        }
+    }
+
     public Game execute(StartGameCommand command) {
         LobbySnapshot lobby = findLobby(command.lobbyId());
 
         validateHost(lobby, command.playerId());
         validateGameNotStarted(lobby);
+        validateEnoughPlayers(lobby);
         validatePlayersReady(lobby);
 
         List<GameParticipant> participants = lobby.members()
@@ -57,7 +64,6 @@ public class StartGameUseCase {
 
         return game;
     }
-
     private LobbySnapshot findLobby(String lobbyId) {
         return lobbyGateway.findById(lobbyId)
                 .orElseThrow(

@@ -131,7 +131,7 @@ class GameTest {
     @Test
     void givenEmptyParticipants_whenCreatingGame_thenThrowsException() {
         assertThrows(
-                IllegalArgumentException.class,
+                NotEnoughPlayersException.class,
                 () -> new Game(gameId, "l-1", List.of())
         );
     }
@@ -273,5 +273,52 @@ class GameTest {
                 1,
                 HitPoints.full(12)
         );
+    }
+
+    @Test
+    void givenOneParticipant_whenCreatingGame_thenThrowsNotEnoughPlayersException() {
+        GameParticipant hero = new GameParticipant(
+                "h-1",
+                "Thorin",
+                "p-1",
+                2,
+                HitPoints.full(24)
+        );
+
+        assertThrows(
+                NotEnoughPlayersException.class,
+                () -> new Game(
+                        new GameId("g-1"),
+                        "l-1",
+                        List.of(hero)
+                )
+        );
+    }
+
+    @Test
+    void givenTwoParticipants_whenCreatingGame_thenGameIsInProgress() {
+        Game game = new Game(
+                new GameId("g-1"),
+                "l-1",
+                List.of(
+                        new GameParticipant(
+                                "h-1",
+                                "Thorin",
+                                "p-1",
+                                2,
+                                HitPoints.full(24)
+                        ),
+                        new GameParticipant(
+                                "h-2",
+                                "Eldrin",
+                                "p-2",
+                                1,
+                                HitPoints.full(10)
+                        )
+                )
+        );
+
+        assertThat(game.state()).isEqualTo(GameState.IN_PROGRESS);
+        assertThat(game.participants()).hasSize(2);
     }
 }

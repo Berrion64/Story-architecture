@@ -30,6 +30,7 @@ import epic.api.partie.PartieResource;
 import epic.application.partie.ConsulterPartie;
 import epic.game.api.GameAccessForbiddenExceptionMapper;
 import epic.game.api.GameNotFoundExceptionMapper;
+import epic.game.api.NotEnoughPlayersExceptionMapper;
 
 import java.time.Clock;
 
@@ -110,6 +111,7 @@ public class ApplicationContext {
         epicInstaller.installerRencontres(config);
         epicInstaller.installerRecompenses(config);
         epicInstaller.installerJournal(config);
+        config.register(NotEnoughPlayersExceptionMapper.class);
 
         return config;
     }
