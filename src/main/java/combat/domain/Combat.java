@@ -384,12 +384,17 @@ public class Combat {
 
         Participant actif = getParticipantActif();
 
+
+
         if (!actif.getId().equals(participantId)) {
             throw new IllegalArgumentException("Ce n'est pas le tour de ce participant.");
         }
         if (!actif.estCapableDeCombattre()) {
             throw new IllegalStateException("L'attaquant ne peut plus combattre.");
         }
+
+        verifierActionPossible(actif);
+
         if (actif instanceof ParticipantAvecEffets avecEffets && avecEffets.estEmpecheDAgir()) {
             actionPrincipaleUtilisee = true;
             String message = actif.getNom() + " est étourdi et perd son action principale.";

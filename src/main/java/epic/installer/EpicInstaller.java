@@ -1,5 +1,7 @@
 package epic.installer;
 
+import epic.application.combat.GestionToursCombat;
+import epic.application.combat.ModifierCombat;
 import epic.api.erreur.ErreurInattendueMapper;
 import epic.api.erreur.ErreurJeuMapper;
 import epic.api.erreur.JsonInvalideMapper;
@@ -182,16 +184,27 @@ public class EpicInstaller {
                 (nb, faces, bonus) ->
                         des.roll(nb, faces, bonus).total();
 
+        var remportees = new RencontresRemporteesParCombat(
+                stockage.depots(),
+                stockage.depots(),
+                TableRecompenses.parDefaut()
+        );
+
+        var tours = new GestionToursCombat(
+                stockage.depots(),
+                remportees
+        );
+
         config.register(
                 new RencontreResource(
                         new ConsulterRencontres(
                                 stockage.depots(),
-                                stockage.depots(),
+                                remportees,
                                 heroes
                         ),
                         new DemarrerRencontre(
                                 stockage.depots(),
-                                stockage.depots(),
+                                remportees,
                                 heroes,
                                 desCombat,
                                 stockage.journal()
@@ -204,6 +217,11 @@ public class EpicInstaller {
                         new ConsulterCombat(
                                 stockage.depots(),
                                 heroes
+                        ),
+                        new ModifierCombat(
+                                stockage.depots(),
+                                heroes,
+                                tours
                         )
                 )
         );

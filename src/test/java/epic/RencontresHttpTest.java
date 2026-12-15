@@ -1,5 +1,6 @@
 package epic;
 
+import combat.domain.EquipeCombat;
 import combat.domain.GestionRencontres;
 import epic.api.error.PlayerHeroErrorMappers;
 import epic.api.erreur.ErreurJeuMapper;
@@ -723,6 +724,130 @@ class RencontresHttpTest extends JerseyTest {
         assertEquals(
                 participantInitial,
                 combat.getParticipantActif().getId()
+        );
+    }
+
+    private Response actionCombat(String token, Map<String, String> action) {
+        var requete = target("/games/p1/combat/actions").request();
+
+        if (token != null) {
+            requete.header("Authorization", "Bearer " + token);
+        }
+
+        return requete.post(Entity.json(action));
+    }
+
+    private Response terminerTour(String token) {
+        var requete = target("/games/p1/combat/end-turn").request();
+
+        if (token != null) {
+            requete.header("Authorization", "Bearer " + token);
+        }
+
+        return requete.post(Entity.text(""));
+    }
+
+    private String tokenActif() {
+        String actif = partie.getCombat()
+                .orElseThrow()
+                .getParticipantActif()
+                .getId();
+
+        return actif.equals(guerrier.getId().toString())
+                ? tokenJoueur1
+                : tokenJoueur2;
+    }
+
+    @Test
+    void actionDefense_200() {
+        demarrerPatrouille();
+
+        Response reponse = actionCombat(
+                tokenActif(),
+                Map.of("type", "DEFENDRE")
+        );
+
+        assertEquals(200, reponse.getStatus());
+
+        Map<?, ?> resultat = reponse.readEntity(Map.class);
+
+        assertEquals(true, resultat.get("successful"));
+    }
+
+    @Test
+    void deuxActionsMemeTour_409() {
+        demarrerPatrouille();
+
+        String token = tokenActif();
+
+        assertEquals(
+                200,
+                actionCombat(token, Map.of("type", "DEFENDRE"))
+                        .getStatus()
+        );
+
+        assertErreur(
+                actionCombat(token, Map.of("type", "DEFENDRE")),
+                409,
+                "ACTION_INTERDITE_EN_COMBAT"
+        );
+    }
+
+    @Test
+    void actionAutreJoueur_403() {
+        demarrerPatrouille();
+
+        String autreToken = tokenActif().equals(tokenJoueur1)
+                ? tokenJoueur2
+                : tokenJoueur1;
+
+        assertErreur(
+                actionCombat(autreToken, Map.of("type", "DEFENDRE")),
+                403,
+                "FORBIDDEN"
+        );
+    }
+
+    @Test
+    void actionInvalide_400() {
+        demarrerPatrouille();
+
+        assertErreur(
+                actionCombat(tokenActif(), Map.of("type", "INCONNU")),
+                400,
+                "PARAMETRE_INVALIDE"
+        );
+    }
+
+    @Test
+    void actionSansCombat_404() {
+        assertErreur(
+                actionCombat(tokenJoueur1, Map.of("type", "DEFENDRE")),
+                404,
+                "COMBAT_INTROUVABLE"
+        );
+    }
+
+    @Test
+    void terminerTour_200() {
+        demarrerPatrouille();
+
+        var combat = partie.getCombat().orElseThrow();
+
+        String ancienParticipant = combat.getParticipantActif().getId();
+
+        Response reponse = terminerTour(tokenActif());
+
+        assertEquals(200, reponse.getStatus());
+
+        assertNotEquals(
+                ancienParticipant,
+                combat.getParticipantActif().getId()
+        );
+
+        assertEquals(
+                EquipeCombat.HEROS,
+                combat.getParticipantActif().getEquipe()
         );
     }
 }

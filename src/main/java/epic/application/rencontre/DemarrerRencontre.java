@@ -1,5 +1,8 @@
 package epic.application.rencontre;
 
+
+
+import epic.application.combat.GestionToursCombat;
 import combat.domain.CalculateurInitiative;
 import combat.domain.Combat;
 import combat.domain.CreatureParticipant;
@@ -133,6 +136,9 @@ public final class DemarrerRencontre {
                     partieId,
                     "Début de la rencontre : " + rencontreId
             );
+
+            new GestionToursCombat(parties, remportees)
+                    .jouerToursCreatures(partie, combat);
 
             return assembler.construire(
                     partie, combat
