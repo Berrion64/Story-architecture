@@ -7,6 +7,8 @@ import epic.api.erreur.ErreurJeuMapper;
 import epic.api.erreur.JsonInvalideMapper;
 import epic.api.erreur.ValidationMapper;
 import epic.api.inventaire.InventaireResource;
+import epic.api.equipement.EquipementResource;
+import epic.api.equipement.RetirerEquipementResource;
 import epic.api.journal.JournalResource;
 import epic.api.recompense.RecompensesResource;
 import epic.api.partie.PartieResource;
@@ -18,6 +20,8 @@ import combat.domain.des.LanceurDeDes;
 import epic.application.inventaire.ActionsHorsCombat;
 import epic.application.inventaire.ConsulterInventaire;
 import epic.application.inventaire.EquiperObjet;
+import epic.application.inventaire.EquiperArmeOuArmure;
+import epic.application.inventaire.RetirerEquipement;
 import epic.application.inventaire.JeterObjet;
 import epic.application.inventaire.UtiliserPotion;
 import epic.application.journal.ConsulterJournal;
@@ -25,6 +29,7 @@ import epic.application.recompense.AttribuerButin;
 import epic.application.recompense.ConsulterButin;
 import epic.application.recompense.RecupererRecompenses;
 import epic.api.combat.CombatResource;
+import epic.api.combat.AttaqueResource;
 import epic.application.combat.ConsulterCombat;
 import epic.domain.des.Des;
 import epic.domain.heros.Equipement;
@@ -82,6 +87,7 @@ public class EpicInstaller {
     public ResourceConfig installer(ResourceConfig config) {
         config.register(JacksonFeature.withoutExceptionMappers());
         config.register(inventaire());
+        installerEquipement(config);
         installerJournal(config);
         installerRecompenses(config);
         config.register(new ErreurJeuMapper());
@@ -95,7 +101,36 @@ public class EpicInstaller {
         java.util.Objects.requireNonNull(heroes);
 
         config.register(inventaire());
+        installerEquipement(config);
         config.register(new ErreurJeuMapper());
+
+        return config;
+    }
+
+
+    /** Enregistre H7 (équiper une arme/armure) et H8 (retirer l'équipement). */
+    public ResourceConfig installerEquipement(ResourceConfig config) {
+        java.util.Objects.requireNonNull(heroes);
+
+        var consulter = new ConsulterInventaire(heroes);
+        var autorisation = new AutorisationInventaire(heroes);
+        var equipement = new Equipement(RestrictionsClasse.parDefaut());
+
+        config.register(new EquipementResource(
+                new EquiperArmeOuArmure(
+                        heroes, stockage.depots(), stockage.journal(), equipement
+                ),
+                consulter,
+                autorisation
+        ));
+
+        config.register(new RetirerEquipementResource(
+                new RetirerEquipement(
+                        heroes, stockage.depots(), stockage.journal()
+                ),
+                consulter,
+                autorisation
+        ));
 
         return config;
     }
@@ -212,19 +247,16 @@ public class EpicInstaller {
                 )
         );
 
+        ModifierCombat modifierCombat = new ModifierCombat(
+                stockage.depots(), heroes, tours
+        );
         config.register(
                 new CombatResource(
-                        new ConsulterCombat(
-                                stockage.depots(),
-                                heroes
-                        ),
-                        new ModifierCombat(
-                                stockage.depots(),
-                                heroes,
-                                tours
-                        )
+                        new ConsulterCombat(stockage.depots(), heroes),
+                        modifierCombat
                 )
         );
+        config.register(new AttaqueResource(modifierCombat));
 
         return config;
     }

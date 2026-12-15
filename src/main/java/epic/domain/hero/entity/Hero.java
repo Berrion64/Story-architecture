@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import epic.domain.heros.EffetTemporaire;
 
 public final class Hero {
 
@@ -40,6 +41,7 @@ public final class Hero {
     private final InitialEquipment initialEquipment;
     private ExperienceProgression progression;
     private final Inventaire inventaire = new Inventaire();
+    private final List<EffetTemporaire> effetsActifs = new ArrayList<>();
 
     public Hero(
             HeroId id,
@@ -153,6 +155,7 @@ public final class Hero {
     public void rest() {
         hitPoints = hitPoints.restore();
         magicPoints = magicPoints.restore();
+        effetsActifs.clear();
     }
 
     public boolean isIncapacitated() {
@@ -302,4 +305,13 @@ public final class Hero {
     public int hashCode() {
         return id.hashCode();
     }
+
+    public List<EffetTemporaire> getEffetsActifs() {
+        return List.copyOf(effetsActifs);
+    }
+
+    public void ajouterEffet(EffetTemporaire effet) {
+        effetsActifs.add(Objects.requireNonNull(effet));
+    }
 }
+

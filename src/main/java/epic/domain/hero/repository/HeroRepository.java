@@ -2,6 +2,7 @@ package epic.domain.hero.repository;
 
 import epic.domain.hero.entity.Hero;
 import epic.domain.hero.identity.HeroId;
+import epic.domain.heros.HerosIntrouvableException;
 import epic.domain.player.identity.PlayerId;
 
 import java.util.List;
@@ -15,6 +16,11 @@ public interface HeroRepository {
     void save(Hero hero);
 
     Optional<Hero> findById(HeroId id);
+
+    default Hero getByIdOrThrow(HeroId id) {
+        return findById(id)
+                .orElseThrow(() -> new HerosIntrouvableException(id));
+    }
 
     List<Hero> findByOwner(PlayerId owner);
 }

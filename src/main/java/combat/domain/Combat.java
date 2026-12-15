@@ -12,6 +12,7 @@ import rpg.sort.BouleDeFeu;
 import rpg.sort.Soin;
 import rpg.sort.Benediction;
 import epic.domain.heros.Arme;
+import epic.domain.hero.ability.Ability;
 import epic.domain.heros.Objet;
 import epic.domain.heros.PotionSoin;
 
@@ -323,6 +324,62 @@ public class Combat {
         verifierFinCombat();
         return resultat;
 
+    }
+
+    /**
+     * Exécute l'attaque H9 contre un autre héros du même combat.
+     * Cette exception est volontairement séparée de ATTAQUER : les attaques
+     * normales continuent d'interdire les cibles de la même équipe.
+     */
+    public ResultatAttaque executerAttaqueHerosAllie(String attaquantId, String cibleId) {
+        Participant actif = getParticipantActif();
+        verifierActionPossible(actif);
+
+        if (!(actif instanceof HerosParticipant herosActif)
+                || !actif.getId().equals(attaquantId)) {
+            throw new IllegalStateException("Le héros indiqué n'est pas le participant actif.");
+        }
+        if (cibleId == null || cibleId.isBlank() || cibleId.equals(attaquantId)) {
+            throw new IllegalArgumentException("La cible doit être un autre héros.");
+        }
+
+        Participant cible = participants.stream()
+                .filter(p -> p.getId().equals(cibleId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("La cible ne participe pas à ce combat."));
+        if (!(cible instanceof HerosParticipant) || !cible.estCapableDeCombattre()) {
+            throw new IllegalArgumentException("La cible doit être un héros capable de combattre.");
+        }
+        if (!attaqueConfiguree || systemeAttaque == null) {
+            throw new IllegalStateException("L'attaque n'est pas configurée.");
+        }
+
+        int bonusDefense = defensesActives.contains(cible.getId()) ? 2 : 0;
+        ResultatAttaque resultat;
+        if (herosActif.getHeros().armeEquipee().isPresent()) {
+            Arme arme = herosActif.getHeros().armeEquipee().orElseThrow();
+            int modificateurArme = herosActif.getModificateurArmeEquipee();
+            resultat = systemeAttaque.attaquer(
+                    actif, cible,
+                    modificateurArme + herosActif.getBonusMaitrise(),
+                    arme.degats().nb(), arme.degats().faces(),
+                    modificateurArme + arme.degats().bonus(),
+                    bonusDefense, true
+            );
+        } else {
+            int modificateurForce = herosActif.getHeros().getModifier(Ability.STRENGTH);
+            resultat = systemeAttaque.attaquer(
+                    actif, cible, modificateurForce + herosActif.getBonusMaitrise(),
+                    nbDesDegats, facesDegats, modificateurForce + bonusDegats,
+                    bonusDefense, true
+            );
+        }
+
+        actionPrincipaleUtilisee = true;
+        logEvenement(actif.getNom() + " attaque le héros allié " + cible.getNom()
+                + ". " + resultat.getMessage() + " Dégâts : " + resultat.getDegats() + ".");
+        verifierFinCombat();
+        return resultat;
     }
 
     public void defendre() {
