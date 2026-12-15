@@ -2,6 +2,11 @@ package epic.domain.hero.entity;
 
 import epic.domain.hero.ability.Abilities;
 import epic.domain.hero.ability.Ability;
+import epic.domain.des.Des;
+import epic.domain.hero.inventory.ItemNotInInventoryException;
+import epic.domain.hero.inventory.ItemNotUsableException;
+import epic.domain.heros.IdentifiantsCatalogue;
+import epic.domain.heros.PotionSoin;
 import epic.domain.hero.creation.InitialEquipment;
 import epic.domain.hero.heroClass.HeroClass;
 import epic.domain.hero.identity.HeroId;
@@ -22,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import epic.domain.heros.EffetTemporaire;
 
 public final class Hero {
 
@@ -36,6 +42,7 @@ public final class Hero {
     private final InitialEquipment initialEquipment;
     private ExperienceProgression progression;
     private final Inventaire inventaire = new Inventaire();
+    private final List<EffetTemporaire> effetsActifs = new ArrayList<>();
 
     public Hero(
             HeroId id,
@@ -149,6 +156,7 @@ public final class Hero {
     public void rest() {
         hitPoints = hitPoints.restore();
         magicPoints = magicPoints.restore();
+        effetsActifs.clear();
     }
 
     public boolean isIncapacitated() {
@@ -217,6 +225,21 @@ public final class Hero {
 
     public Objet trouverObjet(String objetId) {
         return inventaire.trouver(objetId);
+    }
+
+    public int drinkPotion(String cle, Des dice) {
+        Objet item = inventaire.premierDeCle(cle)
+                .orElseThrow(() -> new ItemNotInInventoryException(IdentifiantsCatalogue.equipmentIdDe(cle)));
+
+        if (!(item instanceof PotionSoin potion)) {
+            throw new ItemNotUsableException(IdentifiantsCatalogue.equipmentIdDe(cle));
+        }
+
+        int before = hitPoints.current();
+        heal(potion.tirerSoin(dice));
+        inventaire.retirer(potion.id());
+
+        return hitPoints.current() - before;
     }
 
     public Objet retirerObjet(String objetId) {
@@ -291,4 +314,13 @@ public final class Hero {
     public int hashCode() {
         return id.hashCode();
     }
+
+    public List<EffetTemporaire> getEffetsActifs() {
+        return List.copyOf(effetsActifs);
+    }
+
+    public void ajouterEffet(EffetTemporaire effet) {
+        effetsActifs.add(Objects.requireNonNull(effet));
+    }
 }
+

@@ -46,7 +46,7 @@ public class Potions {
     private static void exigerHerosEnEtatDAgir(Hero hero) {
         if (hero.isIncapacitated()) {
             throw new HerosHorsCombatException(
-                    hero.getName().value(),
+                    hero.getName(),
                     "utiliser de potion"
             );
         }

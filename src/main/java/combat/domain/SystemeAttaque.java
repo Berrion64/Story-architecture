@@ -23,6 +23,11 @@ public class SystemeAttaque {
     }
 
     public ResultatAttaque attaquer(Participant attaquant, Participant cible, int bonusAttaque, int nbDesDegats, int facesDegats, int bonusDegats, int bonusClasseArmureCible) {
+        return attaquer(attaquant, cible, bonusAttaque, nbDesDegats, facesDegats, bonusDegats, bonusClasseArmureCible, false);
+    }
+
+    /** Attaque dédiée à H9 : autorise explicitement une cible héroïne alliée. */
+    public ResultatAttaque attaquer(Participant attaquant, Participant cible, int bonusAttaque, int nbDesDegats, int facesDegats, int bonusDegats, int bonusClasseArmureCible, boolean autoriserAllie) {
 
         if (attaquant == null || cible == null) {
             throw new IllegalArgumentException("L'attaquant et la cible sont obligatoires.");
@@ -32,7 +37,7 @@ public class SystemeAttaque {
             throw new IllegalArgumentException("Un participant ne peut pas s'attaquer lui-même.");
         }
 
-        if (attaquant.getEquipe() == cible.getEquipe()) {
+        if (!autoriserAllie && attaquant.getEquipe() == cible.getEquipe()) {
             throw new IllegalArgumentException("La cible doit appartenir à l'équipe adverse.");
         }
 

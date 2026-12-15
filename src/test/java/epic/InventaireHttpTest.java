@@ -411,6 +411,76 @@ class InventaireHttpTest extends JerseyTest {
     }
 
     @Test
+    void H7_equiperArmePendantCombat_200() {
+        Objet hache = donner(guerrier, "hache");
+        demarrerCombat();
+
+        Response reponse = requete(
+                "/heroes/" + guerrier.getId() + "/weapon",
+                tokenProprietaire
+        ).put(Entity.json(Map.of("equipmentId", hache.id())));
+
+        assertEquals(200, reponse.getStatus());
+        assertEquals(hache.id(), guerrier.armeEquipee().orElseThrow().id());
+        assertEquals(hache, guerrier.trouverObjet(hache.id()));
+    }
+
+    @Test
+    void H7_equiperArmure_200() {
+        Objet armure = donner(guerrier, "armure_cuir");
+
+        Response reponse = requete(
+                "/heroes/" + guerrier.getId() + "/armor",
+                tokenProprietaire
+        ).put(Entity.json(Map.of("equipmentId", armure.id())));
+
+        assertEquals(200, reponse.getStatus());
+        assertEquals(armure.id(), guerrier.armureEquipee().orElseThrow().id());
+    }
+
+    @Test
+    void H8_retirerArmeSansSupprimerObjet_200() {
+        Objet armeEquipee = guerrier.armeEquipee().orElseThrow();
+
+        Response reponse = requete(
+                "/heroes/" + guerrier.getId() + "/weapon",
+                tokenProprietaire
+        ).delete();
+
+        assertEquals(200, reponse.getStatus());
+        assertTrue(guerrier.armeEquipee().isEmpty());
+        assertEquals(armeEquipee, guerrier.trouverObjet(armeEquipee.id()));
+    }
+
+    @Test
+    void H8_retirerArmureSansSupprimerObjet_200() {
+        Objet armureEquipee = guerrier.armureEquipee().orElseThrow();
+
+        Response reponse = requete(
+                "/heroes/" + guerrier.getId() + "/armor",
+                tokenProprietaire
+        ).delete();
+
+        assertEquals(200, reponse.getStatus());
+        assertTrue(guerrier.armureEquipee().isEmpty());
+        assertEquals(armureEquipee, guerrier.trouverObjet(armureEquipee.id()));
+    }
+
+    @Test
+    void H7_equiperArmeDUnAutreJoueur_403() {
+        Objet hache = donner(guerrier, "hache");
+        String armeAvant = guerrier.armeEquipee().orElseThrow().id();
+
+        Response reponse = requete(
+                "/heroes/" + guerrier.getId() + "/weapon",
+                tokenAutreJoueur
+        ).put(Entity.json(Map.of("equipmentId", hache.id())));
+
+        assertErreur(reponse, 403, "FORBIDDEN");
+        assertEquals(armeAvant, guerrier.armeEquipee().orElseThrow().id());
+    }
+
+    @Test
     void equipementIncompatible_422() {
         Objet epee = donner(mage, "epee_longue");
 
