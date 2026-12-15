@@ -40,6 +40,10 @@ public class ErreurJeuMapper implements ExceptionMapper<ErreurJeu> {
                     CodeErreur.COMBAT_DEJA_EN_COURS,
                     Status.CONFLICT
             ),
+            Map.entry(
+                    CodeErreur.COMBAT_INTROUVABLE,
+                    Status.NOT_FOUND
+            ),
             Map.entry(CodeErreur.HEROS_HORS_GROUPE, UNPROCESSABLE)));
 
     public static Response.StatusType statutDe(CodeErreur code) {

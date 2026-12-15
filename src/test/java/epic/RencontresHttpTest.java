@@ -603,4 +603,126 @@ class RencontresHttpTest extends JerseyTest {
                 valeur.toString()
         ).intValueExact();
     }
+
+    @Test
+    void consulterCombatActif_200() {
+        Map<?, ?> combatInitial = demarrerPatrouille();
+
+        Response reponse = consulter(
+                "/games/p1/combat",
+                tokenJoueur1
+        );
+
+        assertEquals(200, reponse.getStatus());
+
+        Map<?, ?> combat = reponse.readEntity(Map.class);
+
+        assertEquals(combatInitial, combat);
+    }
+
+    @Test
+    void consulterCombatDeuxiemeJoueur_200() {
+        demarrerPatrouille();
+
+        Response reponse = consulter(
+                "/games/p1/combat",
+                tokenJoueur2
+        );
+
+        assertEquals(200, reponse.getStatus());
+    }
+
+    @Test
+    void consulterCombatSansCombat_404() {
+        assertErreur(
+                consulter("/games/p1/combat", tokenJoueur1),
+                404,
+                "COMBAT_INTROUVABLE"
+        );
+    }
+
+    @Test
+    void consulterCombatPartieInconnue_404() {
+        assertErreur(
+                consulter(
+                        "/games/inconnue/combat",
+                        tokenJoueur1
+                ),
+                404,
+                "PARTIE_INTROUVABLE"
+        );
+    }
+
+    @Test
+    void consulterCombatSansAuthentification_401() {
+        assertErreur(
+                consulter("/games/p1/combat", null),
+                401,
+                "NOT_AUTHENTICATED"
+        );
+    }
+
+    @Test
+    void consulterCombatTokenInvalide_401() {
+        assertErreur(
+                consulter("/games/p1/combat", "invalide"),
+                401,
+                "NOT_AUTHENTICATED"
+        );
+    }
+
+    @Test
+    void consulterCombatJoueurExterieur_403() {
+        demarrerPatrouille();
+
+        assertErreur(
+                consulter("/games/p1/combat", tokenExterieur),
+                403,
+                "FORBIDDEN"
+        );
+    }
+
+    @Test
+    void consulterCombatNeModifiePasEtat() {
+        demarrerPatrouille();
+
+        var combat = partie.getCombat().orElseThrow();
+
+        int roundInitial = combat.getRoundActuel();
+
+        String participantInitial = combat
+                .getParticipantActif()
+                .getId();
+
+        assertEquals(
+                200,
+                consulter(
+                        "/games/p1/combat",
+                        tokenJoueur1
+                ).getStatus()
+        );
+
+        assertEquals(
+                200,
+                consulter(
+                        "/games/p1/combat",
+                        tokenJoueur2
+                ).getStatus()
+        );
+
+        assertSame(
+                combat,
+                partie.getCombat().orElseThrow()
+        );
+
+        assertEquals(
+                roundInitial,
+                combat.getRoundActuel()
+        );
+
+        assertEquals(
+                participantInitial,
+                combat.getParticipantActif().getId()
+        );
+    }
 }

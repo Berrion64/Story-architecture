@@ -22,7 +22,8 @@ import epic.application.journal.ConsulterJournal;
 import epic.application.recompense.AttribuerButin;
 import epic.application.recompense.ConsulterButin;
 import epic.application.recompense.RecupererRecompenses;
-
+import epic.api.combat.CombatResource;
+import epic.application.combat.ConsulterCombat;
 import epic.domain.des.Des;
 import epic.domain.heros.Equipement;
 import epic.domain.heros.Potions;
@@ -194,6 +195,15 @@ public class EpicInstaller {
                                 heroes,
                                 desCombat,
                                 stockage.journal()
+                        )
+                )
+        );
+
+        config.register(
+                new CombatResource(
+                        new ConsulterCombat(
+                                stockage.depots(),
+                                heroes
                         )
                 )
         );
