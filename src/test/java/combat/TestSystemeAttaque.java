@@ -28,6 +28,22 @@ public class TestSystemeAttaque {
     }
 
     @Test
+    void attaqueAllieAutoriseeUniquementAvecOptionH9() {
+        Participant herosA = new ParticipantTest("H1", "Heros A", 2, EquipeCombat.HEROS);
+        Participant herosB = new ParticipantTest("H2", "Heros B", 2, EquipeCombat.HEROS);
+        SystemeAttaque systeme = new SystemeAttaque(new LanceurDeDesTest(20, 2, 2));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> systeme.attaquer(herosA, herosB, 3, 1, 6, 0));
+
+        ResultatAttaque resultat = systeme.attaquer(
+                herosA, herosB, 3, 1, 6, 0, 0, true);
+
+        assertTrue(resultat.estReussie());
+        assertEquals(16, herosB.getPointsDeVieActuels());
+    }
+
+    @Test
     void testerAttaqueRatee() {
         Participant heros = new ParticipantTest(
                 "H1", "Heros", 2, EquipeCombat.HEROS);

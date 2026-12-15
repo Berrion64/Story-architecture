@@ -111,6 +111,29 @@ Choix à confirmer avec l'équipe :
 | J3 | Route `GET /players/{playerId}` (`PlayerResource`, `GetPlayerProfile`) : consultation de son propre profil avec jeton Bearer, `401 NOT_AUTHENTICATED` si non authentifié, `403 FORBIDDEN` pour le profil d'un autre joueur, `404 PLAYER_NOT_FOUND` si inexistant, et protection des routes de héros par propriétaire. | Branche `feature/story-j3-profile` |
 | H4 | Progression d'expérience (`ExperienceProgression`, `Hero.awardEliminationExperience`, `AwardEliminationExperience`, `HeroRepository.save`, `HitPoints.increaseBy`) : attribution de 300 XP par élimination, seuils des niveaux 1 à 5 (`300`, `900`, `2 700`, `6 500`), gain de PV (`baseHitPoints / 2 + mod CON`, min `1`), plafonnement au niveau 5 avec cumul d'XP et conservation des règles d'intégration (`gainLevels`, `LevelGain`, héros à 0 PV). | Branche `feature/story-h4-experience` |
 
+### 6.3 Stories H7 et H8 intégrées 
+
+| Story | Routes | Comportement intégré |
+|---|---|---|
+| H7 | `PUT /heroes/{heroId}/weapon` et `PUT /heroes/{heroId}/armor` | Équipe une arme ou une armure déjà présente dans l'inventaire. Le héros doit être vivant. L'action reste possible pendant une partie, conformément au cas d'utilisation H7. |
+| H8 | `DELETE /heroes/{heroId}/weapon` et `DELETE /heroes/{heroId}/armor` | Retire l'équipement actif sans supprimer l'objet de l'inventaire. Le héros doit être vivant. |
+
+Les quatre routes sont enregistrées par `EpicInstaller.installerInventaire`. Elles utilisent le dépôt de héros principal (`HeroRepository`), le dépôt des parties et le journal déjà utilisés par le projet. Les ressources vérifient aussi que le jeton Bearer appartient au propriétaire du héros, via `AutorisationInventaire`.
+
+### 6.4 H9 — attaque d'un héros allié
+
+| Route | Comportement intégré |
+|---|---|
+| `POST /heroes/{heroId}/attacks` | Le héros identifié dans l'URL doit être le héros actif du tour. Il peut attaquer un autre héros vivant qui participe au même combat. |
+
+La ressource `AttaqueResource` est enregistrée par `EpicInstaller.installerRencontres`. Elle utilise le même `ModifierCombat` que les actions ordinaires et vérifie l'authentification, l'appartenance à la partie et le tour actif. Le moteur expose une méthode dédiée à H9 pour autoriser cette attaque alliée; la règle générale des attaques `ATTAQUER` reste inchangée et continue de refuser les cibles de la même équipe.
+
+En cas d'élimination de la cible, le héros attaquant reçoit les 300 XP d'élimination prévus par le modèle et une potion de soin si son inventaire n'est pas plein. La victoire globale du combat continue toutefois de suivre les règles du combat actuel (héros contre créatures) : éliminer un héros allié ne termine pas à elle seule la partie.
+
+Exemple de requête : `requests/H9-attaque.http`. L'endpoint exige un jeton Bearer valide.
+
+**Validation :** Java 21 est présent. Maven et `mvnw` ne sont pas disponibles dans l'environnement de préparation. Les classes métier modifiées (`SystemeAttaque`, `Combat`, `ModifierCombat`) ont été compilées avec `javac` contre les classes déjà compilées du projet. Les tests Maven complets et l'intégration Jersey restent à exécuter localement avec `mvn clean test`.
+
 ## 7. Module Joueurs et Héros
 
 ### Joueurs

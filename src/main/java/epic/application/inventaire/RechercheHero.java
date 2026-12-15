@@ -19,11 +19,14 @@ public final class RechercheHero {
         try {
             id = HeroId.from(herosId);
         } catch (IllegalArgumentException e) {
-            throw new HerosIntrouvableException(herosId);
+            throw new HerosIntrouvableException(
+                    HeroId.generate()
+            );
         }
 
         return heroes.findById(id)
                 .orElseThrow(() ->
-                        new HerosIntrouvableException(herosId));
+                        new HerosIntrouvableException(id));
     }
+
 }

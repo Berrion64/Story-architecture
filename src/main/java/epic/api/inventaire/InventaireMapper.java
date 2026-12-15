@@ -12,7 +12,7 @@ public final class InventaireMapper {
         return new CommandeObjet(herosId, objetId);
     }
 
-    static InventaireResponse versReponse(InventaireOutput inventaire) {
+    public static InventaireResponse versReponse(InventaireOutput inventaire) {
         return new InventaireResponse(inventaire.objets().stream().map(InventaireMapper::versReponse).toList(),
                 inventaire.taille(), inventaire.capaciteMax(), inventaire.armeEquipeeId(), inventaire.armureEquipeeId());
     }
