@@ -19,7 +19,11 @@ class ResourcesTest {
         assertEquals(new MagicPoints(0, 0), MagicPoints.full(0));
         System.out.println("[ResourcesTest]    -> OK: MagicPoints = 0/0");
 
-        System.out.println("[ResourcesTest] 4. Rejet de MagicPoints(-1, 10) et HitPoints(11, 10)");
+        System.out.println("[ResourcesTest] 4. Augmentation HitPoints.increaseBy(9) sur heros blesse (10/15 -> 19/24)");
+        assertEquals(new HitPoints(19, 24), new HitPoints(10, 15).increaseBy(9));
+        System.out.println("[ResourcesTest]    -> OK: HitPoints = 19/24");
+
+        System.out.println("[ResourcesTest] 5. Rejet de MagicPoints(-1, 10) et HitPoints(11, 10)");
         assertThrows(IllegalArgumentException.class, () -> new MagicPoints(-1, 10));
         System.out.println("[ResourcesTest]    -> OK: MagicPoints negatifs rejetes");
         assertThrows(IllegalArgumentException.class, () -> new HitPoints(11, 10));

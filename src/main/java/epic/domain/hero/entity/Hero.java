@@ -6,6 +6,7 @@ import epic.domain.hero.creation.InitialEquipment;
 import epic.domain.hero.heroClass.HeroClass;
 import epic.domain.hero.identity.HeroId;
 import epic.domain.hero.identity.HeroName;
+import epic.domain.hero.progression.ExperienceProgression;
 import epic.domain.hero.resource.HitPoints;
 import epic.domain.hero.resource.MagicPoints;
 import epic.domain.hero.species.Species;
@@ -23,8 +24,6 @@ import java.util.Optional;
 
 public final class Hero {
 
-    private static final int MAX_LEVEL = 5;
-
     private final HeroId id;
     private final PlayerId ownerId;
     private final HeroName name;
@@ -34,6 +33,7 @@ public final class Hero {
     private HitPoints hitPoints;
     private MagicPoints magicPoints;
     private final InitialEquipment initialEquipment;
+    private ExperienceProgression progression;
     private final Inventaire inventaire = new Inventaire();
 
     public Hero(
@@ -47,6 +47,32 @@ public final class Hero {
             MagicPoints magicPoints,
             InitialEquipment equipment
     ) {
+        this(
+                id,
+                ownerId,
+                name,
+                species,
+                heroClass,
+                abilities,
+                hitPoints,
+                magicPoints,
+                equipment,
+                ExperienceProgression.initial()
+        );
+    }
+
+    public Hero(
+            HeroId id,
+            PlayerId ownerId,
+            HeroName name,
+            Species species,
+            HeroClass heroClass,
+            Abilities abilities,
+            HitPoints hitPoints,
+            MagicPoints magicPoints,
+            InitialEquipment equipment,
+            ExperienceProgression progression
+    ) {
         this.id = Objects.requireNonNull(id);
         this.ownerId = Objects.requireNonNull(ownerId);
         this.name = Objects.requireNonNull(name);
@@ -56,6 +82,7 @@ public final class Hero {
         this.hitPoints = Objects.requireNonNull(hitPoints);
         this.magicPoints = Objects.requireNonNull(magicPoints);
         this.initialEquipment = Objects.requireNonNull(equipment);
+        this.progression = Objects.requireNonNull(progression);
     }
 
     // TODO(B) : Vérifier le propriétaire du héros lors de sa sélection dans le lobby.
@@ -97,9 +124,6 @@ public final class Hero {
         return magicPoints;
     }
 
-    private int level = 1;
-    private int experience = 0;
-
     public InitialEquipment getInitialEquipment() {
         return initialEquipment;
     }
@@ -131,11 +155,24 @@ public final class Hero {
     }
 
     public int getLevel() {
-        return level;
+        return progression.level();
     }
 
     public int getExperience() {
-        return experience;
+        return progression.experience();
+    }
+
+    public int awardEliminationExperience() {
+        gainLevels(ExperienceProgression.ELIMINATION_EXPERIENCE);
+        return ExperienceProgression.ELIMINATION_EXPERIENCE;
+    }
+
+    public int hitPointsGainPerLevel() {
+        return Math.max(
+                1,
+                heroClass.baseHitPoints() / 2
+                        + getModifier(Ability.CONSTITUTION)
+        );
     }
 
     public int gainExperience(int amount) {
@@ -147,48 +184,30 @@ public final class Hero {
             throw new IllegalArgumentException("Invalid experience");
         }
 
-        experience = Math.addExact(experience, amount);
+        var gain = progression.addExperience(amount);
+        int previousLevel = progression.level();
+        progression = gain.updated();
 
         List<LevelGain> gains = new ArrayList<>();
-
-        while (level < MAX_LEVEL
-                && experience >= experienceThreshold(level + 1)) {
-            gains.add(levelUp());
+        for (int newLevel = previousLevel + 1; newLevel <= gain.updated().level(); newLevel++) {
+            gains.add(levelUpTo(newLevel));
         }
 
         return List.copyOf(gains);
     }
 
     public static int experienceThreshold(int targetLevel) {
-        return switch (targetLevel) {
-            case 1 -> 0;
-            case 2 -> 300;
-            case 3 -> 900;
-            case 4 -> 2700;
-            case 5 -> 6500;
-            default -> throw new IllegalArgumentException("Invalid level");
-        };
+        return ExperienceProgression.thresholdForLevel(targetLevel);
     }
 
-    private LevelGain levelUp() {
-        level++;
+    private LevelGain levelUpTo(int targetLevel) {
+        int hitPointsGain = hitPointsGainPerLevel();
 
-        int hitPointsGain = Math.max(
-                1,
-                heroClass.baseHitPoints() / 2
-                        + getModifier(Ability.CONSTITUTION)
-        );
+        hitPoints = hitPoints.isDepleted()
+                ? new HitPoints(0, hitPoints.max() + hitPointsGain)
+                : hitPoints.increaseBy(hitPointsGain);
 
-        int currentHitPoints = hitPoints.isDepleted()
-                ? 0
-                : hitPoints.current() + hitPointsGain;
-
-        hitPoints = new HitPoints(
-                currentHitPoints,
-                hitPoints.max() + hitPointsGain
-        );
-
-        return new LevelGain(level, hitPointsGain);
+        return new LevelGain(targetLevel, hitPointsGain);
     }
 
     public void ajouterObjet(Objet objet) {
