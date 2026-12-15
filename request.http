@@ -1,0 +1,143 @@
+@baseUrl = http://localhost:8080
+
+### J1 - Créer un joueur Aria
+POST {{baseUrl}}/players
+Content-Type: application/json
+
+{
+  "pseudonym": "Aria",
+  "email": "aria@mail.com",
+  "password": "dragon-2026"
+}
+
+### J1 - Créer un deuxième joueur Bram
+POST {{baseUrl}}/players
+Content-Type: application/json
+
+{
+  "pseudonym": "Bram",
+  "email": "bram@mail.com",
+  "password": "secret-2026"
+}
+
+### J2 - Connexion
+POST {{baseUrl}}/sessions
+Content-Type: application/json
+
+{
+  "email": "aria@mail.com",
+  "password": "dragon-2026"
+}
+
+> {%
+    client.global.set("token", response.body.token);
+    client.global.set("playerId", response.body.playerId);
+%}
+
+### J3 - Consulter son profil
+GET {{baseUrl}}/players/{{playerId}}
+Authorization: Bearer {{token}}
+
+### J3 - Consulter son profil sans authentification
+GET {{baseUrl}}/players/{{playerId}}
+
+### H1 (ancienne route de A) - Créer un héros
+POST {{baseUrl}}/players/{{playerId}}/heroes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Thorin",
+  "species": "DWARF",
+  "heroClass": "WARRIOR",
+  "strength": 14,
+  "dexterity": 10,
+  "constitution": 14,
+  "intelligence": 10,
+  "wisdom": 10,
+  "charisma": 10
+}
+
+> {%
+    client.global.set("heroId", response.body.id);
+%}
+
+### H2 (ancienne route de A) - Lister ses héros
+GET {{baseUrl}}/players/{{playerId}}/heroes
+Authorization: Bearer {{token}}
+
+### H3 (ancienne route de A) - Consulter un héros
+GET {{baseUrl}}/players/{{playerId}}/heroes/{{heroId}}
+Authorization: Bearer {{token}}
+
+### H1 - Créer un héros (route de la story)
+POST {{baseUrl}}/heroes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Thorin",
+  "species": "DWARF",
+  "heroClass": "WARRIOR",
+  "abilities": {
+    "strength": 15,
+    "dexterity": 12,
+    "constitution": 14,
+    "intelligence": 8,
+    "wisdom": 10,
+    "charisma": 10
+  }
+}
+
+> {%
+    client.global.set("storyHeroId", response.body.id);
+%}
+
+### H2 - Lister ses héros (route de la story)
+GET {{baseUrl}}/heroes
+Authorization: Bearer {{token}}
+
+### H3 - Consulter la fiche d'un héros (route de la story)
+GET {{baseUrl}}/heroes/{{storyHeroId}}
+Authorization: Bearer {{token}}
+
+### L1 - Créer un lobby
+POST {{baseUrl}}/lobbies
+Authorization: Bearer {{token}}
+
+> {%
+    client.global.set("lobbyId", response.body.id);
+%}
+
+### L5 - Sélectionner un héros
+PUT {{baseUrl}}/lobbies/{{lobbyId}}/players/{{playerId}}/hero
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "heroId": "{{storyHeroId}}"
+}
+
+### L6 - Lancer la partie
+POST {{baseUrl}}/lobbies/{{lobbyId}}/game
+Authorization: Bearer {{token}}
+
+> {%
+    client.global.set("gameId", response.body.id);
+%}
+
+### E - Consulter l'inventaire d'un héros
+GET {{baseUrl}}/heros/{{storyHeroId}}/inventaire
+Authorization: Bearer {{token}}
+
+### E - Se reposer
+POST {{baseUrl}}/parties/{{gameId}}/repos
+Authorization: Bearer {{token}}
+
+### E - Consulter le butin en attente
+GET {{baseUrl}}/parties/{{gameId}}/butin
+Authorization: Bearer {{token}}
+
+### E - Consulter le journal de la partie
+GET {{baseUrl}}/parties/{{gameId}}/journal?page=0&taille=20
+Authorization: Bearer {{token}}
