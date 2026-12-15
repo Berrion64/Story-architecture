@@ -4,14 +4,14 @@ import epic.game.domain.Game;
 import epic.game.domain.GameId;
 import epic.game.domain.GameRepository;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class InMemoryGameRepository implements GameRepository {
 
-    private final Map<GameId, Game> games = new HashMap<>();
+    private final Map<GameId, Game> games = new ConcurrentHashMap<>();
 
     @Override
     public void save(Game game) {
@@ -29,5 +29,11 @@ public class InMemoryGameRepository implements GameRepository {
         return games.values().stream()
                 .filter(game -> game.lobbyId().equals(lobbyId))
                 .findFirst();
+    }
+
+    public boolean isHeroInActiveGame(String heroId) {
+        return games.values().stream()
+                .anyMatch(game -> !game.isFinished()
+                        && game.containsHero(heroId));
     }
 }
