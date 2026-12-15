@@ -12,6 +12,8 @@ public interface HeroRepository {
 
     void add(Hero hero);
 
+    void save(Hero hero);
+
     Optional<Hero> findById(HeroId id);
 
     List<Hero> findByOwner(PlayerId owner);

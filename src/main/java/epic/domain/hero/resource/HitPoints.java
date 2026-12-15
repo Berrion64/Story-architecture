@@ -36,4 +36,11 @@ public record HitPoints(int current, int max) {
     public boolean isDepleted() {
         return current == 0;
     }
+
+    public HitPoints increaseBy(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Hit points increase cannot be negative");
+        }
+        return new HitPoints(current + amount, max + amount);
+    }
 }
