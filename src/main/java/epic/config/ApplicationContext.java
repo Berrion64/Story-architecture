@@ -31,6 +31,9 @@ import epic.application.partie.ConsulterPartie;
 import epic.game.api.GameAccessForbiddenExceptionMapper;
 import epic.game.api.GameNotFoundExceptionMapper;
 import epic.game.api.NotEnoughPlayersExceptionMapper;
+import epic.equipment.infrastructure.InMemoryEquipmentRepository;
+import epic.game.infrastructure.GameParticipationAdapter;
+import epic.installer.HeroItemUseInstaller;
 
 import java.time.Clock;
 
@@ -111,6 +114,13 @@ public class ApplicationContext {
         epicInstaller.installerRencontres(config);
         epicInstaller.installerRecompenses(config);
         epicInstaller.installerJournal(config);
+        new HeroItemUseInstaller().register(
+                config,
+                heroes,
+                new InMemoryEquipmentRepository(),
+                new GameParticipationAdapter(games),
+                new DesAleatoires()
+        );
         config.register(NotEnoughPlayersExceptionMapper.class);
 
         return config;

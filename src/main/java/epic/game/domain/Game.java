@@ -117,6 +117,14 @@ public class Game {
                 );
     }
 
+    public boolean hasEliminated(String heroId) {
+        return participants.stream()
+                .anyMatch(participant ->
+                        participant.heroId().equals(heroId)
+                                && participant.isEliminated()
+                );
+    }
+
     public boolean isFinished() {
         return state == GameState.FINISHED;
     }

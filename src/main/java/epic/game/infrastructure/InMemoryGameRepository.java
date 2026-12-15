@@ -36,4 +36,10 @@ public class InMemoryGameRepository implements GameRepository {
                 .anyMatch(game -> !game.isFinished()
                         && game.containsHero(heroId));
     }
+
+    public boolean isHeroEliminatedInActiveGame(String heroId) {
+        return games.values().stream()
+                .anyMatch(game -> !game.isFinished()
+                        && game.hasEliminated(heroId));
+    }
 }
