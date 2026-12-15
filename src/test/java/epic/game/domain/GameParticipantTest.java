@@ -117,4 +117,67 @@ class GameParticipantTest {
 
         assertThat(participant.hitPoints().current()).isEqualTo(5);
     }
+
+    @Test
+    void givenParticipant_whenTakingDamage_thenLosesHitPoints() {
+        GameParticipant hero = new GameParticipant(
+                "h-1",
+                "Thorin",
+                "p-1",
+                2,
+                HitPoints.full(24)
+        );
+
+        GameParticipant result = hero.takeDamage(5);
+
+        assertThat(result.hitPoints().current()).isEqualTo(19);
+    }
+
+    @Test
+    void givenParticipant_whenTakingLethalDamage_thenIsEliminated() {
+        GameParticipant hero = new GameParticipant(
+                "h-1",
+                "Thorin",
+                "p-1",
+                2,
+                HitPoints.full(24)
+        );
+
+        GameParticipant result = hero.takeDamage(24);
+
+        assertThat(result.isEliminated()).isTrue();
+    }
+
+    @Test
+    void givenParticipant_whenTakingDamage_thenPreservesIdentityAndLevel() {
+        GameParticipant hero = new GameParticipant(
+                "h-1",
+                "Thorin",
+                "p-1",
+                2,
+                HitPoints.full(24)
+        );
+
+        GameParticipant result = hero.takeDamage(5);
+
+        assertThat(result.heroId()).isEqualTo("h-1");
+        assertThat(result.name()).isEqualTo("Thorin");
+        assertThat(result.playerId()).isEqualTo("p-1");
+        assertThat(result.level()).isEqualTo(2);
+    }
+
+    @Test
+    void givenParticipant_whenTakingDamage_thenOriginalRemainsUnchanged() {
+        GameParticipant hero = new GameParticipant(
+                "h-1",
+                "Thorin",
+                "p-1",
+                2,
+                HitPoints.full(24)
+        );
+
+        hero.takeDamage(5);
+
+        assertThat(hero.hitPoints().current()).isEqualTo(24);
+    }
 }

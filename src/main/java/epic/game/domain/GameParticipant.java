@@ -42,6 +42,16 @@ public record GameParticipant(
         return hitPoints.isEliminated();
     }
 
+    public GameParticipant takeDamage(int damage) {
+        return new GameParticipant(
+                heroId,
+                name,
+                playerId,
+                level,
+                hitPoints.takeDamage(damage)
+        );
+    }
+
     public GameParticipant restoreHitPoints() {
         return new GameParticipant(
                 heroId,

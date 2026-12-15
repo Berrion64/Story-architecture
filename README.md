@@ -81,9 +81,8 @@ La restructuration définitive par fonctionnalité métier sera effectuée aprè
 | E1 | Catalogue des équipements | `GET /equipment` | Intégrée et testée |
 | E2 | Détail d'un équipement | `GET /equipment/{equipmentId}` | Implémentée et testée |
 | P1 | Lancer une partie | `POST /lobbies/{lobbyId}/game?mode=FREE_FOR_ALL` | Implémentée et testée |
-| P2 | Consulter une partie | `GET /games/{gameId}` | Route présente dans le code, à valider par l'équipe |
-| P3 | Minimum de deux joueurs | `POST /lobbies/{lobbyId}/game` | En attente d'intégration |
-
+| P2 | Consulter une partie | `GET /games/{gameId}` | Implémentée, tests Maven réussis |
+| P3 | Minimum de deux joueurs | `POST /lobbies/{lobbyId}/game?mode=FREE_FOR_ALL` | En attente d'intégration |
 Les autres stories seront ajoutées après vérification des fonctionnalités déjà présentes dans les parties du projet final.
 
 ### 6.1 Stories de la personne E intégrées
@@ -405,7 +404,7 @@ Ces branches ont été regroupées dans AyoubMerged.
 - Unifier les routes de E (`/parties/{partieId}/...`, `/heros/{herosId}/...`) avec celles des stories (`/games/{gameId}`, `/heroes/{heroId}`).
 - Retirer les anciennes routes `/players/{playerId}/heroes` quand l'équipe aura confirmé les routes des stories.
 - Exposer les actions de combat par des routes REST : sans elles, une rencontre ne peut pas être remportée par l'API.
-- Intégrer les stories restantes : P2 et P3.
+- Intégrer les stories restantes : P3.
 - Connecter la consultation et les actions de combat du mode chacun pour soi.
 - Valider la synchronisation des points de vie et de la progression des héros entre les modules.
 - Restructurer les packages selon l'architecture de Restalo.

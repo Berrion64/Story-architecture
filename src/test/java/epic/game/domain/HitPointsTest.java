@@ -70,4 +70,59 @@ class HitPointsTest {
         assertThat(restored).isEqualTo(new HitPoints(24, 24));
         assertThat(hitPoints.current()).isEqualTo(5);
     }
+
+    @Test
+    void givenFullHitPoints_whenTakingDamage_thenReducesCurrentHitPoints() {
+        HitPoints hitPoints = HitPoints.full(24);
+
+        HitPoints result = hitPoints.takeDamage(5);
+
+        assertThat(result.current()).isEqualTo(19);
+    }
+
+    @Test
+    void givenHitPoints_whenTakingDamage_thenMaximumRemainsUnchanged() {
+        HitPoints hitPoints = HitPoints.full(24);
+
+        HitPoints result = hitPoints.takeDamage(5);
+
+        assertThat(result.max()).isEqualTo(24);
+    }
+
+    @Test
+    void givenHitPoints_whenTakingExcessiveDamage_thenCurrentIsZero() {
+        HitPoints hitPoints = HitPoints.full(24);
+
+        HitPoints result = hitPoints.takeDamage(30);
+
+        assertThat(result.current()).isEqualTo(0);
+    }
+
+    @Test
+    void givenHitPoints_whenTakingZeroDamage_thenRemainsUnchanged() {
+        HitPoints hitPoints = HitPoints.full(24);
+
+        HitPoints result = hitPoints.takeDamage(0);
+
+        assertThat(result).isEqualTo(hitPoints);
+    }
+
+    @Test
+    void givenHitPoints_whenTakingNegativeDamage_thenThrowsException() {
+        HitPoints hitPoints = HitPoints.full(24);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> hitPoints.takeDamage(-5)
+        );
+    }
+
+    @Test
+    void givenHitPoints_whenTakingDamage_thenOriginalRemainsUnchanged() {
+        HitPoints hitPoints = HitPoints.full(24);
+
+        hitPoints.takeDamage(5);
+
+        assertThat(hitPoints.current()).isEqualTo(24);
+    }
 }
