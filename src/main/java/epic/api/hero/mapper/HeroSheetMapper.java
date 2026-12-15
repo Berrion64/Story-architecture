@@ -9,6 +9,7 @@ import epic.domain.hero.ability.BaseAbilities;
 import epic.domain.hero.entity.Hero;
 import epic.domain.hero.heroClass.HeroClass;
 import epic.domain.hero.species.Species;
+import epic.domain.heros.IdentifiantsCatalogue;
 import epic.domain.heros.Objet;
 import epic.domain.player.identity.PlayerId;
 
@@ -84,6 +85,6 @@ public final class HeroSheetMapper {
     }
 
     private HeroSheetResponse.Item toItem(Objet objet) {
-        return new HeroSheetResponse.Item(objet.id(), objet.nom());
+        return new HeroSheetResponse.Item(IdentifiantsCatalogue.equipmentIdDe(objet.cle()), objet.nom());
     }
 }

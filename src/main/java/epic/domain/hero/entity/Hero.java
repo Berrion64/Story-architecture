@@ -17,6 +17,7 @@ import epic.domain.heros.Equipable;
 import epic.domain.heros.Inventaire;
 import epic.domain.heros.Objet;
 import epic.domain.heros.EquipementIncompatibleException;
+import epic.domain.hero.inventory.InventoryFullException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -263,6 +264,14 @@ public final class Hero {
 
     public int nombreObjets() {
         return inventaire.taille();
+    }
+
+    public void addToInventory(Objet item) {
+        if (inventaire.estPlein()) {
+            throw new InventoryFullException(Inventaire.CAPACITE_MAX);
+        }
+
+        inventaire.ajouter(item);
     }
 
     public int classeArmureBase() {
