@@ -1,6 +1,8 @@
 package epic.config;
 
 import epic.equipment.EquipmentInstaller;
+import epic.equipment.infrastructure.InMemoryEquipmentRepository;
+import epic.installer.HeroInventoryInstaller;
 import epic.application.player.session.BearerTokenAuthenticator;
 import epic.application.player.session.TokenService;
 import epic.domain.hero.repository.HeroRepository;
@@ -90,6 +92,12 @@ public class ApplicationContext {
         ).install(config, startFreeForAll);
 
         new EquipmentInstaller().install(config);
+        new HeroInventoryInstaller().register(
+                config,
+                heroes,
+                new InMemoryEquipmentRepository(),
+                stockage.catalogue()
+        );
 
         EpicInstaller epicInstaller = new EpicInstaller(
                 stockage,
