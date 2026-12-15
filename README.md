@@ -68,12 +68,13 @@ La restructuration définitive par fonctionnalité métier sera effectuée aprè
 
 | Story | Description | Route | État |
 |---|---|---|---|
-| J1 | Créer un joueur | `POST /players` | Présente (A) |
-| J2 | Authentification | `POST /sessions` | Présente (A) |
-| J3 | Consulter son profil | `GET /players/{playerId}` | Présente (A) |
+| J1 | Créer un joueur | `POST /players` | Intégrée (personne A), section 6.2 |
+| J2 | Authentification | `POST /sessions` | Intégrée (personne A), section 6.2 |
+| J3 | Consulter son profil | `GET /players/{playerId}` | Intégrée (personne A), section 6.2 |
 | H1 | Créer un héros | `POST /heroes` | Intégrée (personne E), section 6.1 |
 | H2 | Lister ses héros | `GET /heroes` | Intégrée (personne E), section 6.1 |
 | H3 | Consulter la fiche d'un héros | `GET /heroes/{heroId}` | Intégrée (personne E), section 6.1 |
+| H4 | Gain d'expérience et montée de niveau | Domaine / `AwardEliminationExperience` | Intégrée (personne A), section 6.2 |
 | L1 à L4 | Créer, consulter, rejoindre et quitter un lobby | `/lobbies...` | Présentes (B) |
 | L5 | Sélectionner un héros | `PUT /lobbies/{lobbyId}/players/{playerId}/hero` | Intégrée (personne E), section 6.1 |
 | L6 | Lancer la partie | `POST /lobbies/{lobbyId}/game` | Intégrée (personne E), section 6.1 |
@@ -100,6 +101,15 @@ Choix à confirmer avec l'équipe :
 - Les anciennes routes de A (`/players/{playerId}/heroes`) sont conservées. Les deux jeux de routes utilisent les mêmes cas d'utilisation et le même dépôt.
 - Les classes MAGE et CLERIC restent acceptées, car le projet final contient la magie. Les stories H1 à H3 ne listent que WARRIOR et RANGER.
 - L6 permet de lancer une partie de 1 à 4 joueurs. La story P3 (minimum de deux joueurs, `NOT_ENOUGH_PLAYERS`) remplacera cette règle quand elle sera intégrée.
+
+### 6.2 Stories de la personne A intégrées
+
+| Story | Ce qui est dans `dev` | Origine |
+|---|---|---|
+| J1 | Route `POST /players` (`PlayerResource`, `CreatePlayer`) : création d'un compte joueur avec validation du pseudonyme (`Pseudonym`), du courriel (`Email`), mot de passe d'au moins 8 caractères (`RawPassword`, `422 PASSWORD_TOO_SHORT`), hachage Argon2id (`Argon2PasswordHasher`) et unicité pseudonyme/courriel (`409 PSEUDONYM_TAKEN`, `409 EMAIL_TAKEN`). | Branche `feature/story-j1-account` |
+| J2 | Route `POST /sessions` (`SessionResource`, `Login`) : authentification par courriel et mot de passe, génération d'un jeton JWT HS256 (`HmacJwtTokenService`), filtre d'authentification Bearer (`AuthenticationFilter`, `BearerTokenAuthenticator`) et rejet des identifiants invalides (`401 INVALID_CREDENTIALS`). | Branche `feature/story-j2-login` |
+| J3 | Route `GET /players/{playerId}` (`PlayerResource`, `GetPlayerProfile`) : consultation de son propre profil avec jeton Bearer, `401 NOT_AUTHENTICATED` si non authentifié, `403 FORBIDDEN` pour le profil d'un autre joueur, `404 PLAYER_NOT_FOUND` si inexistant, et protection des routes de héros par propriétaire. | Branche `feature/story-j3-profile` |
+| H4 | Progression d'expérience (`ExperienceProgression`, `Hero.awardEliminationExperience`, `AwardEliminationExperience`, `HeroRepository.save`, `HitPoints.increaseBy`) : attribution de 300 XP par élimination, seuils des niveaux 1 à 5 (`300`, `900`, `2 700`, `6 500`), gain de PV (`baseHitPoints / 2 + mod CON`, min `1`), plafonnement au niveau 5 avec cumul d'XP et conservation des règles d'intégration (`gainLevels`, `LevelGain`, héros à 0 PV). | Branche `feature/story-h4-experience` |
 
 ## 7. Module Joueurs et Héros
 
