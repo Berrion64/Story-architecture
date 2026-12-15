@@ -80,7 +80,7 @@ La restructuration définitive par fonctionnalité métier sera effectuée aprè
 | L6 | Lancer la partie | `POST /lobbies/{lobbyId}/game` | Intégrée (personne E), section 6.1 |
 | E1 | Catalogue des équipements | `GET /equipment` | Intégrée et testée |
 | E2 | Détail d'un équipement | `GET /equipment/{equipmentId}` | Implémentée et testée |
-| P1 | Lancer une partie | `POST /lobbies/{lobbyId}/game` | En attente d'intégration (même route que L6) |
+| P1 | Lancer une partie | `POST /lobbies/{lobbyId}/game?mode=FREE_FOR_ALL` | Implémentée et testée |
 | P2 | Consulter une partie | `GET /games/{gameId}` | Route présente dans le code, à valider par l'équipe |
 | P3 | Minimum de deux joueurs | `POST /lobbies/{lobbyId}/game` | En attente d'intégration |
 
@@ -100,7 +100,10 @@ Choix à confirmer avec l'équipe :
 
 - Les anciennes routes de A (`/players/{playerId}/heroes`) sont conservées. Les deux jeux de routes utilisent les mêmes cas d'utilisation et le même dépôt.
 - Les classes MAGE et CLERIC restent acceptées, car le projet final contient la magie. Les stories H1 à H3 ne listent que WARRIOR et RANGER.
-- L6 permet de lancer une partie de 1 à 4 joueurs. La story P3 (minimum de deux joueurs, `NOT_ENOUGH_PLAYERS`) remplacera cette règle quand elle sera intégrée.
+- L6 permet de lancer une partie coopérative de 1 à 4 joueurs.
+- P1 permet de lancer une partie chacun pour soi avec le paramètre `mode=FREE_FOR_ALL`.
+- Le mode coopératif reste le mode par défaut.
+- P3 imposera un minimum de deux joueurs pour le mode chacun pour soi, sans modifier les règles du mode coopératif.
 
 ### 6.2 Stories de la personne A intégrées
 
@@ -402,7 +405,9 @@ Ces branches ont été regroupées dans AyoubMerged.
 - Unifier les routes de E (`/parties/{partieId}/...`, `/heros/{herosId}/...`) avec celles des stories (`/games/{gameId}`, `/heroes/{heroId}`).
 - Retirer les anciennes routes `/players/{playerId}/heroes` quand l'équipe aura confirmé les routes des stories.
 - Exposer les actions de combat par des routes REST : sans elles, une rencontre ne peut pas être remportée par l'API.
-- Intégrer les stories restantes : E2, P1, P2 et P3.
+- Intégrer les stories restantes : P2 et P3.
+- Connecter la consultation et les actions de combat du mode chacun pour soi.
+- Valider la synchronisation des points de vie et de la progression des héros entre les modules.
 - Restructurer les packages selon l'architecture de Restalo.
 - Valider l'ensemble des tests avec `mvn clean test`.
 - Fusionner dev vers main.

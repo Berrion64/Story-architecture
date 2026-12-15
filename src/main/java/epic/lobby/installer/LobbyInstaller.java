@@ -1,6 +1,7 @@
 package epic.lobby.installer;
 
 import epic.lobby.api.DomainExceptionMapper;
+import epic.lobby.application.StartFreeForAllUseCase;
 import epic.lobby.api.LobbyResource;
 import epic.lobby.api.MalformedJsonExceptionMapper;
 import epic.lobby.api.UnexpectedExceptionMapper;
@@ -62,6 +63,13 @@ public class LobbyInstaller {
     }
 
     public ResourceConfig install(ResourceConfig config) {
+        return install(config, null);
+    }
+
+    public ResourceConfig install(
+            ResourceConfig config,
+            StartFreeForAllUseCase startFreeForAll
+    ) {
         LobbyOutputAssembler assembler =
                 new LobbyOutputAssembler(players);
 
@@ -101,7 +109,7 @@ public class LobbyInstaller {
 
         config.register(JacksonFeature.withoutExceptionMappers());
 
-        config.register(new LobbyResource(
+        LobbyResource resource = new LobbyResource(
                 authentication,
                 createLobby,
                 selectHero,
@@ -110,7 +118,11 @@ public class LobbyInstaller {
                 listLobbies,
                 getLobby,
                 startGame
-        ));
+        );
+
+        resource.configureFreeForAll(startFreeForAll);
+
+        config.register(resource);
 
         config.register(new DomainExceptionMapper());
         config.register(new ValidationExceptionMapper());

@@ -23,6 +23,11 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import epic.lobby.application.StartFreeForAllUseCase;
+import epic.game.api.GameResponseMapper;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.core.UriBuilder;
 import epic.lobby.application.StartGameUseCase;
 
@@ -32,6 +37,7 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 public class LobbyResource {
 
+    private StartFreeForAllUseCase startFreeForAll;
     private final StartGameUseCase startGame;
     private final Authentication authentication;
     private final CreateLobbyUseCase createLobby;
@@ -59,6 +65,12 @@ public class LobbyResource {
         this.listLobbies = listLobbies;
         this.getLobby = getLobby;
         this.startGame = startGame;
+    }
+
+    public void configureFreeForAll(
+            StartFreeForAllUseCase startFreeForAll
+    ) {
+        this.startFreeForAll = startFreeForAll;
     }
 
     @POST
@@ -174,9 +186,32 @@ public class LobbyResource {
     public Response startGame(
             @HeaderParam(HttpHeaders.AUTHORIZATION)
             String authorization,
-            @PathParam("lobbyId") String lobbyId
+            @PathParam("lobbyId") String lobbyId,
+            @DefaultValue("COOPERATIVE")
+            @QueryParam("mode") String mode
     ) {
         PlayerId caller = authentication.identify(authorization);
+
+        if ("FREE_FOR_ALL".equals(mode)) {
+            if (startFreeForAll == null) {
+                throw new BadRequestException("Game mode unavailable");
+            }
+
+            var game = startFreeForAll.execute(
+                    new LobbyId(lobbyId),
+                    caller
+            );
+
+            return Response.created(
+                            UriBuilder.fromPath("/games/{gameId}")
+                                    .build(game.id())
+                    ).entity(new GameResponseMapper().toResponse(game).toString())
+                    .build();
+        }
+
+        if (!"COOPERATIVE".equals(mode)) {
+            throw new BadRequestException("Invalid game mode");
+        }
 
         StartedGameResponse game = LobbyMapper.toGameResponse(
                 startGame.execute(new LobbyId(lobbyId), caller)

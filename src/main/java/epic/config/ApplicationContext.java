@@ -21,6 +21,11 @@ import epic.lobby.infrastructure.ActiveGamesAdapter;
 import epic.lobby.installer.LobbyInstaller;
 import org.glassfish.jersey.server.ResourceConfig;
 import epic.lobby.infrastructure.GameCreatorAdapter;
+import epic.game.infrastructure.InMemoryGameRepository;
+import epic.game.infrastructure.UuidGameIdGenerator;
+import epic.game.infrastructure.HeroGatewayAdapter;
+import epic.game.infrastructure.LobbyGatewayAdapter;
+import epic.lobby.application.StartFreeForAllUseCase;
 
 import java.time.Clock;
 
@@ -46,16 +51,35 @@ public class ApplicationContext {
                 stockage.catalogue()
         );
 
+        var lobbies = new InMemoryLobbyRepository();
+        var games = new InMemoryGameRepository();
+
+        var activeGames = new ActiveGamesAdapter(
+                stockage.depots(),
+                games
+        );
+
+        var startFreeForAll = new StartFreeForAllUseCase(
+                lobbies,
+                activeGames,
+                new epic.game.application.StartGameUseCase(
+                        games,
+                        new LobbyGatewayAdapter(lobbies),
+                        new HeroGatewayAdapter(heroes),
+                        new UuidGameIdGenerator()
+                )
+        );
+
         new LobbyInstaller(
-                new InMemoryLobbyRepository(),
+                lobbies,
                 new HeroCatalogAdapter(heroes),
                 new PlayerDirectoryAdapter(players),
-                new ActiveGamesAdapter(stockage.depots()),
+                activeGames,
                 new AuthenticationAdapter(
                         new BearerTokenAuthenticator(tokenService)
                 ),
                 new GameCreatorAdapter(stockage.depots())
-        ).install(config);
+        ).install(config, startFreeForAll);
 
         new EquipmentInstaller().install(config);
 
