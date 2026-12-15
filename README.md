@@ -79,7 +79,7 @@ La restructuration définitive par fonctionnalité métier sera effectuée aprè
 | L5 | Sélectionner un héros | `PUT /lobbies/{lobbyId}/players/{playerId}/hero` | Intégrée (personne E), section 6.1 |
 | L6 | Lancer la partie | `POST /lobbies/{lobbyId}/game` | Intégrée (personne E), section 6.1 |
 | E1 | Catalogue des équipements | `GET /equipment` | Intégrée et testée |
-| E2 | Détail d'un équipement | `GET /equipment/{equipmentId}` | En attente d'intégration |
+| E2 | Détail d'un équipement | `GET /equipment/{equipmentId}` | Implémentée et testée |
 | P1 | Lancer une partie | `POST /lobbies/{lobbyId}/game` | En attente d'intégration (même route que L6) |
 | P2 | Consulter une partie | `GET /games/{gameId}` | Route présente dans le code, à valider par l'équipe |
 | P3 | Minimum de deux joueurs | `POST /lobbies/{lobbyId}/game` | En attente d'intégration |
@@ -181,14 +181,60 @@ Les erreurs 422 s'appliquent aussi à l'ancienne route `POST /players/{playerId}
 
 Le catalogue des équipements contient les armes, les armures et les potions.
 
-La story E1 permet de consulter le catalogue.
+Les stories E1 et E2 permettent de consulter le catalogue et les propriétés d'un équipement précis.
 
-| Méthode | Route | Description |
-|---|---|---|
-| GET | `/equipment` | Consulter le catalogue |
+| Méthode | Route | Description | Statut HTTP |
+|---|---|---|---|
+| GET | `/equipment` | Consulter le catalogue | 200 |
+| GET | `/equipment/{equipmentId}` | Consulter un équipement | 200, 404 |
 
-Le catalogue des équipements est accessible aux joueurs authentifiés par un jeton Bearer. Les requêtes sans jeton ou avec un jeton invalide sont refusées.
+### Consulter le catalogue
 
+```http
+GET /equipment
+Authorization: Bearer <token>
+```
+
+### Consulter un équipement
+
+```http
+GET /equipment/longsword
+Authorization: Bearer <token>
+```
+
+Réponse HTTP 200 :
+
+```json
+{
+    "id": "longsword",
+    "name": "Épée longue",
+    "type": "WEAPON",
+    "damageDie": "1d8",
+    "ability": "STRENGTH"
+}
+```
+
+### Équipement inexistant
+
+Réponse HTTP 404 :
+
+```json
+{
+    "error": "EQUIPMENT_NOT_FOUND",
+    "description": "Equipment not found: unknown-equipment"
+}
+```
+
+Les routes utilisent l'authentification Bearer de la story J2. Les requêtes sans jeton ou avec un jeton invalide doivent retourner une réponse HTTP 401 `NOT_AUTHENTICATED`.
+
+### Tests
+
+- Recherche d'un équipement par identifiant.
+- Consultation d'un équipement existant.
+- Consultation d'un équipement inexistant.
+- Validation des réponses HTTP 200 et 404.
+- Conservation du fonctionnement du catalogue E1.
+- Validation de l'authentification Bearer après intégration.
 ## 9. Module Inventaire, repos, progression, récompenses et journal (personne E)
 
 Ces fonctionnalités utilisent uniquement le héros du module A (`epic.domain.hero.entity.Hero`) et son dépôt (`HeroRepository`). L'ancien héros de test de E (`Heros`, `DepotHeros`, ses objets-valeurs de PV, de magie, de nom et de caractéristiques, `TableNiveaux` et les données de démo) a été retiré : le projet n'a plus qu'un seul agrégat de héros et un seul inventaire (`Inventaire`). `DepotsMemoire` reste, car il garde les parties et les rencontres remportées. Toutes les routes demandent un jeton Bearer. Pour l'inventaire, le joueur doit posséder le héros. Pour les routes de partie, il doit posséder un héros du groupe (sinon `403 FORBIDDEN`).

@@ -1,7 +1,7 @@
 package epic.equipment.infrastructure;
 
 import epic.equipment.domain.*;
-
+import java.util.Optional;
 import java.util.List;
 
 public class InMemoryEquipmentRepository implements EquipmentRepository {
@@ -72,4 +72,13 @@ public class InMemoryEquipmentRepository implements EquipmentRepository {
     public List<Equipment> findAll() {
         return equipment;
     }
+
+    @Override
+    public Optional<Equipment> findById(EquipmentId id) {
+        return equipment.stream()
+                .filter(item -> item.id().equals(id))
+                .findFirst();
+    }
 }
+
+
